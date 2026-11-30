@@ -31,14 +31,15 @@
 
 ### 2.2 人（三位）
 
-| 區域 | 擁有者（Owner） | 備援 | 擁有者要做的事 |
-|---|---|---|---|
-| 方向、優先級、最終決策（ADR 批准） | mang sheng | — | 批准 / 否決 ADR；週同步主持 |
-| 產品與開發（`src/` `contracts/` 合併權） | 同事 A（待填） | mang sheng | 審 GPT 的 PR + Antigravity 的驗收結論後合併 |
-| 調研、來源、市場驗證（`knowledge/` 合併權） | 同事 B（待填） | mang sheng | 審 Grok Bot 的 research PR；抽查來源 |
+| 人 | GitHub | 職責 |
+|---|---|---|
+| mang sheng | @3956ray | 方向、優先級、最終決策：批准 / 否決 ADR；週同步主持 |
+| 同事 A | @dalaoyuan2020 | 審核並合併所有 PR（程式碼、知識庫、技能） |
+| 同事 B | @Jennykowk-sudo | 審核並合併所有 PR（程式碼、知識庫、技能） |
 
-- 擁有者寫進 `.github/CODEOWNERS`，GitHub 會自動請他審查對應目錄的 PR。
-- 原則：**AI 可以起草和開 PR，只有人能合併。** 一個區域只有一個擁有者，避免兩人同時改同一份結論。
+- mang sheng、同事 A、同事 B 都已寫進 `.github/CODEOWNERS`，對整個 repo 有審查權，GitHub 會自動請他們審 PR（需有 repo 寫入權限才生效）。`AGENTS.md`、`knowledge/decisions/` 和驗收技能的修改由 mang sheng 審。
+- 原則：**AI 可以起草和開 PR，只有人能合併。** 任一位同事審過即可合併；ADR 改成 `accepted`、方向性的變更，必須由 mang sheng 批准。
+- 為避免兩人同時改同一份結論：開始審一個 PR 前，先在 PR 上把自己設為 reviewer 或留言「我來審」。
 
 ## 3. 檔案放在哪裡
 
@@ -70,7 +71,7 @@ Spec2Ship/
 │   ├── README.md                  ← 技能清單與晉升規則
 │   ├── verify-spec2ship/          ← 驗收技能 + features/ 功能地圖
 │   └── research-claim-check/      ← 第一個晉升的技能（查證一條論斷）
-├── .github/                       ← PR 模板、CODEOWNERS（CI 檔暫放 docs/ci/，待啟用）
+├── .github/                       ← PR 模板、CODEOWNERS、CI（workflows/kb-lint.yml）
 ├── docs/
 │   ├── collaboration.md           ← 本文
 │   ├── onboarding.md              ← 新人 30 分鐘上手
@@ -100,7 +101,7 @@ Spec2Ship/
 4. 寫或更新 `knowledge/research/<topic>.md`：結論分「事實 / 推斷 / 不確定」，每條引用來源 ID。
 5. 更新 `index.md` 一行摘要，`log.md` 追加一條。
 6. 如果結論會改變方向 → 起草 ADR（狀態 `proposed`）。
-7. 開 `research/<topic>` 分支的 PR，由調研擁有者（同事 B）審，合併。
+7. 開 `research/<topic>` 分支的 PR，由任一位同事審核後合併（改變方向的結論需 mang sheng 批准）。
 
 ### 4.2 開發流程（GPT 寫 → Antigravity 驗）
 
@@ -108,7 +109,7 @@ Spec2Ship/
 2. **GPT/Codex**：先在 `.agents/skills/verify-spec2ship/features/` 寫或更新這個功能的頁（使用者怎麼用、怎麼驗、什麼結果算成功），再寫碼。分支 `feat/<slug>`。
 3. GPT 開 PR，填 PR 模板：改了什麼、對應哪個 feature 頁、自測證據、交接給驗收者的說明。
 4. **人**把 PR 連結交給 **Antigravity**（手動觸發，見 2.1 的不確定）。Antigravity 只讀 PR、AGENTS.md 和驗收技能（零上下文的「金魚」角色），照 feature 頁實際跑一次，把證據摘要和結論（通過 / 退回 + 理由）留言到 PR。
-5. 退回 → GPT 修 → 回到第 4 步。通過 → 開發擁有者（同事 A）合併，更新 CHANGELOG。
+5. 退回 → GPT 修 → 回到第 4 步。通過 → 任一位同事審核後合併，更新 CHANGELOG。
 6. 過程中任何錯誤、被糾正、或驗收發現的問題 → 記一筆到 `LESSONS.md`。
 
 ### 4.3 交接

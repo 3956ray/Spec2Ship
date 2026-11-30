@@ -1,11 +1,10 @@
-# 填好 GitHub 帳號後取消註解。GitHub 會自動請擁有者審對應目錄的 PR。
+# GitHub 會自動請下列擁有者審查 PR。兩位同事都能審核並合併所有內容；
+# 方向與決策（ADR 改成 accepted）由 @3956ray 批准。
 # 參考：https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 #
-# *                                         @3956ray
-# /src/                                     @<colleague-A>
-# /contracts/                               @<colleague-A>
-# /tests/                                   @<colleague-A>
-# /knowledge/                               @<colleague-B>
-# /knowledge/decisions/                     @3956ray
-# /.agents/skills/verify-spec2ship/SKILL.md @3956ray
-# /AGENTS.md                                @3956ray
+*                                         @3956ray @dalaoyuan2020 @Jennykowk-sudo
+
+# 驗收標準、共用規則和決策紀錄只由 mang sheng 審（後面的規則覆蓋前面的 `*`）
+/.agents/skills/verify-spec2ship/SKILL.md @3956ray
+/AGENTS.md                                @3956ray
+/knowledge/decisions/                     @3956ray
