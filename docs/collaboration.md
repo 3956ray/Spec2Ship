@@ -35,9 +35,9 @@
 |---|---|---|
 | mang sheng | @3956ray | 方向、優先級、最終決策：批准 / 否決 ADR；週同步主持 |
 | 同事 A | @dalaoyuan2020 | 審核並合併所有 PR（程式碼、知識庫、技能） |
-| 同事 B | GitHub 帳號待補 | 審核並合併所有 PR（程式碼、知識庫、技能） |
+| 同事 B | @Jennykowk-sudo | 審核並合併所有 PR（程式碼、知識庫、技能） |
 
-- mang sheng 和同事 A 已寫進 `.github/CODEOWNERS`，對整個 repo 有審查權，GitHub 會自動請他們審 PR；同事 B 的帳號拿到後再補上。`AGENTS.md`、`knowledge/decisions/` 和驗收技能的修改由 mang sheng 審。
+- mang sheng、同事 A、同事 B 都已寫進 `.github/CODEOWNERS`，對整個 repo 有審查權，GitHub 會自動請他們審 PR（需有 repo 寫入權限才生效）。`AGENTS.md`、`knowledge/decisions/` 和驗收技能的修改由 mang sheng 審。
 - 原則：**AI 可以起草和開 PR，只有人能合併。** 任一位同事審過即可合併；ADR 改成 `accepted`、方向性的變更，必須由 mang sheng 批准。
 - 為避免兩人同時改同一份結論：開始審一個 PR 前，先在 PR 上把自己設為 reviewer 或留言「我來審」。
 

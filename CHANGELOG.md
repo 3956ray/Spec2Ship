@@ -5,7 +5,7 @@
 ## [Unreleased]
 
 ### Changed
-- CODEOWNERS：@3956ray、@dalaoyuan2020 為全 repo 擁有者；第二位同事帳號待補。兩位同事都可審核並合併所有 PR，方向與 ADR 由 mang sheng 批准（`docs/collaboration.md` §2.2）。
+- CODEOWNERS：@3956ray、@dalaoyuan2020、@Jennykowk-sudo 為全 repo 擁有者。兩位同事都可審核並合併所有 PR，方向與 ADR 由 mang sheng 批准（`docs/collaboration.md` §2.2）。
 - CI 已啟用：`.github/workflows/kb-lint.yml`；`docs/ci/README.md` 改為說明文件。
 
 ### Added

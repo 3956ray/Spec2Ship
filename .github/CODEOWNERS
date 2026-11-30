@@ -2,8 +2,7 @@
 # 方向與決策（ADR 改成 accepted）由 @3956ray 批准。
 # 參考：https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 #
-# TODO: add second colleague GitHub username（同事 B 的 GitHub 帳號拿到後加在下一行末尾）
-*                                         @3956ray @dalaoyuan2020
+*                                         @3956ray @dalaoyuan2020 @Jennykowk-sudo
 
 # 驗收標準、共用規則和決策紀錄只由 mang sheng 審（後面的規則覆蓋前面的 `*`）
 /.agents/skills/verify-spec2ship/SKILL.md @3956ray
