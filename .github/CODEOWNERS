@@ -1,0 +1,11 @@
+# 填好 GitHub 帳號後取消註解。GitHub 會自動請擁有者審對應目錄的 PR。
+# 參考：https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# *                                         @3956ray
+# /src/                                     @<colleague-A>
+# /contracts/                               @<colleague-A>
+# /tests/                                   @<colleague-A>
+# /knowledge/                               @<colleague-B>
+# /knowledge/decisions/                     @3956ray
+# /.agents/skills/verify-spec2ship/SKILL.md @3956ray
+# /AGENTS.md                                @3956ray

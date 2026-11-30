@@ -1,0 +1,17 @@
+# secrets — never commit
+.env
+.env.*
+*.key
+*.pem
+**/secrets/**
+# confidential material lives in the private repo, never here
+private/
+**/*.private.md
+# local scratch
+inbox/
+tmp/
+.DS_Store
+node_modules/
+__pycache__/
+# verification evidence is kept locally, summarized in PRs
+.agents/skills/verify-spec2ship/evidence/
