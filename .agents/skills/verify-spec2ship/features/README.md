@@ -16,3 +16,5 @@
 | F4 | 表現良好 → 額度提高 | 按時還款後再次查詢，額度提高 | 待建 `limit-increase.md` |
 | F5 | 新開 Agent 額度不變 | 同一 ME ID 新增 Agent，總額度不增加 | 待建 `new-agent-no-extra-limit.md` |
 | F6 | 違約 → 額度凍結 | 違約後同一 ME ID 下所有地址與 Agent 額度凍結 | 待建 `default-freeze.md` |
+
+[F7 · 機構盡調樣板](institution-sample.md) 可從專案首頁開啟。
