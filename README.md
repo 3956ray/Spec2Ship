@@ -6,6 +6,8 @@ Spec2Ship 用 ME ID 確認一個人名下的錢包、衍生子地址和 AI Agent
 
 MetaEarth Hackathon 2026: HARBOR 參賽專案。
 
+[機構 Risk Passport 樣板](docs/institution-passport.md) · 查看同一份盡調報告在納入第二個已登記錢包後的變化。
+
 ## 從哪裡開始讀
 
 | 你是誰 | 先讀 |
@@ -19,5 +21,3 @@ MetaEarth Hackathon 2026: HARBOR 參賽專案。
 ## 授權
 
 見 [LICENSE](LICENSE)。`.agents/skills/` 中標明來自 pstack 的技能沿用其 MIT 授權（Copyright (c) 2026 Lauren Tan）。
-
-[機構 Risk Passport 樣板](docs/institution-passport.md) · 查看同一份盡調報告在納入第二個已登記錢包後的變化。
