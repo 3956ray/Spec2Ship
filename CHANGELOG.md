@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09 · 委託轉帳報告的第一個可執行迭代
+
+新增唯讀 CLI、歷史身份歸屬及單筆履約判定。雙入口共用證據及規則版本；包含固定測試網摘錄、合成任務和可重跑的 pstack 驗證流程。
+
+
 格式參考 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/)。只記**對產品或協作方式有影響**的變化；知識庫的日常進出記在 [knowledge/log.md](knowledge/log.md)。
 
 ## [Unreleased]

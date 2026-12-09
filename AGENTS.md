@@ -2,7 +2,7 @@
 
 這份檔案是**地圖**，不是手冊：只放硬性規則和入口連結。Codex（ChatGPT Desktop）和 Antigravity 都會自動讀根目錄的 `AGENTS.md`；細節按需打開對應檔案，不要整包讀進上下文。
 
-產品一句話：用 ME ID 把同一個真人的錢包、衍生子地址和 Agent 歸到一份 Risk Passport，輸出信用等級和建議額度給放貸方。我們不放貸。詳見 [knowledge/decisions/](knowledge/decisions/)。
+目前迭代：按執行地址或 ME ID 提供受託轉帳的執行、授權與履約證據。架構與範圍見 [docs/passport-architecture.md](docs/passport-architecture.md)。
 
 ## 1. 硬性規則（違反即退回）
 

@@ -1,33 +1,43 @@
 ---
 name: verify-spec2ship
-description: Use to verify any Spec2Ship pull request or feature by driving the real Risk Passport demo (query passport, get limit, limit grows with good repayment, new agent does not add limit, default freezes limit) and capturing evidence. Read before reviewing a PR or declaring a feature done.
+description: Verify the Spec2Ship Risk Passport by driving its read-only address and ME ID CLI, checking delegation evidence, or reviewing the existing institutional Markdown sample. Use before handing off or independently accepting a change.
 ---
 
-# 驗收 Spec2Ship
+# 驗證 Spec2Ship
 
-> **狀態：骨架（2026-11-30）。** 還沒有可執行的程式碼，所以 Launch / Doctor / Drive 尚未填寫、也未實際跑過。第一個 Demo 可跑後，由 GPT 依 pstack `create-verification-skill` 的步驟補齊並**實際跑通一次**，PR 交 mang sheng 審。在那之前，這個技能只能用來讀 feature map 的預期行為。
-
-## 誰用、怎麼用
-- **Antigravity**：驗收 GPT 的 PR。只讀 PR、`AGENTS.md` 和本技能，不讀作者的聊天紀錄（零上下文審查）。
-- **GPT / Codex**：寫功能前先在 `features/` 寫或更新功能頁；交 PR 前自測一次。
-- 本檔的修改需要 mang sheng 審查（CODEOWNERS），避免寫碼者放寬驗收標準。
+從 [功能地圖](features/README.md) 選取受影響路徑。作者先自測；獨立驗收者在待審分支重跑並記錄結論。
 
 ## Launch
-<待第一個 Demo 後填寫：本機鏈或 ME 測試網、部署指令、就緒訊號、拆除指令>
+
+在 repo 根目錄使用 Node 24 及 Python 3.9+。CLI 每次查詢即啟動並退出，可平行執行。查詢不需要安裝套件；型別檢查需先執行 `npm ci`。
+
+```sh
+node src/cli.ts --help
+```
 
 ## Doctor
-<待填寫：唯讀健康檢查——RPC 可連、合約地址正確、版本正確>
+
+```sh
+node src/cli.ts --dataset testnet --address me1hjgw84q08gy9h09kuwl6nds5h92ggvj70w5rq7
+```
+
+預期退出碼 0、network 為 mechain_400-1、throughHeight 為 5488828；觀察到一筆 settled，缺少已接受的任務指令。這條指令驗證本機可讀的存檔資料。若結果意外，重跑此檢查，檢查 Node 版本及所處分支。
 
 ## Drive
-<待填寫：照 features/ 每頁的步驟驅動；優先用穩定的介面（合約函式、API 路由、CLI 指令）>
+
+```sh
+python3 .agents/skills/verify-spec2ship/scripts/drive.py
+npm run typecheck
+npm test
+python3 scripts/kb_lint.py
+```
+
+drive 逐一呼叫正常 CLI，驗證真實摘錄、合成案例的兩個入口、身份邊界、空結果、未知主體、互斥參數和重播。逐筆判定的失敗、待核與衝突用例另見 tests。F7 沿用[機構報告頁的預覽驗收](features/institution-sample.md)。
 
 ## Evidence
-- 每次驗收記：功能 ID、入口、指令、輸出、exit code、交易 hash（如有）、鏈上狀態的第二次唯讀查詢結果。
-- 證據存 `verify-spec2ship/evidence/<日期>-<PR號>/`（本機，已 gitignore），摘要貼在 PR 留言。
-- 不能用測試專用的捷徑代替真實使用者路徑；沒跑到的入口要寫「未驗證」和原因，不能用別的入口代替。
+
+drive 會印出本次唯一證據目錄，內含完整命令、標準輸出、錯誤與退出碼。驗收摘要應列功能 ID、資料來源、期望、實際值及未驗證範圍。測試網摘錄可點 JSON 中的 source 回查；合成案例只用來驗證政策。F7 另記兩欄的數值及展開明細的結果。
 
 ## Cleanup
-<待填寫：只關掉本次啟動的程序；證據保留>
 
-## 功能地圖
-見 [features/README.md](features/README.md)。
+CLI 退出即釋放資源。drive 保留 .agents/skills/verify-spec2ship/evidence/ 內的記錄供重看；該目錄受 gitignore 排除。正式驗收在待審分支使用獨立環境重跑。

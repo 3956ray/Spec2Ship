@@ -1,8 +1,23 @@
 # Spec2Ship
 
-> 別人評地址，我們評地址背後的人。
+Spec2Ship 將受託轉帳的執行、授權與履約證據整理成 Risk Passport，供委託方評估 B 的同類工作紀錄。可按執行地址查詢，也可按 ME ID 彙總當時已綁定的地址。
 
-Spec2Ship 用 ME ID 確認一個人名下的錢包、衍生子地址和 AI Agent 屬於同一個真人，把它們合起來做鏈上信用評估，給放貸方一份 **Risk Passport**（信用等級 + 評分依據 + 建議額度）。我們只提供風控輸入，自己不放貸。
+## 運行第一個迭代
+
+在 repo 根目錄使用 Node 24。兩個指令查同一組合成任務，逐筆展示來源、實際到帳、授權與履約結果。
+
+```sh
+node src/cli.ts --dataset demo --address wallet-b
+node src/cli.ts --dataset demo --me-id id-b
+```
+
+查看已核對的 ME Hub 測試網交易摘錄：
+
+```sh
+node src/cli.ts --dataset testnet --address me1hjgw84q08gy9h09kuwl6nds5h92ggvj70w5rq7
+```
+
+[架構與 Agile 迭代](docs/passport-architecture.md) · [功能地圖](.agents/skills/verify-spec2ship/features/README.md) · [pstack 驗收入口](.agents/skills/verify-spec2ship/SKILL.md)
 
 MetaEarth Hackathon 2026: HARBOR 參賽專案。
 

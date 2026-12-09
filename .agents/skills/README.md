@@ -7,7 +7,7 @@
 ## 目前的技能
 | 技能 | 用途 | 來源 | 擁有者 |
 |---|---|---|---|
-| [verify-spec2ship](verify-spec2ship/SKILL.md) | 驅動 Spec2Ship Demo、留證據、驗收 PR（含 feature map） | pstack create-verification-skill 的格式（骨架，待第一個 Demo 後生成完整版） | mang sheng |
+| [verify-spec2ship](verify-spec2ship/SKILL.md) | 驅動 Spec2Ship Demo、留證據、驗收 PR（含 feature map） | pstack 格式，含可執行的雙入口 CLI 驗證 | mang sheng |
 | [research-claim-check](research-claim-check/SKILL.md) | 查證一條論斷並寫進知識庫 | 自建，由錯題本 LE-001 晉升 | 同事 A / 同事 B |
 | pstack 子集（執行 `scripts/vendor-pstack.sh` 後出現） | create/maintain-verification-skill、correct、reflect 等 | [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack)，MIT | — |
 
