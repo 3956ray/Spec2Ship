@@ -41,3 +41,7 @@ drive 會印出本次唯一證據目錄，內含完整命令、標準輸出、�
 ## Cleanup
 
 CLI 退出即釋放資源。drive 保留 .agents/skills/verify-spec2ship/evidence/ 內的記錄供重看；該目錄受 gitignore 排除。正式驗收在待審分支使用獨立環境重跑。
+
+## EVM 存证
+
+使用 Node 24、项目锁定的 solc-js 及 PATH 中的 Anvil。从仓库根目录运行 `npm ci`、`npm run evm:build`、`npm run evm:demo`。检查结果目录的地址报告两版、模拟 ME ID 报告、回执和 verification.json。分别核对到账余额差、角色、任务计数、摘要及版本事件。脚本只在新启动的本机节点执行写入，退出时关闭自己的节点，保留证据。运行 `npm run evm:probe -- <结果目录>/passport-v2.json` 可向公开测试网发起只读兼容性核验。

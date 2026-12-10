@@ -24,3 +24,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: python3 .agents/skills/verify-spec2ship/scripts/drive.py
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - run: npm run evm:build
+      - run: npm run evm:demo

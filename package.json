@@ -9,10 +9,17 @@
   "scripts": {
     "passport": "node src/cli.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts"
+    "test": "node --test tests/*.test.ts",
+    "evm:demo": "node scripts/evm/demo.mjs",
+    "evm:probe": "node scripts/evm/probe.mjs",
+    "evm:build": "node scripts/evm/build.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
+    "solc": "0.8.30",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "ethers": "6.15.0"
   }
 }

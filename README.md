@@ -36,3 +36,15 @@ MetaEarth Hackathon 2026: HARBOR 參賽專案。
 ## 授權
 
 見 [LICENSE](LICENSE)。`.agents/skills/` 中標明來自 pstack 的技能沿用其 MIT 授權（Copyright (c) 2026 Lauren Tan）。
+
+## Solidity / EVM 第一版
+
+在 Node 24 和 Foundry Anvil 环境中运行：
+
+```sh
+npm ci
+npm run evm:build
+npm run evm:demo
+```
+
+打开最后打印的 index.html，查看本地委托付款的实际回执及两种范围的 Passport。公开测试网可运行只读核验，详见[网络与部署说明](docs/evm-v1.md)。

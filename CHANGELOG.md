@@ -16,3 +16,7 @@
 ### Added
 - 協作與知識庫骨架：`AGENTS.md`、`docs/collaboration.md`、`docs/onboarding.md`、`knowledge/`（index、log、決策、調研、來源登記、錯題本）、`.agents/skills/`、`scripts/kb_lint.py`。
 - ADR-0001〜0004：產品定位、對外差異說法、知識庫採 Markdown LLM Wiki、三工具分工。
+
+## 2026-12-10 · EVM 存证首版
+
+新增 Solidity 报告登记合约、可复算的报告摘要、本地 EVM 端到端演示和 Meta Earth 公开测试网只读兼容性核验。
