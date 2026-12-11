@@ -1,6 +1,6 @@
 {
   "name": "spec2ship",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,10 +9,18 @@
   "scripts": {
     "passport": "node src/cli.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test tests/*.test.ts tests/*.test.mjs",
     "evm:demo": "node scripts/evm/demo.mjs",
     "evm:probe": "node scripts/evm/probe.mjs",
-    "evm:build": "node scripts/evm/build.mjs"
+    "evm:build": "node scripts/evm/build.mjs",
+    "workflow": "node src/workflow/cli.ts",
+    "start": "node web/serve.mjs",
+    "issue": "node scripts/issuance.ts",
+    "release:verify": "node scripts/build-release-data.mjs --check",
+    "release:prepare": "node scripts/prepare-customer.mjs",
+    "collect": "node scripts/collect-subject.mjs",
+    "collect:activity": "node scripts/collect-activity.mjs",
+    "review:payment": "node scripts/review-payment.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
@@ -20,6 +28,8 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "@langchain/core": "1.5.4",
+    "@langchain/langgraph": "1.7.8",
     "ethers": "6.15.0"
   }
 }

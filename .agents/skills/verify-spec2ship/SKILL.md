@@ -36,6 +36,8 @@ drive 逐一呼叫正常 CLI，驗證真實摘錄、合成案例的兩個入口�
 
 ## Evidence
 
+驗收 Grok Bot、Codex 與 Antigravity 的交接時，依 [P6 工作流驗收頁](features/development-workflow.md) 從 CLI 啟動一輪，核對各階段的實際收件、回覆來源與結束狀態。
+
 drive 會印出本次唯一證據目錄，內含完整命令、標準輸出、錯誤與退出碼。驗收摘要應列功能 ID、資料來源、期望、實際值及未驗證範圍。測試網摘錄可點 JSON 中的 source 回查；合成案例只用來驗證政策。F7 另記兩欄的數值及展開明細的結果。
 
 ## Cleanup

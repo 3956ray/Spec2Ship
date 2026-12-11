@@ -1,0 +1,42 @@
+{
+  "chain": "me-chain",
+  "first": 16476454,
+  "last": 16477053,
+  "firstTime": "2026-12-10T02:10:01.620381970Z",
+  "lastTime": "2026-12-10T03:01:26.507823310Z",
+  "blocks": 600,
+  "distinctTransactions": 1104,
+  "chainMessages": 2306,
+  "messageTypeHistogram": {
+    "/cosmos.bank.v1beta1.MsgSend": 151,
+    "/cosmos.staking.v1beta1.MsgDelegate": 19,
+    "/cosmos.staking.v1beta1.MsgUndelegate": 5,
+    "/cosmwasm.wasm.v1.MsgExecuteContract": 1,
+    "/ibc.applications.transfer.v1.MsgTransfer": 25,
+    "/ibc.core.channel.v1.MsgAcknowledgement": 25,
+    "/ibc.core.channel.v1.MsgRecvPacket": 271,
+    "/ibc.core.client.v1.MsgUpdateClient": 271,
+    "/metaearth.kyc.MsgApprove": 589,
+    "/metaearth.kyc.MsgCreateSBT": 327,
+    "/metaearth.kyc.MsgUpdate": 30,
+    "/metaearth.kyc.MsgUpdateSBT": 1,
+    "/metaearth.megroup.MsgJoinGroup": 34,
+    "/metaearth.rollapp.MsgUpdateState": 17,
+    "/metaearth.wstaking.MsgDoFixedDeposit": 22,
+    "/metaearth.wstaking.MsgWithdrawDelegatorReward": 505,
+    "/metaearth.wstaking.MsgWithdrawFixedDeposit": 13
+  },
+  "unsupportedMessages": 665,
+  "supportedMessageTypes": [
+    "/cosmos.bank.v1beta1.MsgSend",
+    "/metaearth.kyc.MsgApprove",
+    "/metaearth.kyc.MsgCreateSBT",
+    "/metaearth.kyc.MsgUpdate",
+    "/metaearth.rollapp.MsgUpdateState",
+    "/metaearth.wstaking.MsgDoFixedDeposit",
+    "/metaearth.wstaking.MsgWithdrawDelegatorReward"
+  ],
+  "matchedDistinctTransactions": 99,
+  "matchedMessages": 1005,
+  "adjacentParentHashesChecked": 599
+}

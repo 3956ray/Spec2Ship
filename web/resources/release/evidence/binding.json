@@ -1,0 +1,102 @@
+{
+  "chainId": "me-chain",
+  "binding": {
+    "height": 16470335,
+    "txHash": "BF911BF945221DA930FB13B53DD95660AB3CB3F1ABDEF0C4A2947E939866BFF8",
+    "txCode": 0,
+    "blockTime": "2026-12-09T17:24:58.011600702Z",
+    "blockHash": "duCgqKdB11lpUCceAoYLzpOrs1YMAf5jzugrFPjzoD0=",
+    "message": "/metaearth.kyc.MsgCreateSubAccount",
+    "creator": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+    "sub_account": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5",
+    "transactionSource": {
+      "url": "http://118.175.0.247:11317/cosmos/tx/v1beta1/txs/BF911BF945221DA930FB13B53DD95660AB3CB3F1ABDEF0C4A2947E939866BFF8",
+      "httpStatus": 200,
+      "requestedHeight": null,
+      "heightHeaders": {
+        "grpc-metadata-x-cosmos-block-height": "16484399"
+      },
+      "returnedHeight": "16484399",
+      "bodySha256": "11d97f9e65cc8b537e0a6d3dd055252e8ff1c8113d86ec33cdad37d51dfd3797"
+    },
+    "blockSource": {
+      "url": "http://118.175.0.247:11317/cosmos/base/tendermint/v1beta1/blocks/16470335",
+      "httpStatus": 200,
+      "requestedHeight": null,
+      "heightHeaders": {
+        "grpc-metadata-x-cosmos-block-height": "16484399"
+      },
+      "returnedHeight": "16484399",
+      "bodySha256": "550be20e05cd68ad4db50a356e62b72ec55b3f656c0a86171d5c53256578c3bc"
+    }
+  },
+  "current": {
+    "byMain": {
+      "url": "http://118.175.0.247:11317/metaearth/did/did?address=me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+      "httpStatus": 200,
+      "requestedHeight": null,
+      "returnedHeight": "16484399",
+      "bodySha256": "6c2d0370082ef70d92ed2b0e908c4b0389ca93d464986fe63fb21a5443772f4d",
+      "mapping": {
+        "did": "2609049394781",
+        "address": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+        "sub_account": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5",
+        "status": "DID_STATUS_ACTIVE"
+      }
+    },
+    "byDid": {
+      "url": "http://118.175.0.247:11317/metaearth/did/didInfo?did=2609049394781",
+      "httpStatus": 200,
+      "requestedHeight": null,
+      "returnedHeight": "16484399",
+      "bodySha256": "6c2d0370082ef70d92ed2b0e908c4b0389ca93d464986fe63fb21a5443772f4d",
+      "mapping": {
+        "did": "2609049394781",
+        "address": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+        "sub_account": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5",
+        "status": "DID_STATUS_ACTIVE"
+      }
+    },
+    "bySubAccount": {
+      "url": "http://118.175.0.247:11317/metaearth/kyc/QuerySubAccountDidResponse?sub_account=me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5",
+      "httpStatus": 200,
+      "requestedHeight": null,
+      "returnedHeight": "16484399",
+      "bodySha256": "6c2d0370082ef70d92ed2b0e908c4b0389ca93d464986fe63fb21a5443772f4d",
+      "mapping": {
+        "did": "2609049394781",
+        "address": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+        "sub_account": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5",
+        "status": "DID_STATUS_ACTIVE"
+      }
+    }
+  },
+  "historical": {
+    "beforeBinding": {
+      "url": "http://118.175.0.247:11317/metaearth/did/didInfo?did=2609049394781",
+      "httpStatus": 200,
+      "requestedHeight": 16470334,
+      "returnedHeight": "16470334",
+      "bodySha256": "a78cab1e87732e4fcc69570ab9b69694c80955c816160371158045a3d1a9394a",
+      "mapping": {
+        "did": "2609049394781",
+        "address": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+        "sub_account": "",
+        "status": "DID_STATUS_ACTIVE"
+      }
+    },
+    "bindingBlock": {
+      "url": "http://118.175.0.247:11317/metaearth/did/didInfo?did=2609049394781",
+      "httpStatus": 200,
+      "requestedHeight": 16470335,
+      "returnedHeight": "16470335",
+      "bodySha256": "6c2d0370082ef70d92ed2b0e908c4b0389ca93d464986fe63fb21a5443772f4d",
+      "mapping": {
+        "did": "2609049394781",
+        "address": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+        "sub_account": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5",
+        "status": "DID_STATUS_ACTIVE"
+      }
+    }
+  }
+}

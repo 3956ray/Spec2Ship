@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spec2Ship · 内部复核工作台</title>
+    <script>
+      // Explicit report links still open the internal case archive.
+      if (!location.search) {
+        location.replace('./client/' + encodeURIComponent('指定地址风险护照.html') + location.hash);
+      }
+    </script>
+    <meta
+      name="description"
+      content="Spec2Ship Risk Passport 内部复核案例库。按报告编号、ME ID 或地址查看已核实链上结论、独立证据状态、四类行为、待补证项与原始来源。"
+    />
+    <link rel="stylesheet" href="./assets/customer.css" />
+    <script defer src="./assets/release-snapshot.js"></script>
+    <script defer src="./assets/customer.js"></script>
+  </head>
+  <body>
+    <noscript><a href="./client/指定地址风险护照.html">打开链上行为报告</a></noscript>
+    <a class="skip-link" href="#mainContent">跳至正文</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./customer.html" id="brandLink" aria-label="Spec2Ship 内部复核工作台">
+          <span class="brand-mark" aria-hidden="true">S2</span>
+          <span class="brand-title">Spec2Ship</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-ver">0.2.0</span>
+        </a>
+        <nav class="top-nav" aria-label="工作台与核验入口">
+          <a href="./verify.html" id="topVerifyLink" class="nav-emphasis">核验/下载 ↗</a>
+          <a href="./lookup.html">更多归档</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell" id="mainContent">
+      <!-- Search Strip + Intake Entry -->
+      <section class="search-strip" aria-label="按报告编号、ME ID 或地址查询">
+        <div class="search-caption">
+          <p class="search-caption-k">Risk Passport 档案查询</p>
+          <p class="search-caption-sub" id="catalogMetaLine">正在读取 0.2.0 试点档案目录…</p>
+        </div>
+
+        <div class="search-controls">
+          <div class="search-box-wrap">
+            <form class="search-form" id="searchForm" role="search" autocomplete="off">
+              <label class="sr-only" for="searchInput">输入报告编号、ME ID、合约或钱包地址</label>
+              <input
+                id="searchInput"
+                class="search-input"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="searchSuggestions"
+                placeholder="按报告 ID、ME ID 或 me1… 地址搜索"
+                spellcheck="false"
+              />
+              <button type="button" class="search-clear" id="searchClearBtn" aria-label="清空输入" hidden>×</button>
+              <button type="submit" class="btn btn-primary btn-sm">查询</button>
+            </form>
+            <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="匹配报告建议" hidden></div>
+          </div>
+          <a class="btn btn-sm intake-btn" href="./intake.html" id="intakeLink">核对新主体 ↗</a>
+        </div>
+      </section>
+
+      <!-- Unknown / Error Empty State -->
+      <section class="empty-card" id="emptyState" role="status" aria-live="polite" hidden>
+        <span class="status-badge st-missing" id="emptyBadge">档案未收录</span>
+        <h2 id="emptyTitle">当前试点档案未收录该标识</h2>
+        <p id="emptyDesc" style="margin: 0 0 10px; color: var(--ink-2)">
+          未在当前 0.2.0 发布目录中匹配到：<span class="empty-query" id="emptyQuery">—</span>
+        </p>
+        <p id="emptySubNote" style="margin: 0; font-size: 13.5px; color: var(--ink-3)">
+          本页仅展示已核实并纳入发布清单的静态档案，不对未收录地址或主体编造结论。可前往「核对新主体」采集目录外地址，或切换下方已收录报告。
+        </p>
+        <div class="empty-actions" id="emptyActions"></div>
+      </section>
+
+      <!-- Active Report View -->
+      <article id="reportView" aria-live="polite" hidden>
+        <!-- Synthetic / Non-Production Warning Banner -->
+        <div class="synthetic-banner" id="syntheticBanner" role="note" hidden>
+          <div>
+            <strong>合成测试样本 · 非主网实盘结论</strong>
+            <span id="syntheticBannerText"> — 本报告用于演示核验规则与字段口径，不代表真实机构或主网履约记录。</span>
+          </div>
+          <span class="mono" id="syntheticBannerTag">SYNTHETIC</span>
+        </div>
+
+        <!-- Above-the-Fold Executive Briefing Hero -->
+        <section class="hero" aria-labelledby="reportTitle">
+          <div>
+            <p class="hero-kicker">
+              <span class="kind-chip" id="reportKindChip">—</span>
+              <span class="mono" id="reportNetworkChip">—</span>
+              <span class="mono" id="reportHeightChip">—</span>
+            </p>
+            <h1 class="hero-title" id="reportTitle">—</h1>
+            <p class="hero-summary" id="reportSummary">—</p>
+
+            <!-- Independent Evidence Status Counters -->
+            <div class="status-kpi-row" aria-label="独立证据状态计数">
+              <div class="status-kpi">
+                <span class="status-kpi-num st-verified" id="kpiVerified">0</span>
+                <span class="status-kpi-label">已核实</span>
+              </div>
+              <div class="status-kpi">
+                <span class="status-kpi-num st-signal" id="kpiSignal">0</span>
+                <span class="status-kpi-label">有线索</span>
+              </div>
+              <div class="status-kpi">
+                <span class="status-kpi-num st-missing" id="kpiMissing">0</span>
+                <span class="status-kpi-label">待补证</span>
+              </div>
+              <div class="status-kpi">
+                <span class="status-kpi-num st-conflict" id="kpiConflict">0</span>
+                <span class="status-kpi-label">有冲突</span>
+              </div>
+            </div>
+
+            <!-- First-Screen Concrete Conclusion vs Missing Evidence -->
+            <div class="first-screen-brief">
+              <div class="brief-box is-verified">
+                <p class="brief-box-k">已核实结论</p>
+                <ul class="brief-list" id="briefVerifiedList"></ul>
+              </div>
+              <div class="brief-box is-missing" id="briefGapBox">
+                <p class="brief-box-k" id="briefGapTitle">关键待补证项</p>
+                <ul class="brief-list" id="briefGapList"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sculpted Obsidian Dossier Card -->
+          <aside class="dossier-card" aria-label="报告标识与交付操作">
+            <div class="dossier-top">
+              <span>RISK PASSPORT</span>
+              <span id="dossierMode">RELEASE 0.2.0</span>
+            </div>
+            <div class="dossier-subject">
+              <span class="dossier-subject-label" id="dossierSubjectLabel">审查主体</span>
+              <code class="dossier-subject-val" id="dossierSubjectVal" title="点击复制主体标识">—</code>
+            </div>
+            <dl class="dossier-dl">
+              <div>
+                <dt>报告编号</dt>
+                <dd id="dossierId">—</dd>
+              </div>
+              <div>
+                <dt>主体类型</dt>
+                <dd id="dossierSubjectKind">—</dd>
+              </div>
+              <div>
+                <dt>观测网络</dt>
+                <dd id="dossierChain">—</dd>
+              </div>
+              <div>
+                <dt>截止高度</dt>
+                <dd id="dossierHeight">—</dd>
+              </div>
+            </dl>
+            <div class="dossier-actions">
+              <a class="btn btn-emerald" id="verifyLinkBtn" href="./verify.html">
+                核验并下载签名包 / PDF ↗
+              </a>
+              <button type="button" class="btn btn-subtle-dark" id="exportJsonBtn">
+                导出原始 JSON ↓
+              </button>
+            </div>
+          </aside>
+        </section>
+
+        <!-- Explicit Related Reports Bar (strictly from relatedReports / reverse) -->
+        <section class="related-bar" id="relatedBar" aria-label="显式关联报告" hidden>
+          <span class="related-label" id="relatedLabel">关联登记报告</span>
+          <div class="related-links" id="relatedLinks"></div>
+        </section>
+
+        <!-- View Tabs -->
+        <div class="report-toolbar">
+          <nav class="tablist" role="tablist" aria-label="报告内容分区" id="reportTabs">
+            <button
+              type="button"
+              class="tab-btn"
+              id="tab-claims"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-claims"
+              tabindex="0"
+            >
+              判断与四类行为
+            </button>
+            <button
+              type="button"
+              class="tab-btn"
+              id="tab-sources"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-sources"
+              tabindex="-1"
+            >
+              来源、范围与限制
+            </button>
+          </nav>
+          <span class="toolbar-meta" id="toolbarMeta">业务结果与独立证据状态分列展示</span>
+        </div>
+
+        <!-- Panel 1: Claims & Four Behavior Categories -->
+        <section
+          class="panel"
+          id="panel-claims"
+          role="tabpanel"
+          aria-labelledby="tab-claims"
+          tabindex="0"
+        >
+          <div class="cat-strip" id="categoryStrip" aria-label="四类链上行为概览"></div>
+
+          <div class="cat-filter-row">
+            <div class="cat-filter-pills" id="categoryFilters" role="group" aria-label="按行为分类筛选判断"></div>
+            <span class="mono" style="font-size: 12px; color: var(--ink-3)" id="claimsCountText">—</span>
+          </div>
+
+          <div class="claims-list" id="claimsList"></div>
+        </section>
+
+        <!-- Panel 2: Scope, Sources & Limitations -->
+        <section
+          class="panel"
+          id="panel-sources"
+          role="tabpanel"
+          aria-labelledby="tab-sources"
+          tabindex="0"
+          hidden
+        >
+          <div class="details-grid">
+            <div>
+              <section class="info-card" aria-labelledby="scopeHeading">
+                <h3 id="scopeHeading">审查范围与标识清单</h3>
+                <p class="scope-text" id="scopeText">—</p>
+                <dl class="scope-kv" id="scopeKv"></dl>
+              </section>
+
+              <section class="info-card" aria-labelledby="sourcesHeading">
+                <h3 id="sourcesHeading">原始证据来源</h3>
+                <ul class="source-list" id="sourcesList"></ul>
+              </section>
+            </div>
+
+            <section class="info-card" aria-labelledby="limitationsHeading">
+              <h3 id="limitationsHeading">边界限制与待补证据</h3>
+              <ul class="limitation-list" id="limitationsList"></ul>
+            </section>
+          </div>
+        </section>
+      </article>
+
+      <!-- Pilot Catalog Directory -->
+      <section class="catalog-section" id="catalogSection" aria-labelledby="catalogHeading" hidden>
+        <div class="catalog-head">
+          <div>
+            <h2 id="catalogHeading">本轮试点档案目录</h2>
+            <p class="catalog-sub">点击任一项切换至该主体独立报告；合成测试样本已单独标识，与主网档案严格区分。</p>
+          </div>
+          <a class="btn btn-sm" href="./lookup.html">更多归档 →</a>
+        </div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </section>
+
+      <footer class="footer">
+        <span id="footerDataSource">Spec2Ship · 机构试点版 0.2.0 · 数据均直接读取自当前发布 JSON</span>
+        <span>
+          <a href="./intake.html">核对新主体</a> ·
+          <a href="./verify.html" id="footerVerifyLink">核验/下载</a> ·
+          <a href="./lookup.html">更多归档</a>
+        </span>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

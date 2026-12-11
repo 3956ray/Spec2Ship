@@ -1,0 +1,79 @@
+{
+  "id": "mainnet-pay",
+  "title": "付款观察地址",
+  "kind": "mainnet",
+  "subject": {
+    "kind": "address",
+    "value": "me1vzr3mwrkk5mmqc8m2vnchgsuy4ve4ykuyhtefz"
+  },
+  "identifiers": [
+    "me1vzr3mwrkk5mmqc8m2vnchgsuy4ve4ykuyhtefz"
+  ],
+  "chainId": "me-chain",
+  "throughHeight": 16477053,
+  "cutoffTime": "2026-12-10T03:01:26.507823310Z",
+  "scope": "ME Hub 区块 16,476,454 至 16,477,053，共 600 个区块。",
+  "summary": "按已支持角色命中 20 笔不同交易。",
+  "claims": [
+    {
+      "label": "转出",
+      "outcome": "11 条已核实",
+      "status": "verified",
+      "category": "funds",
+      "detail": "按角色匹配 11 笔去重交易。消息执行失败 0 条，结果待核 0 条。",
+      "evidence": [
+        "window-pay"
+      ]
+    },
+    {
+      "label": "转入",
+      "outcome": "9 条已核实",
+      "status": "verified",
+      "category": "funds",
+      "detail": "按角色匹配 9 笔去重交易。消息执行失败 0 条，结果待核 0 条。",
+      "evidence": [
+        "window-pay"
+      ]
+    },
+    {
+      "label": "客户任务及执行身份",
+      "outcome": "待评",
+      "status": "missing",
+      "category": "scope",
+      "detail": "缺少委托方原指令、授权及任务清册。",
+      "evidence": [
+        "window-pay"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "window-pay",
+      "label": "对应地址的逐条消息、角色和回执摘录",
+      "url": "evidence/window-pay.json",
+      "sha256": "c4f20a12acba59bddf9f7e47b13f7c7122a598bb8d1acc7ee38295b5b79cb759"
+    },
+    {
+      "id": "coverage",
+      "label": "观察窗及全窗消息类型分母",
+      "url": "evidence/coverage.json",
+      "sha256": "66448af59d17b1a3427dfb2db714d93d0373c7d25e8f70adeccec3110ab7eb85"
+    }
+  ],
+  "coverage": {
+    "firstTime": "2026-12-10T02:10:01.620381970Z",
+    "lastTime": "2026-12-10T03:01:26.507823310Z",
+    "windowMessageTypes": 17,
+    "supportedMessageTypes": 7,
+    "windowMessages": 2306,
+    "supportedMessages": 1641,
+    "unsupportedMessages": 665
+  },
+  "limitations": [
+    "一个节点的固定观察窗。",
+    "角色规则覆盖全窗 1,641 / 2,306 条顶层消息。客户完整任务数待核。"
+  ],
+  "schemaVersion": 1,
+  "network": "me-chain",
+  "ruleVersion": "passport-review/1.0"
+}

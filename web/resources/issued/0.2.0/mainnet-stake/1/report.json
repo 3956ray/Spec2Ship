@@ -1,0 +1,95 @@
+{
+  "id": "mainnet-stake",
+  "title": "质押观察地址",
+  "kind": "mainnet",
+  "subject": {
+    "kind": "address",
+    "value": "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y"
+  },
+  "identifiers": [
+    "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y"
+  ],
+  "chainId": "me-chain",
+  "throughHeight": 16477053,
+  "cutoffTime": "2026-12-10T03:01:26.507823310Z",
+  "scope": "ME Hub 区块 16,476,454 至 16,477,053，共 600 个区块。",
+  "summary": "按已支持角色命中 3 笔不同交易。",
+  "claims": [
+    {
+      "label": "定期质押存入",
+      "outcome": "2 条已核实",
+      "status": "verified",
+      "category": "staking",
+      "detail": "按角色匹配 2 笔去重交易。消息执行失败 0 条，结果待核 0 条。",
+      "evidence": [
+        "window-stake"
+      ]
+    },
+    {
+      "label": "提取质押奖励",
+      "outcome": "1 条已核实",
+      "status": "verified",
+      "category": "staking",
+      "detail": "按角色匹配 1 笔去重交易。消息执行失败 0 条，结果待核 0 条。",
+      "evidence": [
+        "window-stake"
+      ]
+    },
+    {
+      "label": "未到期定期质押本金",
+      "outcome": "25,600,000 umec",
+      "status": "verified",
+      "category": "staking",
+      "detail": "3 笔期末仓位。与窗口内新增动作数量分别计算。",
+      "evidence": [
+        "positions"
+      ]
+    },
+    {
+      "label": "客户任务及执行身份",
+      "outcome": "待评",
+      "status": "missing",
+      "category": "scope",
+      "detail": "缺少委托方原指令、授权及任务清册。",
+      "evidence": [
+        "window-stake"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "window-stake",
+      "label": "对应地址的逐条消息、角色和回执摘录",
+      "url": "evidence/window-stake.json",
+      "sha256": "d112fa2bc453d35dfad490123b8129377221d3bb1029d3ec55c260de57b77f89"
+    },
+    {
+      "id": "coverage",
+      "label": "观察窗及全窗消息类型分母",
+      "url": "evidence/coverage.json",
+      "sha256": "66448af59d17b1a3427dfb2db714d93d0373c7d25e8f70adeccec3110ab7eb85"
+    },
+    {
+      "id": "positions",
+      "label": "截止区块的原生质押仓位",
+      "url": "evidence/positions.json",
+      "sha256": "af5f612a4079c7d3a637785edaedeb57aa3827504ee0c16a58df3d86272a67df"
+    }
+  ],
+  "coverage": {
+    "firstTime": "2026-12-10T02:10:01.620381970Z",
+    "lastTime": "2026-12-10T03:01:26.507823310Z",
+    "windowMessageTypes": 17,
+    "supportedMessageTypes": 7,
+    "windowMessages": 2306,
+    "supportedMessages": 1641,
+    "unsupportedMessages": 665
+  },
+  "limitations": [
+    "一个节点的固定观察窗。",
+    "角色规则覆盖全窗 1,641 / 2,306 条顶层消息。客户完整任务数待核。"
+  ],
+  "schemaVersion": 1,
+  "network": "me-chain",
+  "ruleVersion": "passport-review/1.0"
+}

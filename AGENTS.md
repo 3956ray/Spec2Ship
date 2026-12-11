@@ -19,6 +19,7 @@
 | 任務 | 先讀 |
 |---|---|
 | 開發一個功能 | `docs/collaboration.md` §4 → `.agents/skills/verify-spec2ship/features/README.md` |
+| 啟動或接續 Grok Bot、Codex、Antigravity 的迭代 | [LangChain 工作流](docs/development-workflow.md) |
 | 驗收別人的 PR | `.agents/skills/verify-spec2ship/SKILL.md` |
 | 查調研結論 | `knowledge/index.md`（先讀 index 再鑽頁面） |
 | 新增／修改資料來源 | `knowledge/sources/README.md` |

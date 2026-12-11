@@ -36,7 +36,11 @@ def rel(p: Path) -> str:
 def repo_files(suffixes: tuple[str, ...]) -> list[Path]:
     out = []
     for p in ROOT.rglob("*"):
-        if p.is_file() and p.suffix in suffixes and not (set(p.relative_to(ROOT).parts) & SKIP_DIRS):
+        parts = p.relative_to(ROOT).parts
+        # Run-local snapshots keep the source document's original relative links.
+        if parts[:2] == ("tmp", "workflows"):
+            continue
+        if p.is_file() and p.suffix in suffixes and not (set(parts) & SKIP_DIRS):
             out.append(p)
     return sorted(out)
 

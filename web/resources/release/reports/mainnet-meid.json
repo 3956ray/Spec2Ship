@@ -1,0 +1,83 @@
+{
+  "kind": "mainnet",
+  "chainId": "me-chain",
+  "throughHeight": 16477053,
+  "cutoffTime": "2026-12-10T03:01:26.507823310Z",
+  "id": "mainnet-meid",
+  "title": "ME ID 登记地址及余额",
+  "subject": {
+    "kind": "me-id",
+    "value": "2609049394781"
+  },
+  "identifiers": [
+    "2609049394781"
+  ],
+  "relatedReports": [
+    {
+      "id": "mainnet-bound-main",
+      "title": "登记主地址资产核验",
+      "subject": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex"
+    },
+    {
+      "id": "mainnet-bound-sub",
+      "title": "登记子地址资产核验",
+      "subject": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5"
+    }
+  ],
+  "scope": "截止区块登记的一个主地址和一个子地址。",
+  "summary": "两个登记地址的原生银行余额合计 3,989,812 umec。",
+  "claims": [
+    {
+      "label": "登记关系",
+      "outcome": "一主一子",
+      "status": "verified",
+      "category": "identity",
+      "detail": "绑定前一块子地址字段为空；在区块 16,470,335 已出现该子地址，报告截止高度再次核实。",
+      "evidence": [
+        "binding",
+        "positions"
+      ]
+    },
+    {
+      "label": "原生银行余额",
+      "outcome": "3,989,812 umec",
+      "status": "verified",
+      "category": "funds",
+      "detail": "两个登记地址按同一高度读取到末页，活期质押单列于地址报告。",
+      "evidence": [
+        "positions"
+      ]
+    },
+    {
+      "label": "完整资产和主体身份",
+      "outcome": "待核",
+      "status": "missing",
+      "category": "scope",
+      "detail": "借贷仓位、其他地址及机构 KYB 均缺少独立清册或凭证。",
+      "evidence": [
+        "positions"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "positions",
+      "label": "同一高度的登记、原生余额与质押回包",
+      "url": "evidence/positions.json",
+      "sha256": "af5f612a4079c7d3a637785edaedeb57aa3827504ee0c16a58df3d86272a67df"
+    },
+    {
+      "id": "binding",
+      "label": "绑定前后及三向查询",
+      "url": "evidence/binding.json",
+      "sha256": "7fc2492ad748223dfe129d2c2be005e9fe1230339d4e323d185c30bd6feb218f"
+    }
+  ],
+  "limitations": [
+    "本例不含法人或受托 Agent 的归属证明。",
+    "原生银行余额与全资产净值采用不同口径。子地址活期查询未取得金额。"
+  ],
+  "schemaVersion": 1,
+  "network": "me-chain",
+  "ruleVersion": "passport-review/1.0"
+}

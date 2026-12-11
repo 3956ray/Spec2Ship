@@ -11,3 +11,11 @@
 下一輪的接入、評級和更新條件見[架構與迭代](../../../../docs/passport-architecture.md)。舊版額度演示屬於機構信貸方向的歷史規劃。
 
 [P3 · EVM 报告存证](evm-anchor.md) — 运行一笔本地委托付款，核对收款、报告版本和链上摘要。
+
+[P4 · 机构付款执行方审查](institution-review-web.md) — 五个主网地址的查询、角色归因、逐笔依据和报告导出。
+
+[P5 · 主体查询](subject-directory.md) — 600 块地址报告、测试网绑定、合成案例与其他主体的证据缺口。
+
+[P6 · 本機開發工作流](development-workflow.md) — 同一輪的 Grok Bot 研究、Codex 變更和 Antigravity 獨立驗收可在不同程序間接續。
+
+[P7 · 客户交付与验签](customer-release.md) — 用客户的浏览、采集、下载和复核路径验收机构试点。

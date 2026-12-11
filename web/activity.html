@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>地址行为查询 · Risk Passport</title>
+  <link rel="stylesheet" href="assets/verification.css">
+  <script defer src="resources/release/activity-sample.js"></script>
+  <script defer src="assets/activity.js"></script>
+  <style>
+    [hidden]{display:none!important}
+    input{width:100%;min-width:0;padding:9px 10px;border:1px solid #96aaa0;border-radius:5px;background:#fff;font:inherit}
+    form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+    .address-field,.query-actions{grid-column:1/-1}
+    .query-actions,.categories{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+    .secondary,.categories button{color:#204e42;background:transparent}
+    .categories button{font-size:.84rem;padding:5px 9px}
+    .categories button[aria-pressed=true]{color:#fff;background:#204e42}
+    .results{border-top:3px solid #326557;margin-top:18px}
+    .results h2{font-size:1.35rem}.results h3{font-size:1rem;margin:22px 0 8px}
+    .metric-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #bdd0c5;margin:16px 0 22px}
+    .metric{padding:10px 4px}.metric strong{display:block;font:600 clamp(22px,4vw,36px)/1.3 Georgia,serif}.metric span{font-size:.85rem}
+    .mono{font-family:ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+    .activity-row{border-bottom:1px solid #c6d3cb;padding:14px 0}
+    .activity-row summary{cursor:pointer}.activity-row p{margin:7px 0}
+    .activity-row details{font-size:.86rem;color:#42574d}.activity-row pre{white-space:pre-wrap;background:#edf1eb;padding:12px}
+    .entry-title{font-weight:650}.outcome{color:#315a49;margin-left:8px;font-size:.9em}.detail{color:#42574d;font-size:.88rem}
+    #notice{min-height:1.5em}.actions{margin:14px 0}.scope{padding-bottom:16px}
+    @media(max-width:530px){.query-actions button{flex:1}.metric span{font-size:.77rem}header{gap:4px}}
+  </style>
+</head>
+<body>
+  <header><a href="customer.html">← 客户工作台</a><a href="intake.html">核对余额与归属</a></header>
+  <main>
+    <h1>地址行为查询</h1>
+    <p>按连续区块查看一个 ME 地址参与的链上操作，可追溯到交易和消息序号。</p>
+    <form id="query">
+      <label class="address-field">ME 链上地址<input id="address" required spellcheck="false" autocomplete="off" placeholder="me1…"></label>
+      <label>起始区块<input id="first" required type="number" min="1" step="1" value="16477043"></label>
+      <label>截止区块<input id="last" required type="number" min="1" step="1" value="16477043"></label>
+      <div class="query-actions">
+        <button id="run" type="submit" disabled>查询行为</button>
+        <button class="secondary" id="sample" type="button">查看主网付款样本</button>
+      </div>
+    </form>
+    <p id="service" class="rule">正在检查本机查询服务。</p>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section id="results" class="results" aria-labelledby="report-heading" hidden>
+      <h2 id="report-heading">区间查询结果</h2>
+      <p id="subject" class="mono"></p><p id="range"></p>
+      <div class="metric-row" aria-label="地址命中统计">
+        <div class="metric"><strong id="tx-count"></strong><span>命中交易</span></div>
+        <div class="metric"><strong id="msg-count"></strong><span>命中顶层消息</span></div>
+        <div class="metric"><strong id="action-count"></strong><span>归类行为记录</span></div>
+      </div>
+      <h3>行为明细</h3>
+      <div id="categories" class="categories" role="group" aria-label="按行为分类筛选"></div>
+      <p id="selection" class="rule" role="status"></p>
+      <div id="records"></div>
+      <h3>证据与判断范围</h3>
+      <p id="coverage" class="scope"></p><ul id="limits"></ul>
+      <details><summary>核对采集依据</summary>
+        <dl><dt>证据 SHA-256</dt><dd class="mono" id="digest"></dd><dt>解释规则</dt><dd id="rule-version"></dd></dl>
+      </details>
+      <div class="actions" id="downloads"></div>
+    </section>
+  </main>
+</body>
+</html>

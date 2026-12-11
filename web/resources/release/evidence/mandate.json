@@ -1,0 +1,47 @@
+{
+  "chain": "synthetic",
+  "source": "合成演示资料。所有授权、指令、回执和主体均是假设，未上链。",
+  "asOf": 20,
+  "height": 12,
+  "acceptedHeight": 10,
+  "deadlineHeight": 18,
+  "asset": "USDC",
+  "decimals": 6,
+  "owner": "fixture-A",
+  "executor": "fixture-B",
+  "recipient": "fixture-C",
+  "allowance": "120000000000",
+  "scenarios": [
+    {
+      "id": "missing",
+      "label": "缺少委托指令",
+      "received": "100000000000",
+      "instruction": null
+    },
+    {
+      "id": "match",
+      "label": "按指令完成",
+      "received": "100000000000",
+      "instruction": "100000000000"
+    },
+    {
+      "id": "deviation",
+      "label": "授权内多付",
+      "received": "100000000000",
+      "instruction": "90000000000"
+    },
+    {
+      "id": "over-limit",
+      "label": "超出授权额度",
+      "received": "130000000000",
+      "instruction": "130000000000"
+    },
+    {
+      "id": "conflict",
+      "label": "结案证据冲突",
+      "received": "100000000000",
+      "instruction": "100000000000",
+      "failureFindingHeight": 19
+    }
+  ]
+}
