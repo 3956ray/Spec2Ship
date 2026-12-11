@@ -1,20 +1,21 @@
 # Spec2Ship 功能地圖
 
-格式沿用 pstack create-verification-skill 的 feature map：每個使用者看得到的功能一頁，四個 H2 依序是 `Sub-features`、`How to get to it (user POV)`、`Driving it with <harness>`、`Gotchas`。只寫使用者路徑和可觀察的結果，不寫實作細節。
+從 repo 根目錄執行。第一輪以 CLI 重播固定的 ME Hub 測試網案例及合成任務，兩類資料各自查詢。每頁最後的 Gotchas 是驗收時要主動嘗試的反例。
 
-**目前狀態：規劃中。** 以下功能來自 Demo 流程（查檔案 → 獲得額度 → 表現良好額度提高 → 新開 Agent 額度不變 → 違約後額度凍結）。GPT 實作某功能時，先建立對應頁面再寫碼。
+| 使用者意圖 | 可執行功能與預期結果 |
+|---|---|
+| P1 查 B 的行為 | [按地址或 ME ID 查詢](passport-lookup.md) · 地址依執行角色篩選，身份依交易當時有效的綁定歸集 |
+| P2 理解評級依據 | [核對委託執行](transfer-review.md) · 對照授權、實際到账與任務約定，區分按期完成、可歸責失敗與待核 |
+| F7 查閱之前的機構報告 | [機構盡調樣板](institution-sample.md) · 保留原有借貸案例入口 |
 
-## Baseline preconditions（待填）
-- 一個乾淨的鏈環境、一個測試 ME ID、主錢包 + 一個衍生子地址 + 一個 Agent 地址、示範借貸合約。
+下一輪的接入、評級和更新條件見[架構與迭代](../../../../docs/passport-architecture.md)。舊版額度演示屬於機構信貸方向的歷史規劃。
 
-## 功能（規劃）
-| ID | 功能 | 使用者看到的結果 | 頁面 |
-|---|---|---|---|
-| F1 | 查詢 Risk Passport | 輸入地址或 ME ID，看到等級、依據、建議額度，以及歸在同一人名下的全部地址與 Agent | 待建 `passport-query.md` |
-| F2 | 綁定錢包 / Agent 到 ME ID | Agent 註冊後出現在同一份 Passport；未經主錢包簽名的地址無法綁定 | 待建 `identity-binding.md` |
-| F3 | 依 Passport 取得額度 | 示範借貸合約按建議額度放款，超額被拒 | 待建 `credit-limit.md` |
-| F4 | 表現良好 → 額度提高 | 按時還款後再次查詢，額度提高 | 待建 `limit-increase.md` |
-| F5 | 新開 Agent 額度不變 | 同一 ME ID 新增 Agent，總額度不增加 | 待建 `new-agent-no-extra-limit.md` |
-| F6 | 違約 → 額度凍結 | 違約後同一 ME ID 下所有地址與 Agent 額度凍結 | 待建 `default-freeze.md` |
+[P3 · EVM 报告存证](evm-anchor.md) — 运行一笔本地委托付款，核对收款、报告版本和链上摘要。
 
-[F7 · 機構盡調樣板](institution-sample.md) 可從專案首頁開啟。
+[P4 · 机构付款执行方审查](institution-review-web.md) — 五个主网地址的查询、角色归因、逐笔依据和报告导出。
+
+[P5 · 主体查询](subject-directory.md) — 600 块地址报告、测试网绑定、合成案例与其他主体的证据缺口。
+
+[P6 · 本機開發工作流](development-workflow.md) — 同一輪的 Grok Bot 研究、Codex 變更和 Antigravity 獨立驗收可在不同程序間接續。
+
+[P7 · 客户交付与验签](customer-release.md) — 用客户的浏览、采集、下载和复核路径验收机构试点。

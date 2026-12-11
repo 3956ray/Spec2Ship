@@ -1,0 +1,84 @@
+{
+  "id": "mainnet-refund",
+  "title": "合约退款核验",
+  "kind": "mainnet",
+  "subject": {
+    "kind": "address",
+    "value": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4"
+  },
+  "identifiers": [
+    "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4",
+    "8A54421F3E7F4806B273FD390DE624645EEBEA9FEC4AD02038E7B921FA1060E9"
+  ],
+  "chainId": "me-chain",
+  "throughHeight": 16476861,
+  "cutoffTime": "2026-12-10T02:45:00.036313751Z",
+  "scope": "一笔主网交易中的一条合约执行消息，消息序号 0。",
+  "summary": "合约已退回 100,000,000 umec。客户委托与履约仍待核实。",
+  "actions": [
+    {
+      "id": "me-chain/8A54421F3E7F4806B273FD390DE624645EEBEA9FEC4AD02038E7B921FA1060E9/0",
+      "category": "funds",
+      "action": "contract_refund",
+      "amount": "100000000",
+      "asset": "umec",
+      "operator": "me1x7d9yake4yyppmxaurt2ppgyhjkhktrl5wq6jh",
+      "payer": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4",
+      "recipient": "me1sgcp8ajscr8j3lh9ly59mkrypxqhc3azy29u52"
+    }
+  ],
+  "claims": [
+    {
+      "label": "退款到账",
+      "outcome": "100,000,000 umec",
+      "status": "verified",
+      "category": "funds",
+      "detail": "退款事件与实际转账的币种、数量、收款人相符；一个资金动作。",
+      "evidence": [
+        "refund",
+        "transaction"
+      ]
+    },
+    {
+      "label": "谁执行、谁付款、谁收款",
+      "outcome": "三方角色已区分",
+      "status": "verified",
+      "category": "funds",
+      "detail": "调用者 me1x7d9yake4yyppmxaurt2ppgyhjkhktrl5wq6jh；付款合约 me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4；收款地址 me1sgcp8ajscr8j3lh9ly59mkrypxqhc3azy29u52。",
+      "evidence": [
+        "refund"
+      ]
+    },
+    {
+      "label": "客户任务履约",
+      "outcome": "待评",
+      "status": "missing",
+      "category": "funds",
+      "detail": "缺少可归属的已接受指令、有效授权及约定的验收条件。",
+      "evidence": [
+        "refund"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "refund",
+      "label": "交易回执、合约版本与区块位置",
+      "url": "evidence/refund.json",
+      "sha256": "d471c388e00191f43d66c0a52f5920dfc6997eb6e30ab655f04276e7198ff7ab"
+    },
+    {
+      "id": "transaction",
+      "label": "主网交易浏览器",
+      "external": true,
+      "url": "https://explorer.mec.me/en-US/transactions/8A54421F3E7F4806B273FD390DE624645EEBEA9FEC4AD02038E7B921FA1060E9?netType=hub"
+    }
+  ],
+  "limitations": [
+    "单节点归档。多条事件来自同一笔交易。",
+    "本样本不涵盖该合约全部历史，也未确认操作方是 Agent。"
+  ],
+  "schemaVersion": 1,
+  "network": "me-chain",
+  "ruleVersion": "passport-review/1.0"
+}

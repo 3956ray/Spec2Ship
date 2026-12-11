@@ -1,6 +1,6 @@
 # 交接單模板
 
-貼在 PR 描述或 issue 留言裡。**交接只認這張單**，不認聊天記錄。
+供 PR 或 issue 留下可公開的交接摘要。本機跨工具迭代的 JSON 回覆格式和保存方式見[開發工作流](development-workflow.md)。
 
 ```markdown
 ## 交接：<從誰> → <給誰>   日期：YYYY-MM-DD（Asia/Shanghai）

@@ -1,0 +1,22 @@
+{
+  "format": "spec2ship/report-receipt/1",
+  "message": {
+    "subjectKind": "address",
+    "subject": "fixture-B",
+    "network": "synthetic",
+    "throughHeight": 20,
+    "ruleVersion": "passport-review/1.0",
+    "reportId": "demo-match",
+    "revision": 1,
+    "action": "issue",
+    "purpose": "local-demo",
+    "issuer": "0xB85F63FE5684E1641c68Fe6Cd7D62094a0270f2C",
+    "issuedAt": 1796914438,
+    "expiresAt": 1799506438,
+    "reason": "",
+    "jsonDigest": "0x5622f5c79ad645758098cb0b86f860e60d76be49b6a8184cd58bab98b9808506",
+    "pdfDigest": "0xa430ad708c9ff2b4938d3f0adf6ce43811ffae4d44adac21dcb1b5b16b2b0c65",
+    "previous": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "signature": "0x4ef2c94835a02a84845584dc2d9c5cc11569d86b0c9f305a3eff532f02198f8217368b06369eb979d53f7df22f7d8d65a2932f3f36f8dfeae586181898057e011b"
+}

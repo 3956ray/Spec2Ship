@@ -1,0 +1,22 @@
+{
+  "format": "spec2ship/report-receipt/1",
+  "message": {
+    "subjectKind": "address",
+    "subject": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4",
+    "network": "me-chain",
+    "throughHeight": 16476861,
+    "ruleVersion": "passport-review/1.0",
+    "reportId": "mainnet-refund",
+    "revision": 1,
+    "action": "issue",
+    "purpose": "local-demo",
+    "issuer": "0xB85F63FE5684E1641c68Fe6Cd7D62094a0270f2C",
+    "issuedAt": 1796914436,
+    "expiresAt": 1799506436,
+    "reason": "",
+    "jsonDigest": "0xc3f0536003739779fc98d00ec8bcf280a806934e98b39f802c2faf39d1e88515",
+    "pdfDigest": "0x182d0cd2936c0e36aba79626cfca87915c3b78e96d9396fad8503983b7e8539c",
+    "previous": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "signature": "0xada0513b322f7e204fa8b68df246fa871adb6a8aa7e04583ad25101867427faf226c56c9d69685d18993e93e29f4385b0a6412f0c7fc71a701d4fe404297cff41b"
+}

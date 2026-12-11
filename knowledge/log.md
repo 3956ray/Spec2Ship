@@ -14,3 +14,11 @@ X、GitHub 與官方文件，結論見 research/collaboration-patterns.md，來�
 
 ## [2026-11-30] promote | LE-001、LE-002 晉升
 LE-001 → research-claim-check 技能 + registry 存取日欄；LE-002 → glossary.md。
+
+## [2026-12-10] query | 抵押部位、機構信用與付款履約
+
+重查 Aave、Morpho、Clearpool、Credora、Maple 的公開方法和有日期的市場觀察，見[借貸協議風險方法](research/lending-risk-methods.md)。
+
+## [2026-12-10] decision | 主体、仓位及签发边界
+
+新增[主体与仓位证据规则](research/subject-and-position-evidence.md)，确定注册子地址、资产和债务的适用范围，明确签名报告与可更新凭证的先后顺序。

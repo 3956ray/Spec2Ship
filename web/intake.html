@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>新主体查询 · Risk Passport</title>
+  <link rel="stylesheet" href="assets/verification.css">
+  <script defer src="resources/release/intake-samples.js"></script>
+  <script defer src="assets/intake.js"></script>
+  <style>
+    [hidden]{display:none!important}.surface{border-top:1px solid #c4cec3;padding:18px 0 8px}.surface summary{font-weight:600;cursor:pointer;line-height:1.8}.surface form{margin:12px 0}.surface select,.surface input:not([type=file]){font:inherit;padding:7px 8px;border:1px solid #9aada2;background:white;border-radius:4px;width:100%;min-width:0}.surface label{min-width:0}.subject{flex:1 1 16rem}.height{max-width:10em}.samples{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 20px}.samples button{color:#204e42;background:transparent;font-weight:500}.samples button[aria-pressed=true]{background:#204e42;color:white}.metric{font:600 clamp(27px,6vw,44px)/1.2 Georgia,serif;font-variant-numeric:tabular-nums}.headnote{margin:-2px 0 16px}#message{min-height:1.5em;color:#405c52}#message.fail{color:#8c2e23}.results{border-top:3px solid #326557}.data-row{padding:8px 0}footer{margin-top:20px;color:#52655a;font-size:.88rem}button{touch-action:manipulation}
+    @media(max-width:600px){.surface .subject{flex:auto;width:100%}.height{max-width:none}.surface form label{width:100%}}
+  </style>
+</head>
+<body>
+  <header><a href="customer.html">← 返回客户工作台</a><span>Spec2Ship / Risk Passport</span></header>
+  <main>
+    <h1>新主体查询</h1>
+    <p class="headnote">按地址或 ME ID，核对指定区块的原生银行余额和地址归属。</p>
+    <p class="actions"><a href="activity.html">查询地址的交易行为 →</a></p>
+    <div class="samples" aria-label="已采集样本">
+      <span>主网样本</span>
+      <button type="button" id="sample-id" aria-pressed="false">ME ID · 两个登记地址</button>
+      <button type="button" id="sample-address" aria-pressed="false">单地址 · 退款调用者</button>
+    </div>
+    <details class="surface" open><summary>从本机节点查询</summary>
+      <p id="node-state">正在检查本机服务。</p>
+      <form id="collect">
+        <label>主体类型<select id="kind"><option value="address">ME 地址</option><option value="meId">ME ID</option></select></label>
+        <label class="subject">地址或 ME ID<input id="subject" required autocomplete="off" spellcheck="false" placeholder="me1…"></label>
+        <label class="height">截止区块<input id="height" type="number" min="1" step="1" required value="16477053"></label>
+        <button type="submit" id="run" disabled>采集余额</button>
+      </form>
+    </details>
+    <details class="surface"><summary>导入本地采集文件</summary>
+      <p>选择同一次采集的两份 JSON。文件在当前浏览器中读取。</p>
+      <form id="intake-import">
+        <label>报告 · report.json<input type="file" id="report-file" accept=".json,application/json" required></label>
+        <label>证据 · subject.json<input type="file" id="evidence-file" accept=".json,application/json" required></label>
+        <button type="submit">核对并查看</button>
+      </form>
+    </details>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section id="result" class="results" hidden>
+      <h2 id="result-title"></h2><p class="metric" id="balance"></p><p id="result-detail"></p>
+      <dl id="metadata"></dl>
+      <h2>逐地址依据</h2><div id="accounts"></div>
+      <div class="actions" id="downloads"></div>
+      <footer>范围仅含本次登记与原生银行模块。单节点查询不涵盖全量资产、链下负债或委托任务。文件摘要可用于比对原件；报告签发者须单独验证。</footer>
+    </section>
+  </main>
+</body>
+</html>

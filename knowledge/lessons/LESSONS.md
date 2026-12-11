@@ -82,3 +82,55 @@
   - 2026-11-30 方向報告：Gemini 指出「鏈上歷史預測還款能力可能偏弱」，無即時來源。
 - check: 人工（SCHEMA.md 信心標記一節）。
 - promoted_to: null
+
+### LE-004 主體關聯須有明確的登記依據
+- key: unsupported-subject-link
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-10]
+- rule: 用顯式登記關係建立報告跳轉，主體欄位按 kind 和 value 讀取。
+- cause: 通用字串轉換使不同主體得到相同的文字。
+- evidence:
+  - 2026-12-10 客戶工作台初稿把退款報告與其他地址及模擬樣本錯誤相連。已修正並獨立重跑。
+- check: `scripts/verify-customer.mjs` 檢查退款的關聯數為零，指定 ME ID 的關聯僅為登記的主、子地址。
+- promoted_to: null
+
+### LE-005 驗簽結果和畫面中的簽發資料須來自同一份回執
+- key: verified-receipt-metadata
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-10]
+- rule: 校驗實際收到的報告、附件和回執，顯示已驗證的元資料。
+- cause: 網頁同時載入離線副本和 HTTP 原件，可能拿到不同版本。
+- evidence:
+  - 2026-12-10 初稿從內嵌副本顯示時間。更換其中一份文件後，現會清除元資料並標記核驗失敗。
+- check: `tests/issuance-verification-page.test.ts` 比對同編號同版本但實際內容不同的簽發件。
+- promoted_to: null
+
+### LE-006 客戶交付以同一受評主體貫穿互動版與正式報告
+- key: client-subject-before-case
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-11]
+- rule: 每次交付一個主體的兩份文件，互動版及 PDF 共用結論、範圍、編號和證據。
+- cause: 把內部案例庫的預設交易與單筆摘要直接帶進客戶交付。
+- evidence:
+  - 2026-12-11 客戶無法從獨立退款樣例辨識報告受評主體。
+- check: 清點交付檔案，離線核對兩版主體、判定、四類行為及逐筆證據。
+- promoted_to: null
+
+### LE-007 公開鏈上行為報告須以可核實的地址活動作為主結論
+- key: public-activity-report-scope
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-11]
+- rule: 公開地址報告以鏈上收付及證據範圍為首頁結論，未評估委託履約時只標示評估範圍。
+- cause: 將可選的委託執行評級設為每份公開報告的顯著欄位。
+- evidence:
+  - 2026-12-11 單地址樣本已核實收付，但待評級和補件說明使公開報告看似尚未完成。
+- check: 客戶交付測試核對摘要與觀察數據，並排除未啟用的評級欄位。
+- promoted_to: null

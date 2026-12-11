@@ -22,6 +22,22 @@
 | S-0016 | Keep a Changelog 1.1.0 | https://keepachangelog.com/en/1.1.0/ | 一手 | A | — | 2026-11-30 | research/collaboration-patterns.md | |
 | S-0017 | kfchou/wiki-skills | https://github.com/kfchou/wiki-skills | 一手 | B | — | 2026-11-30 | research/collaboration-patterns.md | ingest/query/lint 技能 + pre-commit 擋壞連結與缺 frontmatter |
 | S-0018 | GitHub Docs — About code owners | https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners | 一手 | A | — | 2026-11-30 | research/collaboration-patterns.md | |
-| S-0019 | Clearpool — Credit risk scoring（Credora 分潤 15%） | https://docs.clearpool.finance/clearpool/how-it-works/credit-vaults/credit-risk-scoring | 一手 | A | — | 2026-11-30 | decisions/ADR-0001-positioning-risk-input-not-lender.md | 放貸方已為外部評分付費的證據 |
+| S-0019 | Clearpool — Credit risk scoring（Credora 分潤 15%） | https://docs.clearpool.finance/clearpool/how-it-works/credit-vaults/credit-risk-scoring | 一手 | A | — | 2026-12-10 | decisions/ADR-0001-positioning-risk-input-not-lender.md, research/lending-risk-methods.md | 外部借款人評級與借款能力評估 |
 | S-0020 | Maple — syrupUSDT 透明度頁 | https://maple.finance/transparency/products/syrupusdt | 一手 | A | — | 2026-11-30 | decisions/ADR-0001-positioning-risk-input-not-lender.md | 2026-11-30：池抵押率 127.2%；數字會變，引用時寫存取日 |
 | S-0021 | ME Network 開發者部落格 | https://www.mec.me/en-US/developer-blog | 一手 | B | 2026-09-02 | 2026-11-30 | decisions/ADR-0002-differentiation-wording.md | 測試網 V2.0.17：驗證 ME ID 地址及衍生子帳戶地址私鑰；未找到介面文件 |
+| S-0022 | Aave — Health Factor & Liquidations | https://aave.com/help/borrowing/liquidations | 一手 | A | — | 2026-12-10 | research/lending-risk-methods.md | 抵押品清算門檻的價值加權與部位健康因子 |
+| S-0023 | Morpho Blue — Morpho.sol | https://github.com/morpho-org/morpho-blue/blob/main/src/Morpho.sol | 一手 | A | — | 2026-12-10 | research/lending-risk-methods.md | _isHealthy 對債務與市場 LLTV 上限的比較 |
+| S-0024 | Galaxy Research — The State of Crypto Leverage, Q2 2026 | https://www.galaxy.com/insights/research/crypto-leverage-report-q2-2026-defi-lending-decline-futures-open-interest | 一手 | B | 2026-08-17 | 2026-12-10 | research/lending-risk-methods.md | 作者統計 8 月 7 日 Aave V3 Core 存量部位 |
+| S-0025 | Credora — Trading Firms Model | https://www.credora.network/docs/methodologies/issuer-and-structured-products/trading_firms/ | 一手 | A | — | 2026-12-10 | research/lending-risk-methods.md | 機構財務、業務兩軸及個別授信調整 |
+| S-0026 | Credora — DeFi risk rating methodology | https://www.credora.network/methodology/ | 一手 | A | — | 2026-12-10 | research/lending-risk-methods.md | 等級尺度、年度 PD 或 PSL 的適用對象 |
+| S-0027 | Maple — Borrower Introduction | https://docs.maple.finance/maple-for-borrowers/introduction | 一手 | A | — | 2026-12-10 | research/lending-risk-methods.md | 機構身分、信用審查與貸款條款 |
+| S-0028 | Maple — Navigating Volatility | https://maple.finance/insights/navigating-volatility-maples-performance-during-cryptos-largest-liquidation-event | 一手 | B | 2025-02-07 | 2026-12-10 | research/lending-risk-methods.md | 2025-02-06 歷史跨池平均抵押率，加權口徑未列 |
+| S-0029 | Galaxy Research — The State of Crypto Leverage, Q3 2026 | https://www.galaxy.com/insights/research/crypto-leverage-report-q3-2026-defi-cefi-aave-dat-debt-futures-open-interest | 一手 | B | 2026-12-10 | 2026-12-10 | research/lending-risk-methods.md | 11 月 16 日 Aave V3 Core 快照，借款模式、債務加權 LTV 及 HF 各有分母 |
+| S-0030 | Meta Earth — ME ID | https://www.mec.me/en-US/me-id | 一手 | A | — | 2026-12-10 | research/subject-and-position-evidence.md | 個人身份及 KYC |
+| S-0031 | Meta Earth — JS SDK | https://docs.mec.me/docs/development-guides/developer-guide/js-sdk/ | 一手 | A | — | 2026-12-10 | research/subject-and-position-evidence.md | 正反向綁定、bank、質押與合約查詢 |
+| S-0032 | Aave V3 — Pool | https://aave.com/docs/aave-v3/smart-contracts/pool | 一手 | A | — | 2026-12-10 | research/subject-and-position-evidence.md | 具名協議的抵押與負債狀態 |
+| S-0033 | Ethereum — JSON-RPC | https://ethereum.org/developers/docs/apis/json-rpc/ | 一手 | A | — | 2026-12-10 | research/subject-and-position-evidence.md | 指定區塊的狀態讀取與 logs |
+| S-0034 | EIP-712 — Typed structured data | https://eips.ethereum.org/EIPS/eip-712 | 一手 | A | — | 2026-12-10 | research/subject-and-position-evidence.md | 結構化簽發與域分隔 |
+| S-0035 | ERC-1271 — Contract signatures | https://eips.ethereum.org/EIPS/eip-1271 | 一手 | A | — | 2026-12-10 | research/subject-and-position-evidence.md | 合約型簽發者的簽名驗證 |
+| S-0036 | ERC-5192 — Minimal Soulbound NFTs | https://eips.ethereum.org/EIPS/eip-5192 | 一手 | A | — | 2026-12-10 | research/subject-and-position-evidence.md | 錢包可發現的鎖定介面 |
+| S-0037 | ERC-8498 — Namespaced State Transitions for SBTs | https://eips.ethereum.org/EIPS/eip-8498 | 一手 | A | — | 2026-12-10 | research/subject-and-position-evidence.md | 具版本與策略的狀態轉移，草案 |

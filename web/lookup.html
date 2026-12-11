@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>主体查询 · Spec2Ship Risk Passport</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/lookup.css">
+  <script defer src="./assets/lookup-snapshot.js"></script>
+  <script defer src="./assets/lookup.js"></script>
+</head>
+<body class="directory">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./lookup.html" aria-label="Spec2Ship 主体查询首页">
+        <span class="brand-dot" aria-hidden="true">S2</span><span class="brand-name">Spec2Ship</span>
+        <span class="brand-divider" aria-hidden="true">/</span><span class="brand-product">Risk Passport</span>
+      </a>
+      <nav class="top-links" aria-label="相关工作台"><a href="./customer.html">客户工作台</a><a href="./index.html">60 区块工作台</a><a href="./institutions.html">机构服务 ↗</a></nav>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="query-bar" aria-labelledby="title">
+      <h1 id="title">查询 Risk Passport</h1>
+      <form action="./lookup.html" method="get" id="search" role="search">
+        <label class="sr-only" for="kind">查询对象</label>
+        <select name="kind" id="kind"><option value="auto">自动匹配</option><option value="address">钱包地址</option><option value="me-id">ME ID</option><option value="agent">Agent</option><option value="contract">智能合约</option><option value="institution">机构</option></select>
+        <label class="sr-only" for="query">完整标识</label>
+        <input id="query" name="q" type="text" required autocomplete="off" spellcheck="false" maxlength="256" placeholder="输入钱包地址、ME ID 或主体编号">
+        <button type="submit">查询 <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+    <section id="result" aria-label="查询结果"></section>
+    <noscript>请开启 JavaScript 以检索本地快照，或<a href="./delegation-case.html">阅读测试网委托付款报告</a>。</noscript>
+    <section id="examples" aria-labelledby="example-title">
+      <h2 id="example-title">可查样本</h2><div class="samples" id="samples"></div>
+    </section>
+  </main>
+  <footer class="workspace-footer"><span>Spec2Ship · Risk Passport</span><span>固定快照查询</span></footer>
+  <template id="address-report">
+    <article>
+      <div class="report-hero">
+        <div class="herocopy">
+          <p class="report-scope"><span class="scope-dot" aria-hidden="true"></span><span data-field="scope"></span></p>
+          <h2 class="buyer-question">地址行为核验报告</h2>
+          <p class="report-lead" data-field="lead"></p>
+          <dl class="metrics" data-field="metrics"></dl>
+        </div>
+        <aside class="passport" aria-label="单地址核验范围">
+          <div class="passport-top"><span>RISK PASSPORT</span><span>ME HUB</span></div>
+          <div class="passport-identity"><span class="passport-label">审查对象 · 单地址快照</span><h3 data-field="name"></h3><code data-field="address"></code></div>
+          <div class="passport-window"><span>观察区块</span><strong data-field="window"></strong></div>
+          <div class="passport-window"><span>快照截止（UTC）</span><strong data-field="cutoff"></strong></div>
+          <div class="passport-window"><span>分类规则</span><strong data-field="rule-version"></strong></div>
+        </aside>
+      </div>
+      <div class="report-toolbar">
+        <nav class="section-switch" aria-label="报告视图" role="tablist">
+          <button type="button" id="tab-overview" role="tab" aria-controls="overview">概览</button>
+          <button type="button" id="tab-evidence" role="tab" aria-controls="evidence">逐笔证据</button>
+          <button type="button" id="tab-review" role="tab" aria-controls="review">审批与补件</button>
+        </nav>
+        <div class="report-downloads"><button type="button" class="export" data-field="print">打印报告</button><button type="button" class="export" data-field="export">导出这份 Passport <span aria-hidden="true">↓</span></button></div>
+      </div>
+      <section class="report-panel" role="tabpanel" id="overview" aria-labelledby="tab-overview" tabindex="0">
+        <div class="overview-layout">
+          <div><h3>机构复核意见</h3><p data-field="decision"></p>
+            <div class="decision-actions"><a class="inline-action" href="#review">查看审批缺件 <span aria-hidden="true">→</span></a><a class="purchase-fit" href="./delegation-case.html">对照一笔真实的测试网委托付款 ↗</a></div>
+          </div>
+          <dl class="assessment"><div><dt>窗口内链上行为</dt><dd data-field="chain-status"></dd></div><div><dt>Agent 或机构归属</dt><dd>待核</dd></div><div><dt>客户履约率</dt><dd>待评 · 缺任务清册</dd></div><div><dt>安全事件数</dt><dd>未评估</dd></div><div><dt>信用等级</dt><dd>待评</dd></div></dl>
+        </div>
+        <section class="category-overview" aria-labelledby="category-heading">
+          <h3 id="category-heading">行为分类</h3>
+          <p>按链上消息归类。交易按哈希去重，同一交易可以包含多类行为。</p>
+          <div data-field="category-index"></div>
+        </section>
+      </section>
+      <section class="report-panel" role="tabpanel" id="evidence" aria-labelledby="tab-evidence" tabindex="0" hidden>
+        <h3>附录 · 行为与逐笔证据</h3><p class="coverage" data-field="coverage"></p><p class="coverage" data-field="limitations"></p><div data-field="evidence"></div>
+        <a data-field="legacy" class="inline-action">对照原 60 区块工作台 →</a>
+      </section>
+      <section class="report-panel" role="tabpanel" id="review" aria-labelledby="tab-review" tabindex="0" hidden>
+        <h3>授权前还缺什么？</h3><p>本案的客户履约与信用等级待评。签批人可按下列项目索取材料，再核对同一笔任务。</p>
+        <dl class="requirements">
+          <div><dt>谁委托了谁</dt><dd>由委托方提供执行地址、授权范围、生效与撤销时间。若以 Agent 或机构身份申请，还要核实当时的运营或代表权限。</dd></div>
+          <div><dt>客户要求如何付款</dt><dd>取得带来源和任务编号的指令，核对收款人、资产、金额及到期时间，并关联实际交易。授权上限单独列示。</dd></div>
+          <div><dt>如何记入履约记录</dt><dd>取得同类任务清册及必要的验收记录。将失败原因、缺件和争议逐笔列明，由机构决定是否批准权限。</dd></div>
+        </dl>
+        <details id="rating-policy"><summary>评级口径 · 客户履约率</summary>
+          <p>已判定任务的按期履约率 = 已核实按期完成数 ÷（已核实按期完成数 + 已确认可归责失败数）。只比较同类、已到期的任务，按委托来源与任务编号去重。</p>
+          <p>用完整任务清册核对漏单，将待核、争议及未到期任务单列。清册缺失或分母为零时，履约率待评。Agent 身份与安全性须分别核实。</p>
+          <p>例如，一次批量付款分成三笔交易，只要对应同一份已接受的任务，就按一个任务复核。只有执行时的授权或绑定能把实际操作归给该 Agent，才进入它的履约记录。</p>
+          <p>安全检查须列出检查的规则和范围，例如收款白名单、金额上限、授权期限。每项分别记录已检查、确认违规和证据不足的笔数。链上执行成功且违反某项机构权限，两种结果可以同时成立。</p>
+        </details>
+      </section>
+    </article>
+  </template>
+</body>
+</html>
