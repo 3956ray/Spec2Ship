@@ -12,7 +12,7 @@ import {basename} from '../delivery/pair.mjs'
 import {root,config,save,setup,productPin} from './local.mjs'
 import {context,operator,updateCommand} from './lifecycle.mjs'
 import {current} from './monitor.mjs'
-import {purchase,client} from './buyer.mjs'
+import {purchase,client,checkOffer} from './buyer.mjs'
 import {treasury} from './treasury.mjs'
 
 const [cmd,a,b,c]=process.argv.slice(2)
@@ -40,6 +40,18 @@ async function agent(){
     const {data}=await client(origin,buyer)('/orders/'+a+'/status')
     ensure(data.quote?.value.id===a&&data.order.status==='accepted','只能支付本采购人已确认的订单')
     existing=data.quote
+    if(existing.value.search){
+      // A separate buyer approval, never a pin taken from the current server response.
+      ensure(c,'Supply the saved signed quote after reviewing the order and subject.')
+      const approved=await parse(c)
+      ensure(isDeepStrictEqual(approved,existing),'Saved quote does not match this order.')
+      const q=approved.value
+      checkOffer(approved,{buyer,pins:await config('public'),product:q.trust,caseId:q.caseId,sku:q.sku,requestId:q.requestId})
+      try{await save('approved-'+a,approved)}catch(e){
+        if(e.code!=='EEXIST')throw e
+        ensure(isDeepStrictEqual(await config('approved-'+a),approved),'Different approval already exists.')
+      }
+    }
   }
   const {caseId,sku,requestId}=existing?.value||{caseId:a,sku:b,requestId:'buy-'+b}
   ensure(label(caseId)&&['rillo','guardian'].includes(sku),'请传入案件号及 rillo 或 guardian')
@@ -55,8 +67,9 @@ async function agent(){
     }
   }
   async function deliver(pack,proof,quote){
+    const name=quote.value.search?quote.value.sku:basename
     const outputs={
-      [basename+'.html']:Buffer.from(pack.html,'base64'),[basename+'.pdf']:Buffer.from(pack.pdf,'base64'),
+      [name+'.html']:Buffer.from(pack.html,'base64'),[name+'.pdf']:Buffer.from(pack.pdf,'base64'),
       'manifest.json':json(pack.manifest),'report.json':json(pack.report),'payment.json':json(proof),'quote.json':json(quote)}
     for(const [name,content] of Object.entries(outputs)){
       const path=join(dir,name)
@@ -68,7 +81,7 @@ async function agent(){
     }
   }
   await purchase({origin,caseId,sku,requestId,existing,resume,pins:await config('public'),history:join(root,'observed'),
-    product:resume?existing.value.trust:existing?await productPin(sku,existing.value.trust.htmlSha256):await config('catalog-'+sku),
+    product:resume||existing?.value.search?existing.value.trust:existing?await productPin(sku,existing.value.trust.htmlSha256):await config('catalog-'+sku),
     buyer,approve:treasury,remember,log,deliver})
   console.log('交付目录',resolve(dir))
 }
@@ -77,8 +90,9 @@ async function verify(){
   const manifest=await parse(path('manifest.json'))
   const quote=b?await parse(b):manifest.quote
   const optional=async name=>parse(path(name)).catch(e=>{if(e.code!=='ENOENT')throw e})
-  const pack={html:(await readFile(path(basename+'.html'))).toString('base64'),
-    pdf:(await readFile(path(basename+'.pdf'))).toString('base64'),manifest,report:await optional('report.json')}
+  const name=quote?.value?.search&&['guardian','rillo'].includes(quote.value.sku)?quote.value.sku:basename
+  const pack={html:(await readFile(path(name+'.html'))).toString('base64'),
+    pdf:(await readFile(path(name+'.pdf'))).toString('base64'),manifest,report:await optional('report.json')}
   const {data,...checked}=await verifyDelivery(pack,quote,(await config('public')).seller)
   if(cmd==='live-verify'){
     ensure(b,'在线核验需要独立保存的原单报价')
@@ -103,7 +117,7 @@ async function admin(store){
     ensure(['buyer','reader','finance'].includes(a))
     const grant=await config(a)
     const code=await store.transaction(db=>ticket(db,grant.token))
-    execFileSync(process.platform==='darwin'?'open':'xdg-open',[origin+'/api/commerce/login?ticket='+code])
+    execFileSync(process.platform==='darwin'?'open':'xdg-open',[origin+'/api/commerce/login?ticket='+code+(b==='en'?'&lang=en':'')])
     return {role:a,expiresIn:90}
   }
   if(cmd==='statement'){
@@ -133,7 +147,7 @@ async function main(){
     process.env.SPEC2SHIP_COMMERCE='1'
     process.argv[2]=String(port)
     await import('../../web/serve.mjs')
-    console.log('机构采购',origin+'/commerce.html')
+    console.log('机构采购',origin+'/institution.html')
     return
   }
   if(['agent','pay-order','resume'].includes(cmd))return agent()

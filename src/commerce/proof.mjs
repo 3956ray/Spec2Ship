@@ -43,6 +43,15 @@ export async function checkPair(html,pdf,trust) {
   await receive(html,pdf,trust)
   return {...v,data,expires:bundle.receipt.message.expiresAt}
 }
+export function checkScope(q,model){
+  if(!q.search)return
+  const s=q.search,p=model.protocol
+  ensure(uuid(s.searchId)&&s.sku===q.sku&&s.amount===q.amount&&s.subject===q.trust.subject&&
+    s.subject===model.subject.value&&s.sku===model.protocolInput?.kind&&s.height===model.throughHeight&&
+    s.asOf===p.cutoff&&s.records===p.rows.length&&['sample','live'].includes(s.source)&&
+    (s.sku!=='guardian'||isDeepStrictEqual(s.hashes,p.rows.map(r=>r.txHash.toLowerCase()).sort())),
+    'Signed report is outside the quoted scope.',409)
+}
 export async function verifyDelivery(pack,expectedQuote,pin){
   const q=authenticateEnvelope('quote',expectedQuote,pin)
   const m=pack.manifest
@@ -54,8 +63,17 @@ export async function verifyDelivery(pack,expectedQuote,pin){
   ensure(isDeepStrictEqual(m.quote,expectedQuote) && d.orderId===q.id && d.org===q.org && d.quoteSignature===expectedQuote.signature &&
     d.receiptDigest===trust.receiptDigest && m.receiptDigest===d.receiptDigest &&
     (d.payment==='paid' || (q.rail==='invoice' && d.payment==='due')),'取件凭据与原始报价不符',409)
+  if(q.search){
+    ensure(m.issuance,'Missing order certificate.',409)
+    const issued=authenticateEnvelope('issuance',m.issuance,pin)
+    ensure(issued.orderId===q.id&&issued.org===q.org&&issued.quoteSignature===expectedQuote.signature&&
+      issued.searchId===q.search.searchId&&q.search.subject===trust.subject&&issued.subject===trust.subject&&
+      issued.receiptDigest===trust.receiptDigest&&issued.htmlSha256===trust.htmlSha256&&issued.pdfSha256===trust.pdfSha256&&
+      Date.parse(issued.issuedAt)>=Date.parse(q.createdAt),'Order certificate does not match.',409)
+  }
   const html=Buffer.from(pack.html,'base64'),pdf=Buffer.from(pack.pdf,'base64')
   const check=await checkPair(html,pdf,trust)
+  checkScope(q,check.data)
   if(pack.report!==undefined) ensure(JSON.stringify(stable(check.data))===JSON.stringify(stable(pack.report)),'结构化结果已改变',409)
   return check
 }

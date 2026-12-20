@@ -24,7 +24,7 @@ export async function approvePayment(offer,required,origin,key){
 export function client(origin,buyer){
   ensure(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))
   return async function post(path,body={},headers={}){
-    const response=await fetch(origin+'/api/commerce'+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(115000),
+    const response=await fetch(origin+'/api/commerce'+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(path==='/search'?210000:115000),
       body:JSON.stringify(body),headers:{Authorization:'Bearer '+buyer.token,'Content-Type':'application/json',...headers}})
     const data=await response.json()
     if(!response.ok&&response.status!==402)throw Error('HTTP '+response.status+' '+data.error)
@@ -34,6 +34,8 @@ export function client(origin,buyer){
 
 export function checkOffer(quote,{buyer,pins,product,caseId,sku,requestId}){
   const q=authenticateEnvelope('quote',quote,pins.seller)
+  if(q.search)ensure(uuid(q.search.searchId)&&q.search.sku===sku&&q.search.subject===q.trust.subject&&
+    q.search.amount===q.amount&&q.trust.purpose==='local-demo','Search scope does not match this quote.')
   ensure(label(sku)&&label(caseId)&&uuid(q.id)&&q.caseId===caseId&&q.sku===sku&&q.requestId===requestId&&q.org===buyer.org&&q.grantId===buyer.id&&
     q.payTo===pins.merchant&&q.payer===pins.treasury&&q.payTo!==q.payer&&q.network===network&&q.asset===asset&&
     q.amount==='10000'&&q.rail==='x402'&&Object.keys(product).every(k=>product[k]===q.trust[k]),'采购授权、价格或指定版本不匹配')

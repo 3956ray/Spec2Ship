@@ -101,3 +101,20 @@ CREATE INDEX IF NOT EXISTS monitor_due ON report_monitors(due,root) WHERE enable
 CREATE INDEX IF NOT EXISTS monitor_orders ON orders(digest) WHERE payment IN ('paid','due');
 
 ALTER TABLE report_monitors ADD COLUMN IF NOT EXISTS audit_from integer;
+
+-- Short-lived private offers. Large bytes move to immutable stock only at quotation.
+CREATE TABLE IF NOT EXISTS report_searches (
+  id uuid PRIMARY KEY, org text NOT NULL, grant_id uuid NOT NULL,
+  sku text NOT NULL, selection text NOT NULL, summary jsonb NOT NULL,
+  amount bigint NOT NULL CHECK(amount>0), expires timestamptz NOT NULL,
+  html bytea NOT NULL, pdf bytea NOT NULL, trust jsonb NOT NULL,
+  FOREIGN KEY(org,grant_id) REFERENCES grants(org,id)
+);
+CREATE INDEX IF NOT EXISTS search_expiry ON report_searches(expires);
+CREATE INDEX IF NOT EXISTS search_owner ON report_searches(grant_id,expires);
+CREATE UNIQUE INDEX IF NOT EXISTS search_selection ON report_searches(grant_id,selection);
+CREATE INDEX IF NOT EXISTS order_cases ON orders(org,case_id,sku) WHERE state='accepted';
+CREATE TABLE IF NOT EXISTS report_issues (
+  order_id uuid REFERENCES orders, digest text REFERENCES artifacts,
+  certificate jsonb NOT NULL, PRIMARY KEY(order_id,digest)
+);

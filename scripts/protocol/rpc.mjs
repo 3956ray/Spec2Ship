@@ -1,11 +1,13 @@
 // Read-only public data. A transient gateway error must never be interpreted as an empty result.
 export async function readPublic(url,options={}){
+  const {signal}=options;
   for(let i=0;i<3;i++){
+    signal?.throwIfAborted();
     try{
-      const res=await fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(15000)});
+      const res=await fetch(url,{...options,redirect:'error',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)});
       if(i===2||![429,502,503,504].includes(res.status))return res;
       await res.body?.cancel();
-    }catch(e){if(i===2)throw e}
+    }catch(e){if(i===2||signal?.aborted)throw e}
     await new Promise(resolve=>setTimeout(resolve,500*(i+1)));
   }
 }

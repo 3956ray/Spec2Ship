@@ -5,6 +5,7 @@ import {board,quote,decide,pickup,acknowledge,lookup,view} from '../src/commerce
 import {pay,paymentStatus,reconcile,work} from '../src/commerce/x402.mjs'
 import {alerts,markRead} from '../src/commerce/alerts.mjs'
 import {reportStatus,renew} from '../src/commerce/status.mjs'
+import {searches} from '../src/commerce/search.mjs'
 import {watchers} from './commerce-watch.mjs'
 
 async function json(req){
@@ -23,6 +24,7 @@ async function json(req){
 }
 export function commerceApi(ctx){
   const {store,merchant,origin}=ctx
+  const search=searches(ctx.preparation)
   const watch=watchers(store,ctx.watchInterval)
   const viewers=['buyer','reader']
   let inflight=0
@@ -46,13 +48,13 @@ export function commerceApi(ctx){
         res.once('close',()=>{inflight--})
       }
       if(req.method==='GET'&&path==='/api/commerce/ready'){
-        await store.pool.query('SELECT 1 FROM report_versions LIMIT 1')
+        await store.pool.query('SELECT 1 FROM report_searches, report_issues LIMIT 0')
         return send({ready:true})
       }
       if(path==='/api/commerce/login'&&req.method==='GET'){
         const key=await store.transaction(db=>redeem(db,url.searchParams.get('ticket')))
         res.writeHead(303,{'Set-Cookie':'rp25='+key+'; HttpOnly; SameSite=Strict; Path=/api/commerce; Max-Age=1800',
-          Location:'/commerce.html'})
+          Location:url.searchParams.get('lang')==='en'?'/institution.html':'/commerce.html'})
         res.end()
         return
       }
@@ -80,6 +82,7 @@ export function commerceApi(ctx){
       ensure(req.method==='POST','请求方法错误',405)
       ensure(bearer||req.headers.origin===origin,'请从当前工作台发起操作',403)
       const body=await json(req)
+      if(path==='/api/commerce/search')return send(await search(run,body))
       if(path==='/api/commerce/quotes'){
         send(await run(['buyer'],(db,g)=>quote(db,g,body,merchant)))
         return
@@ -129,6 +132,8 @@ export function startWorker({store,rail}){
     busy=true
     try{
       const jobs=await work(store,rail.chain)
+      await store.pool.query(`DELETE FROM report_searches WHERE id IN
+        (SELECT id FROM report_searches WHERE expires<=now() ORDER BY expires LIMIT 50 FOR UPDATE SKIP LOCKED)`)
       if(jobs.some(j=>j.status==='rejected'))console.warn('A settlement still requires reconciliation')
     }catch(e){console.error('Reconciliation delayed',e.code||e.name)}
     finally{busy=false}

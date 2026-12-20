@@ -1,6 +1,7 @@
+import {reserve} from './search.mjs'
 import {randomUUID} from 'node:crypto'
 import {one,audit} from './db.mjs'
-import {asset,network,checkPair,ensure,money,label,uuid,signEnvelope,authenticateEnvelope} from './proof.mjs'
+import {asset,network,checkPair,checkScope,ensure,money,label,uuid,signEnvelope,authenticateEnvelope} from './proof.mjs'
 import {stock,lockSeries} from './versions.mjs'
 
 export async function publishProduct(db,{org,sku,title,amount,html,pdf,trust}){
@@ -18,7 +19,7 @@ export function view(row,role){
   else if(['due','paid'].includes(row.payment))delivery=row.received?'received':'ready'
   const {id,caseId,sku,title,rail,amount,createdAt,expiresAt,trust}=q
   return {id,caseId,sku,title,rail,amount,createdAt,expiresAt,status,payment:row.payment,delivery,
-    tx:row.tx,reportId:trust.id,revision:trust.revision,edition:row.edition,...(role==='finance'?{}:{subject:trust.subject})}
+    tx:row.tx,reportId:trust.id,revision:trust.revision,edition:row.edition,...(role==='finance'?{}:{subject:trust.subject,...(role==='buyer'&&rail==='direct'?{payTo:q.payTo,payer:q.payer}:{}),...(q.search?{search:q.search}:{})})}
 }
 const outdated=r=>['quoted','accepted'].includes(r.state)&&r.payment==='unpaid'&&
   (r.retired||r.blocked||r.expires<=new Date())
@@ -50,26 +51,34 @@ export async function board(db,g,offset=0){
     nextOffset:orders.length===100||entries.length===100?offset+100:null}
 }
 export async function quote(db,g,input,merchant){
-  const {caseId,requestId,sku,rail}=input
-  ensure(label(caseId)&&label(requestId)&&label(sku)&&['direct','invoice','x402'].includes(rail)&&Object.keys(input).length===4)
+  const {caseId,requestId,sku,rail,searchId}=input
+  const scoped=Object.hasOwn(input,'searchId')
+  if(scoped)ensure(uuid(searchId),'Invalid search ID.')
+  ensure(label(caseId)&&label(requestId)&&label(sku)&&['direct','invoice','x402'].includes(rail)&&Object.keys(input).length===(scoped?5:4))
   const args=[g.org,caseId,requestId]
   const prior=()=>one(db,summary+' WHERE o.org=$1 AND case_id=$2 AND request_id=$3',args)
   let r=await prior()
   if(!r){
-    const p=await one(db,`SELECT c.*,a.trust,a.expires FROM catalog c JOIN artifacts a ON c.digest=a.digest
+    const p=scoped?await reserve(db,g,sku,searchId):await one(db,`SELECT c.*,a.trust,a.expires FROM catalog c JOIN artifacts a ON c.digest=a.digest
       WHERE org=$1 AND sku=$2 AND NOT blocked AND a.expires>now()+interval '5 minutes' FOR SHARE`,[g.org,sku])
+    if(!p&&scoped){
+      const recovered=await prior()
+      ensure(recovered&&recovered.grant_id===g.id&&recovered.sku===sku&&recovered.rail===rail&&
+        recovered.quote.value.search?.searchId===searchId,'Search expired or already used. Check your orders.',409)
+      return {order:view(recovered,g.role),quote:recovered.quote}
+    }
     ensure(p,'此版本未上架或即将过期',404)
     const id=randomUUID(),createdAt=new Date().toISOString()
     const expiresAt=new Date(Math.min(Date.now()+15*60000,+g.expires,+p.expires-120000)).toISOString()
     const offer=await signEnvelope('quote',{id,org:g.org,grantId:g.id,caseId,requestId,sku,title:p.title,rail,
-      trust:p.trust,network,asset,amount:p.amount,payer:g.payer,payTo:merchant.payTo,createdAt,expiresAt},merchant.signer)
+      ...(scoped?{search:p.search}:{}),trust:p.trust,network,asset,amount:p.amount,payer:g.payer,payTo:merchant.payTo,createdAt,expiresAt},merchant.signer)
     const saved=await one(db,`INSERT INTO orders(org,case_id,request_id,id,grant_id,sku,digest,rail,amount,quote,expires)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(org,case_id,request_id) DO NOTHING RETURNING id`,
       [...args,id,g.id,sku,p.digest,rail,p.amount,offer,expiresAt])
     if(saved)await audit(db,id,g.id,'quoted')
     r=await prior()
   }
-  ensure(r.grant_id===g.id&&r.sku===sku&&r.rail===rail,'请求号已绑定其他采购内容',409)
+  ensure(r.grant_id===g.id&&r.sku===sku&&r.rail===rail&&r.quote.value.search?.searchId===searchId,'请求号已绑定其他采购内容',409)
   return {order:view(r,g.role),quote:r.quote}
 }
 export function authorizeOrder(r,g,pin){
@@ -86,6 +95,7 @@ export async function checkStock(db,q){
     [q.trust.htmlSha256])
   ensure(a,'报告已不可用',409)
   const v=await checkPair(a.html,a.pdf,q.trust)
+  checkScope(q,v.data)
   return {...a,v}
 }
 // A correction has its own file digest, but the same right to download.
@@ -113,6 +123,15 @@ export async function decide(db,g,id,action,merchant){
     const duplicate=r.edition>1&&await committed(db,g.org,r.case_id,r.root,r.generation)
     ensure(!duplicate,'本案新版已有采购订单，请使用原单',409)
     ensure(q.payTo===merchant.payTo,'报价收款人发生变化，请重新询价',409)
+    if(q.search){
+      const overlap=await one(db,`SELECT id FROM orders WHERE org=$1 AND case_id=$2 AND sku=$3
+        AND state='accepted' AND (payment IN ('pending','paid','due') OR (payment='unpaid' AND expires>now()))
+        AND quote->'value'->'search'->>'subject'=$4
+        AND quote->'value'->'search'->>'source'=$5
+        AND (quote->'value'->'search'->'hashes') IS NOT DISTINCT FROM $6::jsonb LIMIT 1`,
+        [g.org,q.caseId,q.sku,q.trust.subject,q.search.source,q.search.hashes?JSON.stringify(q.search.hashes):null])
+      ensure(!overlap,'Already ordered for this case. Open the existing order.',409)
+    }
     await checkStock(db,q)
     const totals=await one(db,`SELECT
       coalesce(sum(amount) FILTER(WHERE accepted >= date_trunc('day',now(),'UTC')
@@ -159,12 +178,27 @@ export async function pickup(db,g,id,merchant,edition){
     trust=included.trust
     correction={edition,trust}
   }else ensure(!r.blocked,'此报告已不可取件',409)
-  const {html,pdf,v}=await checkStock(db,{trust})
+  const {html,pdf,v}=await checkStock(db,{...q,trust})
+  // The quote pins the two prepared files. Only an entitled, verified pickup
+  // can issue a customer certificate. Re-downloads reuse the exact original.
+  let issuance
+  if(q.search){
+    const existing=await one(db,'SELECT certificate FROM report_issues WHERE order_id=$1 AND digest=$2',[id,trust.htmlSha256])
+    if(existing)issuance=existing.certificate
+    else {
+      issuance=await signEnvelope('issuance',{orderId:id,org:g.org,quoteSignature:r.quote.signature,
+        searchId:q.search.searchId,subject:trust.subject,receiptDigest:v.receiptDigest,
+        htmlSha256:trust.htmlSha256,pdfSha256:trust.pdfSha256,issuedAt:new Date().toISOString()},merchant.signer)
+      await db.query('INSERT INTO report_issues(order_id,digest,certificate) VALUES($1,$2,$3)',[id,trust.htmlSha256,issuance])
+      await audit(db,id,g.id,'issued',{digest:v.receiptDigest})
+    }
+    authenticateEnvelope('issuance',issuance,merchant.signer.address)
+  }
   const delivery=await signEnvelope('delivery',{orderId:id,org:g.org,quoteSignature:r.quote.signature,
     receiptDigest:v.receiptDigest,payment:r.payment,reference:r.tx,...correction},merchant.signer)
   await audit(db,id,g.id,'pickup',{digest:v.receiptDigest})
   return {html:html.toString('base64'),pdf:pdf.toString('base64'),manifest:{receiptDigest:v.receiptDigest,
-    quote:r.quote,delivery},report:v.data,verified:true}
+    quote:r.quote,delivery,...(issuance?{issuance}:{})},report:v.data,verified:true}
 }
 export async function acknowledge(db,g,id,digest){
   const row=await lookup(db,g,id,true)

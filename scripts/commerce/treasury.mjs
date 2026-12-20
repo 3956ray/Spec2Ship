@@ -1,4 +1,5 @@
 
+import {isDeepStrictEqual} from 'node:util'
 import {fork} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {config,local,productPin} from './local.mjs'
@@ -22,7 +23,10 @@ if(process.argv[2]==='sign'&&process.send){
       const q=quote.value
       ensure(origin==='http://127.0.0.1:'+process.env.RP_PORT&&uuid(q.id)&&['rillo','guardian'].includes(q.sku))
       const buyer=await config('buyer')
-      checkOffer(quote,{buyer,pins:await config('public'),product:await productPin(q.sku,q.trust.htmlSha256),
+      const approved=q.search?await config('approved-'+q.id):null
+      if(q.search)ensure(isDeepStrictEqual(approved,quote),'Order not approved.')
+      const product=approved?.value.trust??await productPin(q.sku,q.trust.htmlSha256)
+      checkOffer(quote,{buyer,pins:await config('public'),product,
         caseId:q.caseId,sku:q.sku,requestId:q.requestId})
       const {data}=await client(origin,buyer)('/orders/'+q.id+'/status')
       ensure(data.quote?.signature===quote.signature&&data.order.status==='accepted'&&
