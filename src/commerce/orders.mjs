@@ -1,3 +1,4 @@
+import {hostedME} from './settlement.mjs'
 import {reserve} from './search.mjs'
 import {randomUUID} from 'node:crypto'
 import {one,audit} from './db.mjs'
@@ -18,7 +19,7 @@ export function view(row,role){
   if(row.blocked||row.payment==='refunded'||(row.retired&&row.payment==='unpaid'))delivery='blocked'
   else if(['due','paid'].includes(row.payment))delivery=row.received?'received':'ready'
   const {id,caseId,sku,title,rail,amount,createdAt,expiresAt,trust}=q
-  const order={id,caseId,sku,title,rail,amount,createdAt,expiresAt,status,payment:row.payment,delivery,
+  const order={network:q.network,asset:q.asset,id,caseId,sku,title,rail,amount,createdAt,expiresAt,status,payment:row.payment,delivery,
     tx:row.tx,reportId:trust.id,revision:trust.revision,edition:row.edition}
   if(role==='finance')return order
   return {...order,subject:trust.subject,...(q.search?{search:q.search}:{}),
@@ -48,13 +49,17 @@ export async function board(db,g,offset=0){
     WHERE c.org=$1 AND NOT a.blocked
       AND a.expires>now() ORDER BY c.sku`,[g.org])).rows:[]
   const orders=(await db.query(summary+' WHERE o.org=$1 ORDER BY o.created DESC,o.id LIMIT 100 OFFSET $2',[g.org,offset])).rows
-  const entries=g.role==='finance'?(await db.query(`SELECT id,order_id AS "orderId",kind,amount,reference,created AS "createdAt"
-    FROM ledger WHERE org=$1 ORDER BY id DESC LIMIT 100 OFFSET $2`,[g.org,offset])).rows:[]
+  const entries=g.role==='finance'?(await db.query(`SELECT l.id,l.order_id AS "orderId",l.kind,l.amount,l.reference,l.created AS "createdAt",
+    coalesce(m.proof->>'network',o.quote->'value'->>'network') AS network,
+    coalesce(m.proof->>'asset',o.quote->'value'->>'asset') AS asset
+    FROM ledger l LEFT JOIN orders o ON o.id=l.order_id LEFT JOIN movements m ON m.reference=l.reference
+    WHERE l.org=$1 ORDER BY l.id DESC LIMIT 100 OFFSET $2`,[g.org,offset])).rows:[]
   return {network,org:g.org,role:g.role,grantId:g.id,products,orders:orders.map(r=>view(r,g.role)),entries,
     nextOffset:orders.length===100||entries.length===100?offset+100:null}
 }
 export async function quote(db,g,input,merchant){
   const {caseId,requestId,sku,rail,searchId}=input
+  if(hostedME)ensure(rail==='x402','Only x402 on Meta Earth testnet is available.')
   const scoped=Object.hasOwn(input,'searchId')
   if(scoped)ensure(uuid(searchId),'Invalid search ID.')
   ensure(label(caseId)&&label(requestId)&&label(sku)&&['direct','invoice','x402'].includes(rail)&&Object.keys(input).length===(scoped?5:4))
@@ -66,11 +71,12 @@ export async function quote(db,g,input,merchant){
       WHERE org=$1 AND sku=$2 AND NOT blocked AND a.expires>now()+interval '5 minutes' FOR SHARE`,[g.org,sku])
     if(!p&&scoped){
       const recovered=await prior()
-      ensure(recovered&&recovered.grant_id===g.id&&recovered.sku===sku&&recovered.rail===rail&&
+      ensure(recovered&&recovered.quote.value.network===network&&recovered.quote.value.asset===asset&&recovered.grant_id===g.id&&recovered.sku===sku&&recovered.rail===rail&&
         recovered.quote.value.search?.searchId===searchId,'Search expired or already used. Check your orders.',409)
       return {order:view(recovered,g.role),quote:recovered.quote}
     }
     ensure(p,'此版本未上架或即将过期',404)
+    if(hostedME)ensure(p.search?.source==='live','Run a live testnet search before requesting an x402 quote.')
     const id=randomUUID(),createdAt=new Date().toISOString()
     const expiresAt=new Date(Math.min(Date.now()+15*60000,+g.expires,+p.expires-120000)).toISOString()
     const offer=await signEnvelope('quote',{id,org:g.org,grantId:g.id,caseId,requestId,sku,title:p.title,rail,
@@ -81,6 +87,7 @@ export async function quote(db,g,input,merchant){
     if(saved)await audit(db,id,g.id,'quoted')
     r=await prior()
   }
+  ensure(r.quote.value.network===network&&r.quote.value.asset===asset,'Settlement profile changed. Request a new quote.',409)
   ensure(r.grant_id===g.id&&r.sku===sku&&r.rail===rail&&r.quote.value.search?.searchId===searchId,'请求号已绑定其他采购内容',409)
   return {order:view(r,g.role),quote:r.quote}
 }
@@ -140,7 +147,8 @@ export async function decide(db,g,id,action,merchant){
       coalesce(sum(amount) FILTER(WHERE accepted >= date_trunc('day',now(),'UTC')
         AND (payment<>'unpaid' OR expires>now())),0) AS spent,
       coalesce(sum(amount) FILTER(WHERE payment='due'),0) AS due
-      FROM orders WHERE org=$1 AND state='accepted'`,[g.org])
+      FROM orders WHERE org=$1 AND state='accepted'
+        AND quote->'value'->>'network'=$2 AND quote->'value'->>'asset'=$3`,[g.org,network,asset])
     ensure(BigInt(totals.spent)+money(r.amount)<=BigInt(limits.daily_limit),'超过当日采购预算',409)
     if(r.rail==='invoice'){
       ensure(BigInt(totals.due)+money(r.amount)<=BigInt(limits.invoice_limit),'未结账单已达上限',409)

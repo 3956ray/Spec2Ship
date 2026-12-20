@@ -89,7 +89,7 @@ export async function paymentStatus(store,token,id){
   const proof=(await one(store.pool,'SELECT proofs FROM attempts WHERE order_id=$1',[id]))?.proofs
   const settled=r.payment==='paid'&&proof
   const headers=settled?{'PAYMENT-RESPONSE':encodePaymentResponseHeader({
-    success:true,transaction:r.tx,network,payer:proof.from,amount:r.amount})}:{}
+    success:true,transaction:r.tx,network:proof.network,payer:proof.from,amount:r.amount})}:{}
   return {status:r.payment==='pending'?202:200,headers,body:{order:view(r,g.role),proof}}
 }
 export async function pay({store,rail,merchant,origin},token,id,header,approval){
@@ -98,6 +98,7 @@ export async function pay({store,rail,merchant,origin},token,id,header,approval)
   const q=authorizeOrder(r,g,merchant.signer.address)
   ensure(q.payTo===merchant.payTo&&Date.parse(q.expiresAt)>Date.now()+125000,'请重新询价',409)
   const required=challenge(origin,q),terms=required.accepts[0]
+  if(!header)await rail.preflight?.()
   if(!header)return {status:402,headers:{'PAYMENT-REQUIRED':encodePaymentRequiredHeader(required)},body:required}
   const payload=checkAuthorization(header,approval,required,r.quote)
   const auth=payload.payload.authorization

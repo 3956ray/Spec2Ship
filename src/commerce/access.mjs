@@ -1,6 +1,8 @@
 import {randomBytes,randomUUID} from 'node:crypto'
 import {one} from './db.mjs'
 import {ensure,label,money,sha} from './proof.mjs'
+import {hostedME} from './settlement.mjs'
+import {meTestnet} from './me-testnet.mjs'
 import {getAddress} from 'ethers'
 
 const key=()=>randomBytes(32).toString('hex')
@@ -24,6 +26,10 @@ export async function principal(db,token,roles=['buyer','reader','finance']){
       AND g.expires>now() AND NOT g.revoked FOR SHARE OF g`,[sha(token)])
   ensure(g,'本次授权已失效',401)
   ensure(roles.includes(g.role),'该角色无此权限',403)
+  if(hostedME){
+    ensure(g.org==='Harbor-Lab','No ME testnet mandate for this organization',403)
+    g.payer=meTestnet.payer
+  }
   return g
 }
 export async function ticket(db,token){

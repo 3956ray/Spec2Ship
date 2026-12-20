@@ -55,7 +55,7 @@ async function applyPayment(db,org,proof,ref,channel){
   const r=found?await lookup(db,{org},orderId,true):null
   const q=r?.quote.value, refund=direction==='refund'
   let kind='suspense'
-  if(q&&r.state==='accepted'&&proof.network===network&&proof.asset===asset&&r.amount===amount&&
+  if(q&&q.network===proof.network&&q.asset===proof.asset&&r.state==='accepted'&&proof.network===network&&proof.asset===asset&&r.amount===amount&&
     getAddress(proof.from)===(refund?q.payTo:q.payer)&&getAddress(proof.to)===(refund?q.payer:q.payTo)){
     if(refund&&r.payment==='paid'&&proof.original===r.tx) kind='refund'
     if(!refund&&(
@@ -96,11 +96,14 @@ export async function statement(db,org,month){
   ensure(label(org)&&/^20\d\d-(0[1-9]|1[0-2])$/.test(month))
   const from=month+'-01T00:00:00Z'
   const rows=await db.query(`SELECT l.id,l.order_id AS "orderId",l.kind,l.amount,l.reference,l.created
-    FROM ledger l WHERE org=$1 AND created>=$2::timestamptz AND created<$2::timestamptz+interval '1 month'
-    ORDER BY l.id`,[org,from])
+    FROM ledger l LEFT JOIN orders o ON o.id=l.order_id LEFT JOIN movements m ON m.reference=l.reference
+    WHERE l.org=$1 AND l.created>=$2::timestamptz AND l.created<$2::timestamptz+interval '1 month'
+      AND coalesce(m.proof->>'network',o.quote->'value'->>'network')=$3
+      AND coalesce(m.proof->>'asset',o.quote->'value'->>'asset')=$4
+    ORDER BY l.id`,[org,from,network,asset])
   const totals={}
   for(const row of rows.rows)totals[row.kind]=String(BigInt(totals[row.kind]||0)+BigInt(row.amount))
-  const {due}=await one(db,"SELECT coalesce(sum(amount),0) AS due FROM orders WHERE org=$1 AND payment='due'",[org])
+  const {due}=await one(db,"SELECT coalesce(sum(amount),0) AS due FROM orders WHERE org=$1 AND payment='due' AND quote->'value'->>'network'=$2 AND quote->'value'->>'asset'=$3",[org,network,asset])
   return {org,month,network,asset,unit:'micro-'+settlement.symbol,totals,currentOutstanding:due,entries:rows.rows}
 }
 
