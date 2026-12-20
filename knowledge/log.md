@@ -51,3 +51,6 @@ LE-001 → research-claim-check 技能 + registry 存取日欄；LE-002 → glos
 
 ## [2026-12-20] lint | 机构查询与原单
 更新[错题本 LE-025](lessons/LESSONS.md)和[机构验收步骤](../.agents/skills/verify-spec2ship/features/address-checkout.md)，分别记录链上取数、月结与模拟结算的验证范围。[S-0070]
+
+## [2026-12-20] lint | HARBOR 测试网演示
+[错题本 LE-027 至 LE-030](lessons/LESSONS.md) 记录演示镜像的运行用户、公开地址配置、视频逐段对时和媒体文件格式。[本次实测](../submission/README.md) 单列公开测试网结算与本地自动化验证。

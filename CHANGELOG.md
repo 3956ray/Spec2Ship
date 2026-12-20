@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 · HARBOR hosted demo
+
+The English site and gated workbench now run in an isolated testnet environment. The [recorded purchase](submission/README.md) connects a Rillo lookup on ME Hub with a single x402 payment on Base Sepolia, signed issuance, repeat pickup and file verification. [Deployment notes](deploy/harbor/README.md) cover sign-in, limits and recovery.
+
 ## 2026-12-20 · English institutional checkout
 
 P32 adds the English site and role-specific workbench. P33 binds a private testnet lookup to an immutable quote, reconciled payment or invoice, signed issuance and repeatable delivery. [Demo and limits](docs/risk-passport/institutional-checkout.md). This release also includes the preceding address, protocol, commerce, status, monitoring and bilingual reporting milestones.

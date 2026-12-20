@@ -411,3 +411,29 @@
   - 2026-12-20 HARBOR 部署计划改为仅使用公开地址和平台生成的签发设置。
 - check: 检查部署计划、短时签名的域与有效期，重放不得建立第二个会话。
 - promoted_to: null
+
+### LE-029 录屏逐段比对帧数与字幕时长
+- key: demo-video-clip-duration
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 统一录屏片段的帧率与像素格式，并检查每段编码后的帧数是否符合解说时间轴。
+- cause: 混合来源录屏在转换与补帧后，个别片段提前结束，合并时画面会领先旁白。
+- evidence:
+  - 2026-12-20 HARBOR 英文成片逐段核对，合计 5,385 帧，24 fps。
+- check: 逐段核对，再解码成片检查首尾、字幕和音轨。
+- promoted_to: null
+
+### LE-030 按二进制存放交付媒体
+- key: delivery-binary-attributes
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 在交付目录标明 PDF 和 MP4 为二进制，保持原始字节。
+- cause: 使用 ASCII85 编码的 PDF 被当作文本，交叉引用表的定长空格被标记为行尾空白。
+- evidence:
+  - 2026-12-20 HARBOR 公开版 PDF 的文本差异检查误报。
+- check: git check-attr diff text 与 git diff --check，并逐字节比对打包源文件。
+- promoted_to: null

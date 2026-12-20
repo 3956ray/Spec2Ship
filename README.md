@@ -4,7 +4,7 @@
 
 Review a borrower's repayments or check how a vault handled a payment request. Each report links the outcome to public Meta Earth testnet records. Institutions can order a signed English report for a specific address or set of transactions and verify the files offline.
 
-**[English demo, public evidence and checkout guide](docs/risk-passport/institutional-checkout.md)**
+**[Live English demo](https://spec2ship-passport-m85o.onrender.com/)** · [Project overview, video and testnet purchase](submission/README.md) · [Local checkout guide](docs/risk-passport/institutional-checkout.md)
 
 With Node.js 24 and Chrome installed, run `npm ci` and `npm start`. Open [the English site](http://127.0.0.1:4173/) to inspect Rillo and ME Guardian examples without a wallet. For the institutional workbench use the [PostgreSQL setup](docs/risk-passport/institutional-checkout.md#try-a-purchase). The demo runs locally and uses test signatures.
 
