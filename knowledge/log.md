@@ -63,3 +63,6 @@ LE-001 → research-claim-check 技能 + registry 存取日欄；LE-002 → glos
 
 ## [2026-12-20] lint | 云端结算切换
 [错题本 LE-033](lessons/LESSONS.md) 记录滚动发布期间旧写入和签名前中断的验收要求。
+
+## [2026-12-20] lint | 参赛材料与原单
+[错题本 LE-034](lessons/LESSONS.md) 记录切换结算网络后对照原单、演示和公开凭据的做法。

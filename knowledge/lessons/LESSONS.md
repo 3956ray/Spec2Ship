@@ -476,3 +476,16 @@
   - 2026-12-20 独立预审指出签名前失败后重试遇到 EEXIST，旧网络写入也缺少持久限制。
 - check: [跨网络结算回归](../../tests/commerce-hosted-me.test.mjs) 覆盖旧报价、并发提交、签名中断和原件取回。
 - promoted_to: null
+
+### LE-034 演示与收据引用同一订单
+- key: submission-order-evidence
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 以一笔已签收订单为准，逐段核对截图、讲解、公开凭据和下载链接。旧订单另行归档。
+- cause: 测试网结算切换后，材料入口仍指向上次录像。只改网络名称会让评委看到另一笔交易。
+- evidence:
+  - 2026-12-20 事实。对照[本次订单](../../submission/hosted-me.json)与[历史订单](../../submission/testnet.json)，两者的查询主体相同，付款网络、查询高度和订单号不同。
+- check: [演示材料验收](../../.agents/skills/verify-spec2ship/features/address-checkout.md)包括订单、版本、取件和公开范围检查。
+- promoted_to: null
