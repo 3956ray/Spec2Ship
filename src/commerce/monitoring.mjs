@@ -8,7 +8,7 @@ import {authenticateEnvelope,ensure,uuid,sha} from './proof.mjs'
 import {lockSeries,publishChange} from './versions.mjs'
 
 const purchasers=`EXISTS(SELECT 1 FROM report_versions v JOIN orders o USING(digest)
-  WHERE v.root=m.root AND o.payment IN ('paid','due'))`
+  JOIN grants g ON g.id=o.grant_id WHERE v.root=m.root AND o.payment IN ('paid','due') AND NOT g.revoked AND g.expires>now())`
 async function baseline(db,digest){
   const row=await one(db,'SELECT * FROM artifacts WHERE digest=$1 AND NOT blocked',[digest])
   ensure(row,'监测基线已停用')
@@ -70,7 +70,7 @@ function changes(previous,p){
   return added
 }
 
-export async function prepare(data,job,scan,printer){
+export function evaluateScan(data,job,scan){
   const {input,height,hash,behind}=scan
   ensure(Number.isSafeInteger(height)&&height>=job.height&&/^(0x)?[0-9a-f]{64}$/.test(hash)&&
     typeof behind==='boolean'&&(input||job.protocol==='ME Guardian'),'读数不完整')
@@ -88,7 +88,12 @@ export async function prepare(data,job,scan,printer){
     (actions.length===1?actions[0]+'。':'')+'已根据最新记录重新评估'
   result.observation={protocol:p.name,fromHeight:Math.min(job.height+1,...added.map(e=>e[2])),
     throughHeight:height,added:added.length,summary}
-  result.pair=await demoPair(c,{},printer)
+  return result
+}
+
+export async function prepare(data,job,scan,printer,view){
+  const result=evaluateScan(data,job,scan)
+  if(result.observation)result.pair=await demoPair(collection(scan.input),{view},printer)
   return result
 }
 
@@ -115,7 +120,7 @@ export async function commit(db,merchant,job,result){
   return {height,behind,change:proof?.value.id??null}
 }
 
-export async function tick(store,merchant,scan,{printer}={}){
+export async function tick(store,merchant,scan,{printer,lang}={}){
   const job=await store.transaction(claim)
   if(!job)return null
   try{
@@ -126,7 +131,8 @@ export async function tick(store,merchant,scan,{printer}={}){
     const signal=AbortSignal.timeout(180000)
     const batch=await scan(data,cursor,{signal})
     signal.throwIfAborted()
-    const result=await prepare(data,job,batch,printer)
+    const view=lang?{lang,pdfFile:data.protocolInput.kind+'.pdf'}:undefined
+    const result=await prepare(data,job,batch,printer,view)
     return await store.transaction(db=>commit(db,merchant,job,result))
   }catch(e){
     const code=/Checkpoint changed|Original block changed|Missing historical|历史索引/.test(e.message)?

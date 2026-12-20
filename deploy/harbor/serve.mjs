@@ -7,12 +7,14 @@ import {ensure} from '../../src/commerce/proof.mjs'
 import {commerceApi,startWorker} from '../../web/commerce-api.mjs'
 import {startSession} from './session.mjs'
 import {bootstrap} from './bootstrap.mjs'
+import {initObserver,dispatch,path,publicHealth,validDispatch} from './observe.mjs'
 
 const origin=process.env.RENDER_EXTERNAL_URL
 ensure(/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin)&&process.env.RP_DATABASE_URL)
 const host=new URL(origin).host
 const store=connect({max:5})
 const merchant=await bootstrap(store,process.env)
+await initObserver(store)
 const ctx={origin,store,merchant,rail:testRail()}
 const api=commerceApi(ctx)
 const files=new Map()
@@ -39,6 +41,16 @@ const server=createServer(async(req,res)=>{
         (req.headers.origin&&req.headers.origin!==origin))return end(403)
     const url=new URL(req.url,origin)
     if(url.origin!==origin||!req.url.startsWith('/')||url.pathname!==req.url.split('?')[0])return end(400)
+    if(req.url===path){
+      const slot=req.headers['x-observation-slot']
+      if(req.method!=='POST'||req.headers.origin||!validDispatch(origin,slot,req.headers['x-observation-signature']))return end(403)
+      await dispatch(store,merchant,Number(slot))
+      return end(204)
+    }
+    if(req.method==='GET'&&req.url==='/api/monitor/health'){
+      res.setHeader('Content-Type','application/json')
+      return end(200,JSON.stringify(await publicHealth(store.pool)))
+    }
     const file=files.get(url.pathname)
     if(file&&['GET','HEAD'].includes(req.method)){
       res.setHeader('Content-Type',file.type)
