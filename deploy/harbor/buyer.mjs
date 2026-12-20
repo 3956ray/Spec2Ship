@@ -84,6 +84,14 @@ async function main(){
   }
   ensure(uuid(id))
   const dir=root+id+'/'
+  if(cmd==='current'){
+    const {current}=await import('../../scripts/commerce/monitor.mjs')
+    const {origin,buyer,existing,pins}=await order(id)
+    const {delivery}=await parse(dir+'manifest.json')
+    const {value}=await current({origin,buyer,pin:pins.seller,history:root+'observed'},existing,delivery)
+    console.log(JSON.stringify({state:value.state,monitor:value.monitor??null}))
+    return
+  }
   if(cmd==='sign'&&process.send){
     process.once('message',async required=>{
       try{
