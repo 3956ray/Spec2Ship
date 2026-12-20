@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>双协议 24 小时测试网观测报告 · Spec2Ship Risk Passport</title>
+  <link rel="stylesheet" href="assets/observation.css">
+  <script defer src="assets/observation.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文</a>
+  <header class="topbar">
+    <div class="brand">
+      <b aria-hidden="true">S2</b>
+      <span>Spec2Ship</span>
+      <span class="sep">/</span>
+      <span class="sub">Risk Passport</span>
+    </div>
+    <span class="top-tag">离线观测报告 · 测试网</span>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">双协议 24 小时测试网观测报告</h1>
+        <p class="lead">面向风控与审阅团队：分别核验双协议链上监测的连续性与专项演练范围，支持离线本地打开与复核。</p>
+      </div>
+      <div id="dropzone" class="loader-card">
+        <div class="loader-head">载入本地观测摘要（summary.json）</div>
+        <p class="loader-note">本页不包含预设数据，可直接选择或拖入与本页同目录的 JSON 摘要文件。</p>
+        <div class="loader-controls">
+          <label class="file-btn" for="file-input">选择摘要文件</label>
+          <input id="file-input" class="file-input" type="file" accept=".json,application/json">
+          <span id="file-name" class="file-name">未选择文件</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="error-banner" class="banner" role="alert" hidden></div>
+
+    <section id="empty-state" class="empty-box">
+      <h2>尚未载入观测数据</h2>
+      <p>请点击上方「选择摘要文件」读取本地 <code>summary.json</code>。</p>
+      <p>本页完全在本地运行，不连接公网、不发送数据、不连接钱包。</p>
+    </section>
+
+    <div id="report-body" hidden>
+      <section class="section" aria-labelledby="window-heading">
+        <div class="section-head">
+          <h2 id="window-heading">观测窗口概览</h2>
+          <p class="section-note">以下统计均基于已载入的测试网观测摘要</p>
+        </div>
+        <div class="window-card">
+          <div class="window-top">
+            <div id="window-status"></div>
+            <div id="window-times" class="window-times"></div>
+          </div>
+          <div id="window-metrics" class="metrics"></div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="continuity-heading">
+        <div class="section-head">
+          <h2 id="continuity-heading">监测连续性（按协议）</h2>
+          <p class="section-note">未触发事件单列为「未触发通知」，不计作通知成功</p>
+        </div>
+        <div id="proto-grid" class="proto-grid"></div>
+      </section>
+
+      <section class="section" aria-labelledby="drills-heading">
+        <div class="section-head">
+          <h2 id="drills-heading">专项演练范围与结果</h2>
+          <p class="section-note">演练结果仅代表所列测试范围，与持续监测连续性分开评估</p>
+        </div>
+        <div id="drill-list" class="drill-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Spec2Ship Risk Passport · 离线测试网观测摘要视图</span>
+    <span>仅反映所选观测窗口与演练记录，不构成生产稳定性或信用保证</span>
+  </footer>
+</body>
+</html>
