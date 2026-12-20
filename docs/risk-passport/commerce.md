@@ -1,5 +1,7 @@
 # Risk Passport 2.5 机构采购与交付
 
+> [P32 / P33 英文官网与指定范围采购](institutional-checkout.md) · 英文工作台支持实时查询和归档样本。用 `npm run verify:portal` 和 `npm run verify:checkout` 检查采购、签发与恢复。
+
 > [2.7 已购报告监测](monitoring.md) · 用已成交订单定位监测系列，工作进程不持有买方资金，不自动购入新版。
 
 > [2.6 状态、更新与撤销](lifecycle.md) 沿用此处的报价、付款、报告和收件授权。已配置旧库使用 `npm run commerce -- migrate` 后重启。原件停用后可按单免费取同一观察范围内的最新更正。新观察期只提供按需报价。

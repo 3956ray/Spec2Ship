@@ -1,5 +1,7 @@
 # 用 LangChain 接續一次產品迭代
 
+> [P32 / P33](risk-passport/institutional-checkout.md) 由 Antigravity 设计英文官网与工作台。独立审查时分别留存 P32.log、P32-browser.log、P33.log 和原单重取结果。真实测试网地址读取与付款渠道分开报告。
+
 > [2.7 链上监测](risk-passport/monitoring.md) · P25–P27 按监测、重算、恢复顺序复核。提交检查高度、前后分数、授权变化、已读结果和未测范围。
 
 > [2.6 已购报告服务](risk-passport/lifecycle.md) 覆盖 P22–P24。提交独立验收时给出签名状态、变更事件与订单的关联、费用边界及 P22-P24.log。用随机隔离库回放更正、延长观察期和终止。Antigravity 负责工作台，另由独立验收人复测业务逻辑，按用户指定的 Review agent 交叉检查。真实历史订单只查原件与状态，不为验收撤销报告或发起新付款。

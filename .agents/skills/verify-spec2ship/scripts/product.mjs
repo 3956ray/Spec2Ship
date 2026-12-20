@@ -24,6 +24,7 @@ const checks = [
   ['P17','node','--test','tests/protocol-behavior.test.mjs'],
   ['P28-P29','npm','run','verify:soak'],
   ['P30','npm','run','verify:recovery'],
+  ['P32','node','--test','tests/portal.test.mjs'],
   ['P31','node','--test','tests/protocol-reports.test.mjs'],
   ['types','npm','run','typecheck'],
   ['knowledge','python3','scripts/kb_lint.py'],
@@ -33,9 +34,11 @@ if (values.chain) checks.push(['P10','node','scripts/evm/verify-link.mjs']);
 if (values.commerce) checks.push(['P18-P21','npm','run','verify:commerce']);
 if (values.commerce) checks.push(['P22-P24','npm','run','verify:lifecycle']);
 if (values.commerce) checks.push(['P25-P27','npm','run','verify:monitor']);
+if (values.commerce) checks.push(['P33','npm','run','verify:checkout']);
+if (values.commerce) checks.push(['P32-browser','npm','run','verify:portal']);
 const report = {createdAt:new Date().toISOString(),checks:[],excluded:['ME deployment','live node independence','customer adoption','real Agent attribution','visual review']};
 if (!values.chain) report.excluded.push('P10 local EVM');
-if (!values.commerce) report.excluded.push('P18-P27 PostgreSQL integration');
+if (!values.commerce) report.excluded.push('P18-P27/P33 PostgreSQL integration and P32 browser');
 report.excluded.push('public x402 settlement','production issuer status','24h live observation','physical failover drills','multi-zone failover');
 console.log('Evidence', path);
 for (const [name,cmd,...args] of checks) {

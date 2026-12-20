@@ -1,5 +1,7 @@
 # 验收与操作手册
 
+> [P32 / P33 英文官网与指定范围采购](institutional-checkout.md) · 英文工作台支持实时查询和归档样本。用 `npm run verify:portal` 和 `npm run verify:checkout` 检查采购、签发与恢复。
+
 > [2.7 链上监测](monitoring.md) · 合并验收新增 P25-P27.log。使用 `npm run verify:monitor` 验证过期租约、事务回滚和恢复。公网另运行 `npm run monitor:live`。
 
 > [2.6 已购报告验收](lifecycle.md) · `npm run verify:product -- --chain --commerce` 增加 P22-P24.log。独立运行 `npm run verify:lifecycle:ui` 核对签收两件只记一笔账、新报价不自动确认和撤销后的手机视图。报告在离线校验和在线状态服务中的有效性分别记录。

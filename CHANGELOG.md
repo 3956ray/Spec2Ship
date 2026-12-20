@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 · English institutional checkout
+
+P32 adds the English site and role-specific workbench. P33 binds a private testnet lookup to an immutable quote, reconciled payment or invoice, signed issuance and repeatable delivery. [Demo and limits](docs/risk-passport/institutional-checkout.md). This release also includes the preceding address, protocol, commerce, status, monitoring and bilingual reporting milestones.
+
 ## 客户报告 1.4 · 2026-12-11
 
 归档指定地址的交互 HTML 与配套 PDF。工作台默认打开本期链上行为报告，保留历史案例入口。报告按四类行为呈现证据与覆盖范围，支持查询逐笔交易、查看付款和收款角色，以及在本机核对配套 PDF 的试阅签名。[交付入口与还原说明](README.md)

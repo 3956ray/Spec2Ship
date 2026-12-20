@@ -1,6 +1,6 @@
 ---
 name: verify-spec2ship
-description: Verify Spec2Ship Risk Passport P1–P31, including evidence, portable reports, Agent authority, behavior scores, orders, reconciliation, delivery, x402 testnet purchases, signed report status, corrections, revocation, notifications optional renewal, testnet monitoring, recomputation and recovery. Use before handoff and for independent acceptance.
+description: Verify Spec2Ship Risk Passport P1–P33, including the English portal, scoped checkout, signed issuance, evidence, portable reports, Agent authority, behavior scores, orders, reconciliation, delivery, x402 testnet purchases, signed report status, corrections, revocation, notifications optional renewal, testnet monitoring, recomputation and recovery. Use before handoff and for independent acceptance.
 ---
 
 # 驗證 Spec2Ship
@@ -26,6 +26,8 @@ node src/cli.ts --dataset testnet --address me1hjgw84q08gy9h09kuwl6nds5h92ggvj70
 預期退出碼 0、network 為 mechain_400-1、throughHeight 為 5488828；觀察到一筆 settled，缺少已接受的任務指令。這條指令驗證本機可讀的存檔資料。若結果意外，重跑此檢查，檢查 Node 版本及所處分支。
 
 ## Drive
+
+按 [P32](features/english-portal.md) 和 [P33](features/address-checkout.md) 运行 `npm run verify:portal` 与 `npm run verify:checkout`。检查买方、接收人、财务页面与真实下载文件。保存原始签名报价，核对查询范围、对账路径、签发证书和原单恢复。区分只读实采、模拟结算、月结应收和公开测试网支付。
 
 2.9 [P31](features/english-reports.md) 用 `npm run verify:protocol` 复查五档边界与双语导出。另打开英语入口、两份 HTML 和配套 A4 PDF 检查交互、文字和签名。
 

@@ -359,3 +359,16 @@
   - 2026-12-20 用户选定左侧 B、右侧 88.2% 的排版，去掉可见的 Activity score。
 - check: 检查中英文 HTML、PDF 和工作台的左右对齐、颜色、百分比与权重说明。
 - promoted_to: null
+
+### LE-025 把机构所选范围固定在原单
+- key: institutional-search-binding
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 搜索结果按机构与采购授权隔离。报价固定数据来源、观察对象、截止高度和文件摘要。已付款重试只取原单。
+- cause: 旧版按机构和协议读取共享目录，多笔地址查询不能共用这个位置。检查工作台还发现切换输入会丢弃旧响应却没有恢复按钮。
+- evidence:
+  - 2026-12-20 P33 对照 orders.mjs、原有收款端与英文工作台，复测交叉查询、同单恢复与切换输入。
+- check: npm run verify:checkout 与 npm run verify:portal，另核对测试网读取和结算来源。
+- promoted_to: null

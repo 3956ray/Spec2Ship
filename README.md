@@ -1,5 +1,15 @@
 # Spec2Ship
 
+## Risk Passport for Meta Earth
+
+Review a borrower's repayments or check how a vault handled a payment request. Each report links the outcome to public Meta Earth testnet records. Institutions can order a signed English report for a specific address or set of transactions and verify the files offline.
+
+**[English demo, public evidence and checkout guide](docs/risk-passport/institutional-checkout.md)**
+
+With Node.js 24 and Chrome installed, run `npm ci` and `npm start`. Open [the English site](http://127.0.0.1:4173/) to inspect Rillo and ME Guardian examples without a wallet. For the institutional workbench use the [PostgreSQL setup](docs/risk-passport/institutional-checkout.md#try-a-purchase). The demo runs locally and uses test signatures.
+
+## 中文资料与历史版本
+
 > [2.8 测试网持续观测与接管](docs/risk-passport/observation.md) · [离线观测页](web/observation.html) · `npm run verify:soak`。24 小时实测、同机主备、节点切换与异地容灾分别验收。
 
 > [2.7 链上监测](docs/risk-passport/monitoring.md) · 监测 Rillo 与 ME Guardian 已购报告，自动重算、签名通知、断线补读与多进程接管。运行 `npm run verify:monitor`，测试网实测另用 `npm run monitor:live`。

@@ -48,3 +48,6 @@ LE-001 → research-claim-check 技能 + registry 存取日欄；LE-002 → glos
 
 ## [2026-12-18] query | 机构 Agent 代购与收款归属
 [支付方案与证据](research/agent-pay.md)比较机构月结、原生转账、按次报价与自愿凭证。复查同额付款、公开未付费响应和可用网络，分开核验机构授权、真实到账和交付状态。仅研究，未开通收款。[S-0038] [S-0067] [S-0070] [S-0076]
+
+## [2026-12-20] lint | 机构查询与原单
+更新[错题本 LE-025](lessons/LESSONS.md)和[机构验收步骤](../.agents/skills/verify-spec2ship/features/address-checkout.md)，分别记录链上取数、月结与模拟结算的验证范围。[S-0070]
