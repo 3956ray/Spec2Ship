@@ -11,7 +11,20 @@
 
 Save either sample HTML and its companion PDF. Use Verification inside the saved HTML to check the matching PDF locally. Check current status separately with the issuer. Public samples are independent of the institution's private order.
 
-## A live testnet purchase
+## Current checkout on Meta Earth testnet
+
+The institutional buyer used the public English workbench to look up a Rillo address, downloaded a signed quote and confirmed **HARBOR-ME-01**. The local payment client signed one x402 v2 authorization. A private facilitator in the hosted service submitted the transaction. The institution kept its payment key on its device.
+
+| Stage | Result |
+| --- | --- |
+| Live address search | 17 ME Hub records through block 5,950,588 |
+| Payment | [0.01 RPTEST on Meta Earth EVM testnet](https://www.explorer-testnet.me/en-US/transactions/A2808587411B7B2597EE27BFD5AA307164CC6EC05DD120353800314E1B5E260C?netType=hub), block 5,950,605, transfer log 7 |
+| Reconciliation | The buyer balance went from 0.99 to 0.98 RPTEST and the merchant balance went from 0.01 to 0.02. The relay paid gas in test MEC. |
+| Delivery | The signed quote, issuance certificate, payment reference and report files matched. The buyer acknowledged delivery and downloaded identical files again. |
+
+[Public receipt details and file hashes](hosted-me.json) · [Operator instructions](../deploy/harbor/README.md#settle-and-recover). RPTEST is a test token with no redemption value. The demonstration issuer signs the order and report files off-chain.
+
+## Recorded purchase on the previous payment network
 
 On 20 December 2026 the institutional buyer opened [the workbench](https://spec2ship-passport-m85o.onrender.com/institution.html), looked up a specific address and saved the signed quote for **HARBOR-01**. The agent checked the quote before authorizing one payment. The workbench requires a one-time institution code. The recording follows that order through acknowledgment and a second pickup.
 
@@ -24,18 +37,18 @@ On 20 December 2026 the institutional buyer opened [the workbench](https://spec2
 | Issuance | 2026-12-20T09:53:24.873Z · signed package checked against the saved quote · active at pickup |
 | Delivery | The buyer acknowledged receipt. The browser retrieved identical HTML and PDF files again. The original PDF passed verification and an altered copy failed. |
 
-[Public run record](testnet.json) contains transaction references and file hashes. The two networks serve different purposes. Meta Earth supplies the activity records. Base Sepolia settles the report fee. The hosted service runs off-chain. The recording uses live browser captures, narrated payment summaries from the run and the separate Guardian example.
+[Public run record](testnet.json) contains transaction references and file hashes. For this earlier order, Meta Earth supplied the activity records and Base Sepolia settled the report fee. The hosted service runs off-chain. The recording uses live browser captures, narrated payment summaries from the run and the separate Guardian example.
 
 ## Run the deployed code
 
-[Deployed source](https://github.com/3956ray/Spec2Ship/tree/55b0789646de737b1cd135251906ab96c01954b3) · [Institutional setup](../docs/risk-passport/institutional-checkout.md#try-a-purchase) · [Hosted demo operations](../deploy/harbor/README.md)
+[Deployed source](https://github.com/3956ray/Spec2Ship/tree/6a25bce57707fd1752e3b96fd6463f111a02dfd0) · [Institutional setup](../docs/risk-passport/institutional-checkout.md#try-a-purchase) · [Hosted demo operations](../deploy/harbor/README.md)
 
-Use Node.js 24 and Chrome or Chromium.
+Use Node.js 24 and Chrome or Chromium. The local lab retains its original test currency. The hosted service selects the pinned ME payment profile at container startup.
 
 ```sh
 git clone https://github.com/3956ray/Spec2Ship.git
 cd Spec2Ship
-git checkout 55b0789646de737b1cd135251906ab96c01954b3
+git checkout 6a25bce57707fd1752e3b96fd6463f111a02dfd0
 npm ci
 npm start
 ```
