@@ -7,21 +7,22 @@ import {ensure,sha} from '../../src/commerce/proof.mjs'
 
 export async function bootstrap(store,env){
   // Only the test issuer is online. Neither the buyer token nor a funded key is a server setting.
-  const {RP_ISSUER_SEED:seed,RP_BUYER_DIGEST:digest,RP_TREASURY,RP_PAYEE}=env
-  ensure(typeof seed==='string'&&seed.length>=32&&/^[a-f0-9]{64}$/.test(digest))
+  const {RP_ISSUER_SEED:seed,RP_OPERATOR_ADDRESS,RP_TREASURY,RP_PAYEE}=env
+  ensure(typeof seed==='string'&&seed.length>=32)
   const signer=new Wallet('0x'+sha(seed)),payTo=getAddress(RP_PAYEE),payer=getAddress(RP_TREASURY)
   ensure(new Set([payer,payTo,signer.address]).size===3)
-  const org='Harbor-Lab'
+  const org='Harbor-Lab',operator=getAddress(RP_OPERATOR_ADDRESS)
+  ensure(![signer.address,payTo,payer].includes(operator))
   await store.migrate()
   await store.transaction(async db=>{
     await db.query("SELECT pg_advisory_xact_lock(hashtext('harbor-provision'))")
     const prior=await one(db,'SELECT payer FROM tenants WHERE org=$1',[org])
     if(!prior){
       const g=await allow(db,org,'buyer',payer,{days:28})
-      await db.query("UPDATE sessions SET digest=$1 WHERE grant_id=$2 AND kind='api'",[digest,g.id])
+      await db.query("UPDATE sessions SET kind='operator',digest=$1 WHERE grant_id=$2 AND kind='api'",[sha(operator),g.id])
     }else{
       ensure(prior.payer===payer&&await one(db,
-        "SELECT 1 FROM sessions s JOIN grants g ON s.grant_id=g.id WHERE digest=$1 AND org=$2 AND s.kind='api'",[digest,org]))
+        "SELECT 1 FROM sessions s JOIN grants g ON s.grant_id=g.id WHERE digest=$1 AND org=$2 AND s.kind='operator'",[sha(operator),org]))
     }
     for(const [sku,title] of [['rillo','Rillo Address Activity Report'],['guardian','ME Guardian Report']]){
       if(await one(db,'SELECT 1 FROM catalog WHERE org=$1 AND sku=$2',[org,sku]))continue
@@ -30,5 +31,5 @@ export async function bootstrap(store,env){
         html:await read('html'),pdf:await read('pdf'),trust:JSON.parse(await read('trust'))})
     }
   })
-  return {signer,payTo}
+  return {signer,payTo,operator}
 }

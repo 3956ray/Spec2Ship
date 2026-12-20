@@ -16,7 +16,7 @@ services:
           property: connectionString
       - key: RP_ISSUER_SEED
         generateValue: true
-      - key: RP_BUYER_DIGEST
+      - key: RP_OPERATOR_ADDRESS
         sync: false
       - key: RP_TREASURY
         sync: false

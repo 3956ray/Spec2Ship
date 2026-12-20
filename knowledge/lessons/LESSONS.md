@@ -398,3 +398,16 @@
   - 2026-12-20 HARBOR 在构建时捕获样本读取失败。只调整镜像中公开源码与样本的读权限。
 - check: docker build -f deploy/harbor/Dockerfile .
 - promoted_to: null
+
+### LE-028 托管演示只配置公开地址
+- key: public-demo-bootstrap
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 部署输入只传公开角色地址。机构签名端本地保存，以短时、限域、一次性签名建立演示会话。
+- cause: 预设买方长期凭据摘要仍要跨越托管边界，首个部署计划被审批拦下。
+- evidence:
+  - 2026-12-20 HARBOR 部署计划改为仅使用公开地址和平台生成的签发设置。
+- check: 检查部署计划、短时签名的域与有效期，重放不得建立第二个会话。
+- promoted_to: null

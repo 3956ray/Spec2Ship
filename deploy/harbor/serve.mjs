@@ -5,6 +5,7 @@ import {testRail} from '../../src/commerce/x402.mjs'
 import {ticket,redeem} from '../../src/commerce/access.mjs'
 import {ensure} from '../../src/commerce/proof.mjs'
 import {commerceApi,startWorker} from '../../web/commerce-api.mjs'
+import {startSession} from './session.mjs'
 import {bootstrap} from './bootstrap.mjs'
 
 const origin=process.env.RENDER_EXTERNAL_URL
@@ -47,9 +48,14 @@ const server=createServer(async(req,res)=>{
       return end(200,req.method==='GET'?file.body:undefined)
     }
     // Exchange a short-lived one-time code in the request body, never in an access log.
-    if(req.url==='/session/ticket'||req.url==='/session/open'){
+    if(['/session/start','/session/ticket','/session/open'].includes(req.url)){
       if(Date.now()>next){limit=0;next=Date.now()+60000}
       if(++limit>40)return end(429)
+      if(req.url==='/session/start'){
+        if(req.method!=='POST'||req.headers.origin)return end(403)
+        const key=await store.transaction(db=>startSession(db,origin,merchant.operator,req.headers.authorization))
+        return end(200,key)
+      }
       if(req.method!=='POST'||!/^Bearer [a-f0-9]{64}$/.test(req.headers.authorization||''))return end(401)
       const key=req.headers.authorization.slice(7)
       if(req.url==='/session/ticket'){
