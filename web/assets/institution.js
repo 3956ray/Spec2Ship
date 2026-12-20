@@ -193,6 +193,7 @@
       signal: AbortSignal.timeout(options.timeoutMs || 35000),
       headers: {},
     };
+    if (state?.grantId && url !== '/api/commerce') init.headers['X-RP-Grant'] = state.grantId;
     if (options.body !== undefined) {
       init.headers['content-type'] = 'application/json';
       init.body = JSON.stringify(options.body);
@@ -250,8 +251,19 @@
     }
   }
 
+  function setQuotePending(pending) {
+    for (const id of ['q-case','q-rail','q-submit']) $(id).disabled = pending;
+  }
+
   function clearSearchResult() {
     searchSeq++;
+    // Editing the query may detach a lookup or quote. It cannot release the
+    // lock owned by another operation (pickup, receipt, refresh or payment).
+    if (busy === 'search' || busy === 'quote') {
+      busy = false;
+      $('s-submit').disabled = false;
+    }
+    setQuotePending(false);
     activeSearch = null;
     pendingQuoteKey = null;
     pendingRequestId = null;
@@ -678,9 +690,23 @@
     renderEntries();
   }
 
-  function handleAuthLoss(message, isServiceDown = false) {
+  const scopeOf = data => JSON.stringify([data.org, data.role, data.grantId]);
+
+  function clearInstitution() {
     revokeBlobs();
     clearSearchResult();
+    selectedOrderId = null;
+    for (const id of ['order-list','entries-tbody','detail-kv','detail-tech-kv','detail-actions','payment-guide','pickup-box']) {
+      $(id).replaceChildren();
+    }
+    for (const id of ['filter-status','filter-payment','filter-delivery','filter-search','s-address','s-hashes','q-case']) {
+      $(id).value = '';
+    }
+    $('pickup-box').hidden = true;
+  }
+
+  function handleAuthLoss(message, isServiceDown = false) {
+    clearInstitution();
     state = null;
     lastSessionKey = null;
     nextOffset = null;
@@ -709,19 +735,23 @@
     if (!silentBanner) setBanner('Refreshing orders and session state…');
     try {
       const data = await apiJson('/api/commerce');
-      const sessionKey = `${data.org || ''}|${data.role || ''}`;
-      if (lastSessionKey !== null && lastSessionKey !== sessionKey) {
-        revokeBlobs();
-        clearSearchResult();
-        selectedOrderId = null;
+      const sessionKey = scopeOf(data);
+      const changed = lastSessionKey !== null && lastSessionKey !== sessionKey;
+      if (changed) clearInstitution();
+      // A selected order may be on page two. Check it with the same grant
+      // before replacing the board, so a stale row can never restore a download.
+      if (selectedOrderId && data.nextOffset !== null && !data.orders.some(o => o.id === selectedOrderId)) {
+        const selected = await apiJson(`/api/commerce/orders/${selectedOrderId}/status`, {method:'POST',body:{}});
+        if (selected.order?.id === selectedOrderId) data.orders.push(selected.order);
       }
       lastSessionKey = sessionKey;
       state = data;
       nextOffset = Number.isInteger(data.nextOffset) ? data.nextOffset : null;
       busy = false;
       renderAll();
-      if (!silentBanner) setBanner('');
-      return true;
+      if (changed) setBanner('Session changed. Check the current institution and role.', 'warn');
+      else if (!silentBanner) setBanner('');
+      return !changed;
     } catch (err) {
       busy = false;
       $('btn-refresh').disabled = false;
@@ -743,6 +773,11 @@
     setBanner('Loading more orders…');
     try {
       const data = await apiJson(`/api/commerce?offset=${encodeURIComponent(String(nextOffset))}`);
+      if (scopeOf(data) !== lastSessionKey) {
+        busy = false;
+        handleAuthLoss('Your institutional session changed. Check your session before continuing.');
+        return;
+      }
       const seenOrders = new Set((state.orders || []).map(o => o.id));
       for (const o of (data.orders || [])) {
         if (!seenOrders.has(o.id)) {
@@ -842,6 +877,12 @@
         renderOrderDetail();
         return;
       }
+      if (data?.manifest?.quote?.value?.id !== order.id ||
+          data?.manifest?.delivery?.value?.orderId !== order.id ||
+          (order.search && (data.manifest.quote.value.search?.searchId !== order.search.searchId ||
+            data.manifest.issuance?.value?.orderId !== order.id))) {
+        throw new Error('Delivery does not match the selected order.');
+      }
       if (!data?.verified || typeof data.html !== 'string' || typeof data.pdf !== 'string' || !data.manifest) {
         throw new Error('Server did not return a verified delivery package.');
       }
@@ -859,7 +900,7 @@
 
       busy = false;
       const ok = await loadCommerce(true);
-      if (ok) {
+      if (ok && activePickup?.orderId === order.id && selectedOrderId === order.id) {
         setBanner('Package verified and ready to download.', 'ok');
         scrollMobileTo('pickup-box');
       }
@@ -926,16 +967,12 @@
     }
 
     const seq = ++searchSeq;
-    busy = true;
+    busy = 'search';
     $('s-submit').disabled = true;
     setBanner(mode === 'live' ? 'Searching Meta Earth testnet records…' : 'Loading archived testnet sample…');
     try {
       const data = await apiJson('/api/commerce/search', { method: 'POST', body, timeoutMs: 210000 });
-      if (seq !== searchSeq) {
-        busy = false;
-        $('s-submit').disabled = false;
-        return;
-      }
+      if (seq !== searchSeq) return;
       activeSearch = data;
       pendingQuoteKey = null;
       pendingRequestId = null;
@@ -944,11 +981,7 @@
       renderSearchResult();
       setBanner(`Search snapshot ready (${data.records} records). Enter a Case ID to request a quote.`, 'ok');
     } catch (err) {
-      if (seq !== searchSeq) {
-        busy = false;
-        $('s-submit').disabled = false;
-        return;
-      }
+      if (seq !== searchSeq) return;
       busy = false;
       $('s-submit').disabled = false;
       if (err.status === 401 || err.status === 403) handleAuthLoss(err.message);
@@ -976,15 +1009,17 @@
       pendingRequestId = crypto.randomUUID();
     }
 
-    busy = true;
-    $('q-submit').disabled = true;
+    const seq = searchSeq;
+    busy = 'quote';
+    setQuotePending(true);
     setBanner('Creating signed quote…');
     try {
       const data = await apiJson('/api/commerce/quotes', {
         method: 'POST',
         body: { caseId, requestId: pendingRequestId, sku, rail, searchId },
       });
-      // Clear consumed search snapshot immediately to prevent cross-order reuse
+      // A late response is still recoverable in Orders. Never change a newer draft.
+      if (seq !== searchSeq || activeSearch?.searchId !== searchId) return;
       clearSearchResult();
       $('q-case').value = '';
       const newId = data?.order?.id || null;
@@ -1003,8 +1038,9 @@
       }
       if (ok) setBanner(`Quote created for case ${caseId}. Review the terms and click Confirm Order to proceed.`, 'ok');
     } catch (err) {
+      if (seq !== searchSeq || activeSearch?.searchId !== searchId) return;
       busy = false;
-      $('q-submit').disabled = false;
+      setQuotePending(false);
       if (err.status === 401 || err.status === 403) handleAuthLoss(err.message);
       else setBanner(`${err.message || 'Quote request failed.'} (Retrying reuses the same request ID.)`, 'err');
     }
@@ -1014,11 +1050,7 @@
     $(id).addEventListener('input', () => {
       syncSearchFields();
       clearSearchResult();
-      if (busy) {
-        busy = false;
-        $('s-submit').disabled = false;
-      }
-      setBanner('');
+      if (!busy) setBanner('');
     });
   }
   $('s-clear').addEventListener('click', () => {

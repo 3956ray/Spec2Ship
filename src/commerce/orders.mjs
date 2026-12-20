@@ -18,8 +18,11 @@ export function view(row,role){
   if(row.blocked||row.payment==='refunded'||(row.retired&&row.payment==='unpaid'))delivery='blocked'
   else if(['due','paid'].includes(row.payment))delivery=row.received?'received':'ready'
   const {id,caseId,sku,title,rail,amount,createdAt,expiresAt,trust}=q
-  return {id,caseId,sku,title,rail,amount,createdAt,expiresAt,status,payment:row.payment,delivery,
-    tx:row.tx,reportId:trust.id,revision:trust.revision,edition:row.edition,...(role==='finance'?{}:{subject:trust.subject,...(role==='buyer'&&rail==='direct'?{payTo:q.payTo,payer:q.payer}:{}),...(q.search?{search:q.search}:{})})}
+  const order={id,caseId,sku,title,rail,amount,createdAt,expiresAt,status,payment:row.payment,delivery,
+    tx:row.tx,reportId:trust.id,revision:trust.revision,edition:row.edition}
+  if(role==='finance')return order
+  return {...order,subject:trust.subject,...(q.search?{search:q.search}:{}),
+    ...(role==='buyer'&&rail==='direct'?{payTo:q.payTo,payer:q.payer}:{})}
 }
 const outdated=r=>['quoted','accepted'].includes(r.state)&&r.payment==='unpaid'&&
   (r.retired||r.blocked||r.expires<=new Date())
@@ -47,7 +50,7 @@ export async function board(db,g,offset=0){
   const orders=(await db.query(summary+' WHERE o.org=$1 ORDER BY o.created DESC,o.id LIMIT 100 OFFSET $2',[g.org,offset])).rows
   const entries=g.role==='finance'?(await db.query(`SELECT id,order_id AS "orderId",kind,amount,reference,created AS "createdAt"
     FROM ledger WHERE org=$1 ORDER BY id DESC LIMIT 100 OFFSET $2`,[g.org,offset])).rows:[]
-  return {network,org:g.org,role:g.role,products,orders:orders.map(r=>view(r,g.role)),entries,
+  return {network,org:g.org,role:g.role,grantId:g.id,products,orders:orders.map(r=>view(r,g.role)),entries,
     nextOffset:orders.length===100||entries.length===100?offset+100:null}
 }
 export async function quote(db,g,input,merchant){

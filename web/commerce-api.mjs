@@ -60,7 +60,12 @@ export function commerceApi(ctx){
       }
       const bearer=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
       const token=bearer||req.headers.cookie?.match(/(?:^|;\s*)rp25=([a-f0-9]{64})\b/)?.[1]
-      const run=(roles,action)=>store.transaction(async db=>action(db,await principal(db,token,roles)))
+      const run=(roles,action)=>store.transaction(async db=>{
+        const g=await principal(db,token,roles)
+        const scope=req.headers['x-rp-grant']
+        ensure(scope===undefined||scope===g.id,'Your institutional session changed. Refresh to continue.',401)
+        return action(db,g)
+      })
       if(req.method==='GET'){
         if(path==='/api/commerce/alerts')return send(await run(viewers,(db,g)=>alerts(db,g,merchant)))
         if(path==='/api/commerce/watch'){
