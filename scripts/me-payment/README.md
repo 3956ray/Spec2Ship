@@ -1,6 +1,6 @@
 # Direct Meta Earth testnet settlement
 
-This isolated institutional checkout uses the existing report API, SDK buyer, merchant, reconciliation and delivery code. The institution and facilitator run on loopback. The live chain endpoint is pinned to Meta Earth EVM testnet, chain 400. Rillo evidence comes from the ME Hub testnet. The public storefront keeps its existing Base Sepolia USDC payment profile.
+This isolated institutional checkout uses the existing report API, SDK buyer, merchant, reconciliation and delivery code. The institution and facilitator run on loopback. The live chain endpoint is pinned to Meta Earth EVM testnet, chain 400. Rillo evidence comes from the ME Hub testnet. The [hosted checkout](../../deploy/harbor/README.md#settle-and-recover) uses a separately pinned deployment of this same test asset. Its orders and relay are independent of this isolated runner.
 
 [Public facilitator discovery](https://www.x402.org/facilitator/supported) did not advertise `eip155:400` on 2026-12-20. The private test facilitator uses [x402 v2 exact on EVM](https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_evm.md) with EIP-3009. A one-time test token issues exactly 1 RPTEST to the new buyer. The institution authorizes 0.01 RPTEST. Only the relay pays gas in test MEC. RPTEST has no value, redemption or claim on USDC. No registry is needed.
 

@@ -6,6 +6,8 @@ Review a borrower's repayments or check how a vault handled a payment request. E
 
 **[Live English demo](https://spec2ship-passport-m85o.onrender.com/)** · [Project overview, video and testnet purchase](submission/README.md) · [Local checkout guide](docs/risk-passport/institutional-checkout.md)
 
+The [hosted workbench](https://spec2ship-passport-m85o.onrender.com/institution.html) charges 0.01 RPTEST per report via x402 on Meta Earth EVM testnet. The institution signs locally. See the [checkout and recovery guide](deploy/harbor/README.md#settle-and-recover).
+
 With Node.js 24 and Chrome installed, run `npm ci` and `npm start`. Open [the English site](http://127.0.0.1:4173/) to inspect Rillo and ME Guardian examples without a wallet. For the institutional workbench use the [PostgreSQL setup](docs/risk-passport/institutional-checkout.md#try-a-purchase). The demo runs locally and uses test signatures.
 
 ## 中文资料与历史版本

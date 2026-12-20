@@ -1,5 +1,7 @@
 # Spec2Ship | Risk Passport
 
+For [hosted institutional checkout](../../deploy/harbor/README.md#settle-and-recover), use x402 on Meta Earth testnet with 0.01 RPTEST. The following steps cover the separate local lab.
+
 A lending team can review repayment history before it extends a line. An operations team can check whether a vault released funds when a recipient changed. A successful transaction alone answers neither question. Each report links the decision to its underlying Meta Earth testnet records.
 
 ## Run the English demo
