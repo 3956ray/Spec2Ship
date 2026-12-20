@@ -1,3 +1,5 @@
+import {hostedME} from '../../src/commerce/settlement.mjs'
+import {meTestnet} from '../../src/commerce/me-testnet.mjs'
 import {readFile} from 'node:fs/promises'
 import {Wallet,getAddress} from 'ethers'
 import {one} from '../../src/commerce/db.mjs'
@@ -6,7 +8,7 @@ import {publishProduct} from '../../src/commerce/orders.mjs'
 import {ensure,sha} from '../../src/commerce/proof.mjs'
 
 export async function bootstrap(store,env){
-  // Only the test issuer is online. Neither the buyer token nor a funded key is a server setting.
+  // Preserve the original tenant binding for signed historical orders.
   const {RP_ISSUER_SEED:seed,RP_OPERATOR_ADDRESS,RP_TREASURY,RP_PAYEE}=env
   ensure(typeof seed==='string'&&seed.length>=32)
   const signer=new Wallet('0x'+sha(seed)),payTo=getAddress(RP_PAYEE),payer=getAddress(RP_TREASURY)
@@ -31,5 +33,5 @@ export async function bootstrap(store,env){
         html:await read('html'),pdf:await read('pdf'),trust:JSON.parse(await read('trust'))})
     }
   })
-  return {signer,payTo,operator}
+  return {signer,payTo:hostedME?meTestnet.payTo:payTo,operator}
 }

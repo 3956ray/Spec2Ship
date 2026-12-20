@@ -13,4 +13,5 @@ RUN chmod -R a+rX scripts web src fixtures deploy && chmod 755 deploy/harbor/pri
 USER node
 ENV CHROME_BINARY=/app/deploy/harbor/print.sh NODE_ENV=production
 RUN node deploy/harbor/examples.mjs
+ENV RP_HARBOR_PROFILE=me-testnet-v1
 CMD ["node","deploy/harbor/serve.mjs"]

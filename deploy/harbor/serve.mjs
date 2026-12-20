@@ -1,7 +1,7 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {connect} from '../../src/commerce/db.mjs'
-import {testRail} from '../../src/commerce/x402.mjs'
+import {hostedRail} from './rail.mjs'
 import {ticket,redeem} from '../../src/commerce/access.mjs'
 import {ensure} from '../../src/commerce/proof.mjs'
 import {commerceApi,startWorker} from '../../web/commerce-api.mjs'
@@ -15,13 +15,16 @@ const host=new URL(origin).host
 const store=connect({max:5})
 const merchant=await bootstrap(store,process.env)
 await initObserver(store)
-const ctx={origin,store,merchant,rail:testRail()}
+const ctx={origin,store,merchant,rail:hostedRail(store,origin,merchant,process.env.RP_ISSUER_SEED)}
 const api=commerceApi(ctx)
 const files=new Map()
 for(const path of ['home.html','institution.html','assets/portal.css','assets/institution.js',
   'examples/guardian.html','examples/guardian.pdf','examples/rillo.html','examples/rillo.pdf']){
   const type={html:'text/html; charset=utf-8',pdf:'application/pdf',js:'text/javascript',css:'text/css'}[path.split('.').pop()]
-  files.set('/'+path,{type,body:await readFile((path.startsWith('examples/')?'tmp/':'web/')+path)})
+  let body=await readFile((path.startsWith('examples/')?'tmp/':'web/')+path)
+  if(path==='home.html')body=Buffer.from(body.toString().replace('<!--CHECKOUT_PRICE-->',
+    '<p>0.01 RPTEST per report · x402 on Meta Earth testnet</p>'))
+  files.set('/'+path,{type,body})
 }
 files.set('/',files.get('/home.html'))
 let next=0,limit=0
@@ -46,6 +49,10 @@ const server=createServer(async(req,res)=>{
       if(req.method!=='POST'||req.headers.origin||!validDispatch(origin,slot,req.headers['x-observation-signature']))return end(403)
       await dispatch(store,merchant,Number(slot))
       return end(204)
+    }
+    if(req.method==='GET'&&req.url==='/api/settlement'){
+      res.setHeader('Content-Type','application/json')
+      return end(200,JSON.stringify(await ctx.rail.describe()))
     }
     if(req.method==='GET'&&req.url==='/api/monitor/health'){
       res.setHeader('Content-Type','application/json')
