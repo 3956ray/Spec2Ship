@@ -22,7 +22,8 @@ export async function approvePayment(offer,required,origin,key){
 }
 
 export function client(origin,buyer){
-  ensure(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))
+  ensure(buyer.origin ? buyer.origin===origin && /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin)
+    : /^http:\/\/127\.0\.0\.1:\d+$/.test(origin))
   return async function post(path,body={},headers={}){
     const response=await fetch(origin+'/api/commerce'+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(path==='/search'?210000:115000),
       body:JSON.stringify(body),headers:{Authorization:'Bearer '+buyer.token,'Content-Type':'application/json',...headers}})

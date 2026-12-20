@@ -7,7 +7,8 @@ import {authenticateEnvelope,ensure,verifyDelivery,uuid} from '../../src/commerc
 import {verifyStatus} from '../../src/commerce/status.mjs'
 
 async function get({origin,buyer},url,ms=10000){
-  ensure(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))
+  ensure(buyer.origin ? buyer.origin===origin && /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin)
+    : /^http:\/\/127\.0\.0\.1:\d+$/.test(origin))
   const response=await fetch(origin+url,{headers:{Authorization:'Bearer '+buyer.token},
     signal:AbortSignal.timeout(ms),redirect:'error',cache:'no-store'})
   if(!response.ok)throw Error('HTTP '+response.status)

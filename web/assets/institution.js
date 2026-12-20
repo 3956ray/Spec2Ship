@@ -1,6 +1,7 @@
 'use strict';
 
 (() => {
+  const hosted = location.protocol === 'https:';
   const $ = id => document.getElementById(id);
 
   const ROLE_LABELS = new Map([
@@ -422,7 +423,7 @@
     if (order.status === 'accepted' && order.rail === 'x402') {
       if (order.payment === 'unpaid') {
         const hasSearch = Boolean(order.search);
-        const cmd = hasSearch
+        const cmd = hosted ? `node deploy/harbor/buyer.mjs pay ${order.id} /path/to/quote.json` : hasSearch
           ? `npm run commerce -- pay-order ${order.id} tmp/${order.id} /path/to/quote.json`
           : `npm run commerce -- pay-order ${order.id} tmp/${order.id}`;
         const leadText = hasSearch
@@ -713,7 +714,12 @@
     selectedOrderId = null;
     $('app-body').hidden = true;
     $('session-meta').hidden = true;
-    if (isServiceDown) {
+    if (hosted) {
+      $('auth-gate').querySelector('h2').textContent = 'Institution sign-in';
+      $('auth-reason').textContent = isServiceDown ? 'Service temporarily unavailable. Please try again.' : 'Use a one-time code from your institution. It expires in 90 seconds.';
+      for (const id of ['auth-hint', 'auth-cmd', 'auth-extra']) $(id).hidden = true;
+      $('hosted-session').hidden = isServiceDown;
+    } else if (isServiceDown) {
       $('auth-reason').textContent = 'Local commerce service is not running yet.';
       $('auth-hint').textContent = 'Start the commerce service from your project directory per README:';
       $('auth-cmd').textContent = 'npm run commerce -- start';
@@ -1076,6 +1082,24 @@
   $('btn-refresh').addEventListener('click', () => void loadCommerce(false));
   $('btn-retry-auth').addEventListener('click', () => void loadCommerce(false));
 
+  if (hosted) $('hosted-session').addEventListener('submit', async event => {
+    event.preventDefault();
+    const input = $('login-code');
+    const code = input.value.trim();
+    input.value = '';
+    if (!/^[a-f0-9]{64}$/.test(code)) {
+      $('auth-reason').textContent = 'Enter a valid one-time code.';
+      return;
+    }
+    try {
+      const res = await fetch('/session/open', {method: 'POST', redirect: 'error',
+        headers: {Authorization: 'Bearer ' + code}, signal: AbortSignal.timeout(15000)});
+      if (res.status !== 204) throw Error();
+      await loadCommerce(false);
+    } catch {
+      $('auth-reason').textContent = 'Sign-in failed. Request a fresh code and try again.';
+    }
+  });
   window.addEventListener('beforeunload', revokeBlobs);
 
   syncSearchFields();

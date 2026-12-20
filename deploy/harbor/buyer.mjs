@@ -1,0 +1,113 @@
+// Operator-only client. The API credential and treasury never enter the public build.
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {randomBytes} from 'node:crypto'
+import {isDeepStrictEqual} from 'node:util'
+import {fork} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+import {getAddress} from 'ethers'
+import {config,local} from '../../scripts/commerce/local.mjs'
+import {checkOffer,client,purchase,approvePayment} from '../../scripts/commerce/buyer.mjs'
+import {ensure,uuid,sha} from '../../src/commerce/proof.mjs'
+import {baseReader} from '../../src/commerce/base.mjs'
+
+const [cmd,id,path]=process.argv.slice(2)
+const root='tmp/harbor-operator/'
+const parse=async file=>JSON.parse(await readFile(file,'utf8'))
+const save=async(file,val)=>{
+  const content=Buffer.isBuffer(val)?val:Buffer.from(JSON.stringify(val,null,2)+'\n')
+  try{await writeFile(file,content,{mode:0o600,flag:'wx',flush:true})}
+  catch(e){if(e.code!=='EEXIST')throw e;ensure(content.equals(await readFile(file)),'Existing file differs.')}
+}
+const safe=url=>/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(url)
+export async function code(){
+  const {buyer}=await parse(root+'profile.json')
+  ensure(safe(buyer.origin))
+  const r=await fetch(buyer.origin+'/session/ticket',{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),
+    headers:{Authorization:'Bearer '+buyer.token}})
+  ensure(r.status===200,'Session not available.')
+  const value=await r.text()
+  ensure(/^[a-f0-9]{64}$/.test(value))
+  return value
+}
+async function order(id){
+  ensure(uuid(id))
+  const {buyer,pins}=await parse(root+'profile.json')
+  const quote=await parse(root+id+'/quote.json')
+  const q=quote.value
+  ensure(safe(buyer.origin)&&q.id===id&&q.search&&q.search.source==='live')
+  const {caseId,sku,requestId}=q
+  const ctx={buyer,pins,sku,caseId,requestId,product:q.trust}
+  checkOffer(quote,ctx)
+  const {data}=await client(buyer.origin,buyer)('/orders/'+id+'/status')
+  ensure(isDeepStrictEqual(quote,data.quote)&&data.order.status==='accepted','Check the original accepted quote.')
+  return {...ctx,origin:buyer.origin,existing:quote,state:data.order}
+}
+async function main(){
+  if(cmd==='init'){
+    await mkdir(root,{recursive:true,mode:0o700})
+    const token=randomBytes(32).toString('hex')
+    const {merchant,treasury}=await config('public')
+    await save(root+'buyer.json',{token})
+    console.log(JSON.stringify({RP_TREASURY:treasury,RP_PAYEE:merchant,RP_BUYER_DIGEST:sha(token)}))
+    return
+  }
+  if(cmd==='pin'){
+    ensure(safe(id))
+    const {token}=await parse(root+'buyer.json')
+    const {merchant,treasury}=await config('public')
+    const seller=getAddress(path)
+    const r=await fetch(id+'/api/commerce',{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(90000)})
+    ensure(r.ok)
+    const b=await r.json()
+    ensure(b.org==='Harbor-Lab'&&b.role==='buyer'&&uuid(b.grantId))
+    return save(root+'profile.json',{buyer:{origin:id,org:b.org,id:b.grantId,token},pins:{merchant,treasury,seller}})
+  }
+  if(cmd==='ticket'){
+    ensure(process.stdout.isTTY,'Use an interactive terminal for the one-time code.')
+    console.log(await code())
+    return
+  }
+  ensure(uuid(id))
+  const dir=root+id+'/'
+  if(cmd==='sign'&&process.send){
+    process.once('message',async required=>{
+      try{
+        const {origin,existing,state}=await order(id)
+        ensure(state.payment==='unpaid'&&state.delivery==='locked')
+        const headers=await approvePayment(existing,required,origin,await local('treasury.key'))
+        process.send(headers,()=>process.disconnect())
+      }catch{process.exitCode=1;process.disconnect()}
+    })
+    return
+  }
+  ensure(['pay','resume'].includes(cmd))
+  if(cmd==='pay'){
+    await mkdir(dir,{recursive:true,mode:0o700})
+    const quote=await parse(path)
+    ensure(quote.value.id===id)
+    await save(dir+'quote.json',quote)
+  }
+  const ctx=await order(id)
+  await purchase({...ctx,history:root+'observed',resume:cmd==='resume',
+    remember:async()=>{},log:(event,data)=>console.log(JSON.stringify({event,...data})),
+    approve:async({required})=>{
+      await writeFile(dir+'authorization-started','1',{flag:'wx',mode:0o600,flush:true})
+      return new Promise((resolve,reject)=>{
+        const p=fork(fileURLToPath(import.meta.url),['sign',id],{env:{},silent:true,timeout:45000,execArgv:[]})
+        p.once('error',reject)
+        p.once('exit',()=>reject(Error('Approval failed. Check order before retrying.')))
+        p.once('message',resolve)
+        p.send(required)
+      })
+    },
+    deliver:async(pack,proof,quote)=>{
+      const r=await baseReader().inspect(quote.value,{hash:proof.transaction,nonce:proof.nonce})
+      ensure(isDeepStrictEqual(r.proof,proof),'Independent Base Sepolia read failed. Resume the original order.')
+      for(const ext of ['html','pdf'])await save(dir+ctx.sku+'.'+ext,Buffer.from(pack[ext],'base64'))
+      for(const [name,value] of Object.entries({payment:proof,report:pack.report,manifest:pack.manifest}))await save(dir+name+'.json',value)
+    }})
+}
+if(process.argv[1]===fileURLToPath(import.meta.url))main().catch(e=>{
+  console.error('Operation incomplete.',e.code||e.name,e.status||'')
+  process.exitCode=1
+})

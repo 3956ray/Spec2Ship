@@ -43,6 +43,11 @@
     <section id="auth-gate" class="auth-gate" hidden>
       <h2>Sign In via Local Institution Session</h2>
       <p id="auth-reason">No active institution session was found in this browser.</p>
+      <form id="hosted-session" hidden>
+        <label for="login-code">One-time code</label>
+        <input id="login-code" type="password" autocomplete="one-time-code" required maxlength="64">
+        <button type="submit" class="btn btn-primary">Sign in</button>
+      </form>
       <p id="auth-hint">Start an authenticated local English session from your project root:</p>
       <code id="auth-cmd" class="cmd-block">npm run commerce -- open buyer en</code>
       <p id="auth-extra">Replace <code>buyer</code> with <code>reader</code> (report pickup) or <code>finance</code> (read-only reconciliation) as needed.</p>
