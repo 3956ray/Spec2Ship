@@ -7,6 +7,7 @@ import {audit,one} from './db.mjs'
 import {authorizeOrder,checkStock,lookup,view} from './orders.mjs'
 import {CommerceError,ensure,bind,network,asset} from './proof.mjs'
 import {record} from './ledger.mjs'
+import {settlement} from './settlement.mjs'
 import {baseReader} from './base.mjs'
 
 export const testRail=()=>({
@@ -17,7 +18,7 @@ export const resourcePath=id=>'/api/commerce/orders/'+id+'/pay'
 export function challenge(origin,q){
   ensure(q.rail==='x402'&&q.network===network&&q.asset===asset)
   return {x402Version:2,resource:{url:origin+resourcePath(q.id),description:'Risk Passport',mimeType:'application/json'},
-    accepts:[{scheme:'exact',network,amount:q.amount,asset,payTo:q.payTo,maxTimeoutSeconds:120,extra:{name:'USDC',version:'2'}}]}
+    accepts:[{scheme:'exact',network,amount:q.amount,asset,payTo:q.payTo,maxTimeoutSeconds:120,extra:{name:settlement.name,version:settlement.version}}]}
 }
 const transferTypes={TransferWithAuthorization:[
   {name:'from',type:'address'},{name:'to',type:'address'},{name:'value',type:'uint256'},
@@ -32,7 +33,7 @@ export function checkAuthorization(header,approval,challenge,quote){
       /^\d{10}$/.test(a.validBefore)&&+a.validBefore>now+5&&+a.validBefore<=now+125&&
       +a.validBefore*1000<=Date.parse(q.expiresAt)&&/^0x[a-f0-9]{64}$/.test(a.nonce))
     ensure(verifyMessage(bind(quote,a.nonce),approval)===q.payer)
-    const domain={name:'USDC',version:'2',chainId:84532,verifyingContract:asset}
+    const domain={name:settlement.name,version:settlement.version,chainId:settlement.chainId,verifyingContract:asset}
     ensure(verifyTypedData(domain,transferTypes,a,p.payload.signature)===q.payer)
     // Send neither the private order URL nor the institution's mandate to the facilitator.
     ensure(Object.keys(a).length===6)
@@ -48,7 +49,11 @@ export async function reconcile(store,chain,id){
   await store.transaction(async db=>{
     const r=await lookup(db,{org:a.org},id,true)
     if(r.payment!=='pending')return
-    if(result.hash){
+    if(result.reverted){
+      const cleared=await db.query(`UPDATE attempts SET hash=NULL,next_check=now()
+        WHERE order_id=$1 AND hash=$2 AND NOT done`,[id,result.reverted])
+      if(cleared.rowCount)await audit(db,id,'chain','relay-reverted',{hash:result.reverted})
+    }else if(result.hash){
       await db.query('UPDATE attempts SET hash=coalesce(hash,$2),next_check=now() WHERE order_id=$1',[id,result.hash])
     }else if(result.proof){
       const posted=await record(db,r.org,result.proof,'x402')

@@ -6,6 +6,7 @@ import {privateKeyToAccount} from 'viem/accounts'
 import {x402Client} from '@x402/core/client'
 import {ExactEvmScheme} from '@x402/evm/exact/client'
 import {decodePaymentRequiredHeader,encodePaymentSignatureHeader,decodePaymentResponseHeader} from '@x402/core/http'
+import {settlement} from '../../src/commerce/settlement.mjs'
 import {challenge} from '../../src/commerce/x402.mjs'
 import {current} from './monitor.mjs'
 import {network,asset,bind,authenticateEnvelope,ensure,verifyDelivery,label,uuid} from '../../src/commerce/proof.mjs'
@@ -16,6 +17,10 @@ export async function approvePayment(offer,required,origin,key){
   ensure(q.payer===signer.address&&isDeepStrictEqual(challenge(origin,q),required)&&
     Date.parse(q.expiresAt)>Date.now()+125000,'付款请求与签署的报价不一致')
   const sdk=new x402Client().register(network,new ExactEvmScheme(signer))
+  if(settlement.chainId===400){
+    ensure(q.amount==='10000'&&q.asset===asset&&q.network===network,'Unapproved ME payment')
+    sdk.setSpendControls({allowedAssets:[{network,asset,maxAmountPerPayment:'10000'}]})
+  }
   const payload=await sdk.createPaymentPayload(required)
   const approval=await new Wallet(key).signMessage(bind(offer,payload.payload.authorization.nonce))
   return {'PAYMENT-SIGNATURE':encodePaymentSignatureHeader(payload),'RP-Order-Signature':approval}

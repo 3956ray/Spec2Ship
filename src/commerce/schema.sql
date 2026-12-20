@@ -1,4 +1,4 @@
--- Amounts are integer micro-USDC. Keep the two immutable report blobs off all list queries.
+-- Amounts use integer millionths of the currency pinned to this schema. Keep the two immutable report blobs off all list queries.
 CREATE TABLE IF NOT EXISTS tenants (
   org text PRIMARY KEY, payer text NOT NULL, daily_limit bigint NOT NULL CHECK (daily_limit > 0),
   invoice_limit bigint NOT NULL CHECK (invoice_limit > 0)

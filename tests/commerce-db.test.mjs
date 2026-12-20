@@ -392,3 +392,28 @@ integration('P33 buyer-selected Rillo → approved x402 SDK → issue → verify
     await rm(cwd,{recursive:true,force:true})
   }
 })
+
+integration('P35 a confirmed revert reopens nonce lookup without another submission',async()=>{
+  const f=await fixture(),offer=await f.accepted('x402'),id=offer.value.id
+  const rail=simulation()
+  const {baseReader}=await import('../src/commerce/base.mjs')
+  let finalTime=0n
+  rail.chain=baseReader({
+    getChainId:async()=>84532,getBlockNumber:async()=>100n,
+    getTransactionReceipt:async()=>({status:'reverted',transactionHash:rail.tx,blockNumber:98n,blockHash:ZeroHash}),
+    getBlock:async()=>({number:99n,hash:ZeroHash,timestamp:finalTime}),
+    request:async()=>[],call:async()=>({data:ZeroHash})
+  })
+  const h=await approvePayment(offer,challenge(origin,offer.value),origin,payer.privateKey)
+  const response=await pay({store:a,merchant,origin,rail},f.buyer.token,id,h['PAYMENT-SIGNATURE'],h['RP-Order-Signature'])
+  assert.equal(response.status,202)
+  const attempt=await one(a.pool,'SELECT hash,valid_before FROM attempts WHERE order_id=$1',[id])
+  assert.equal(attempt.hash,null)
+  await reconcile(b,rail.chain,id)
+  assert.equal((await lookup(a.pool,f.buyer,id)).payment,'pending')
+  finalTime=BigInt(attempt.valid_before)+1n
+  await reconcile(b,rail.chain,id)
+  assert.equal((await lookup(a.pool,f.buyer,id)).state,'expired')
+  assert.equal(rail.stats.calls,1)
+  await assert.rejects(f.get(id))
+})

@@ -2,7 +2,8 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { JsonRpcProvider } from 'ethers';
 
-export async function withLocalNode(run) {
+export async function withLocalNode(run, chainId = 31337) {
+  if (![31337, 400].includes(chainId)) throw new Error('Unsupported local chain');
   const child = spawn(
     'anvil',
     [
@@ -11,7 +12,7 @@ export async function withLocalNode(run) {
       '--port',
       '0',
       '--chain-id',
-      '31337',
+      String(chainId),
       '--hardfork',
       'paris',
       '--mnemonic-random',
@@ -37,7 +38,7 @@ export async function withLocalNode(run) {
     });
     clearTimeout(timer);
     provider = new JsonRpcProvider('http://127.0.0.1:' + port, undefined, { cacheTimeout: -1 });
-    if ((await provider.getNetwork()).chainId !== 31337n) throw new Error('Unexpected local chain ID');
+    if ((await provider.getNetwork()).chainId !== BigInt(chainId)) throw new Error('Unexpected local chain ID');
     return await run(provider);
   } finally {
     clearTimeout(timer);

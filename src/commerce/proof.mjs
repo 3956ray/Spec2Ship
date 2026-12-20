@@ -4,8 +4,8 @@ import {verifyMessage} from 'ethers'
 import {readPairBundle,verifyPair} from '../../scripts/verify-pair.mjs'
 import {receive} from '../../scripts/delivery/pair.mjs'
 
-export const network='eip155:84532'
-export const asset='0x036CbD53842c5426634e7929541eC2318f3dCF7e'
+import {settlement} from './settlement.mjs'
+export const {network,asset}=settlement
 export const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 export class CommerceError extends Error {
   constructor(status,message){super(message);this.status=status}

@@ -1,4 +1,5 @@
 
+import {settlement} from './settlement.mjs'
 import {Interface,getAddress} from 'ethers'
 import {createPublicClient,http} from 'viem'
 import {baseSepolia} from 'viem/chains'
@@ -29,17 +30,28 @@ export function attest(receipt,order,attempt){
 export function baseReader(rpc=createPublicClient({
   chain:baseSepolia,transport:http('https://sepolia.base.org',{retryCount:1,timeout:10000}),cacheTime:0
 })){
+  ensure(settlement.chainId===84532,'Base settlement unavailable for this profile')
+  return receiptReader(rpc)
+}
+export function receiptReader(rpc){
   async function height(){
-    ensure(await rpc.getChainId()===84532,'只支持 Base Sepolia',503)
+    ensure(await rpc.getChainId()===settlement.chainId,'Settlement chain mismatch',503)
     return await rpc.getBlockNumber()
   }
   async function inspect(q,a){
+    if(settlement.chainId===400)ensure(q.asset===asset&&q.network===network,'Wrong ME token or chain')
     const latest=await height()
     if(a.hash){
       const receipt=await rpc.getTransactionReceipt({hash:a.hash})
-      if(latest<receipt.blockNumber+1n)return {}
+      if(latest<receipt.blockNumber+(settlement.chainId===400?3n:1n))return {}
       const block=await rpc.getBlock({blockNumber:receipt.blockNumber})
       ensure(receipt.blockHash===block.hash,'区块仍待确认',409)
+      if(receipt.status==='reverted'){
+        ensure(receipt.transactionHash.toLowerCase()===a.hash.toLowerCase(),'Receipt mismatch',409)
+        // A reverted relay transaction consumed gas, not necessarily the payer's
+        // authorization. Resume nonce discovery until consumed or safely expired.
+        return {reverted:a.hash}
+      }
       return {proof:attest(receipt,q,a)}
     }
     // A timeout is ambiguous. Search the nonce even if a worker never received a tx hash.
@@ -57,7 +69,9 @@ export function baseReader(rpc=createPublicClient({
       if(hits.length===1&&!hits[0].removed)return {hash:hits[0].transactionHash}
       ensure(hits.length===0,'付款授权仍待核对',409)
     }
-    const safe=await rpc.getBlock({blockTag:'finalized'})
+    const safe=settlement.chainId===400?
+      await rpc.getBlock({blockNumber:latest-6n}):await rpc.getBlock({blockTag:'finalized'})
+    // The token retains consumed nonces across all earlier windows.
     if(safe.timestamp>BigInt(a.valid_before)){
       const data=token.encodeFunctionData('authorizationState',[q.payer,a.nonce])
       const r=await rpc.call({to:asset,data,blockNumber:safe.number})

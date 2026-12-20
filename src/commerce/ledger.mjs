@@ -1,4 +1,5 @@
 
+import {settlement} from './settlement.mjs'
 import {isDeepStrictEqual} from 'node:util'
 import {getAddress} from 'ethers'
 import {one,audit} from './db.mjs'
@@ -100,7 +101,7 @@ export async function statement(db,org,month){
   const totals={}
   for(const row of rows.rows)totals[row.kind]=String(BigInt(totals[row.kind]||0)+BigInt(row.amount))
   const {due}=await one(db,"SELECT coalesce(sum(amount),0) AS due FROM orders WHERE org=$1 AND payment='due'",[org])
-  return {org,month,network,asset,unit:'micro-USDC',totals,currentOutstanding:due,entries:rows.rows}
+  return {org,month,network,asset,unit:'micro-'+settlement.symbol,totals,currentOutstanding:due,entries:rows.rows}
 }
 
 export async function voidInvoice(db,org,id){
