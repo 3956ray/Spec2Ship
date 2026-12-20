@@ -28,7 +28,7 @@
     <section class="session-bar" aria-labelledby="wb-title">
       <div>
         <h1 id="wb-title">Institutional Workbench</h1>
-        <p class="session-sub">Search Meta Earth testnet records, create signed quotes, pick up verified reports, and review reconciliation entries. Test USDC only; no browser wallet required.</p>
+        <p class="session-sub">Search Meta Earth testnet records, create signed quotes, pick up verified reports, and review reconciliation entries. <span id="settlement-note">Sign outside the browser.</span></p>
       </div>
       <div id="session-meta" class="session-meta" hidden>
         <span class="pill" id="meta-org"></span>
@@ -60,7 +60,7 @@
       <section id="search-panel" class="panel" aria-labelledby="search-heading" hidden>
         <div class="panel-head">
           <h2 id="search-heading">New Search &amp; Quote</h2>
-          <p class="panel-note">Run a live Meta Earth testnet lookup or load an archived testnet sample before requesting a quote.</p>
+          <p class="panel-note">Check the search results before requesting a signed quote.</p>
         </div>
 
         <form id="search-form" class="search-form" novalidate>
@@ -183,7 +183,7 @@
       <section id="entries-panel" class="panel" aria-labelledby="entries-heading" hidden>
         <div class="panel-head">
           <h2 id="entries-heading">Reconciliation Ledger</h2>
-          <p class="panel-note">Read-only finance view · Amounts in test USDC</p>
+          <p class="panel-note">Read-only finance view · Original settlement currency</p>
         </div>
         <div id="entries-empty" class="empty-state" hidden>No ledger entries recorded yet.</div>
         <div id="entries-table-wrap" class="table-scroll" hidden>
@@ -206,7 +206,7 @@
 
   <footer class="foot">
     <span>Risk Passport by Spec2Ship · Institutional Workbench</span>
-    <span>Test USDC only · External settlement required for non-invoice rails</span>
+    <span>Testnet only · Keep your payment key on your device</span>
   </footer>
 </body>
 </html>

@@ -121,7 +121,15 @@
     activePickup = null;
   }
 
-  function formatTestUsdc(raw) {
+  const meNetwork = 'eip155:400';
+  if (hosted) {
+    $('settlement-note').textContent = 'Pay 0.01 RPTEST with x402 on Meta Earth testnet. Sign on your device.';
+    $('s-mode').querySelector('option[value="sample"]').remove();
+    for (const option of Array.from($('q-rail').options)) {
+      if (option.value !== 'x402') option.remove();
+    }
+  }
+  function formatAmount(raw, network = state?.network) {
     const s = String(raw ?? '').trim();
     if (!/^-?\d+$/.test(s)) return '—';
     const neg = s.startsWith('-');
@@ -130,7 +138,7 @@
     const fracRaw = (val % 1000000n).toString().padStart(6, '0');
     const trimmed = fracRaw.replace(/0+$/, '');
     const frac = trimmed.length >= 2 ? trimmed : fracRaw.slice(0, 2);
-    return `${neg ? '-' : ''}${whole.toLocaleString('en-US')}.${frac} test USDC`;
+    return `${neg ? '-' : ''}${whole.toLocaleString('en-US')}.${frac} ${network === meNetwork ? 'RPTEST' : network === 'eip155:84532' ? 'test USDC' : 'test units'}`;
   }
 
   function formatUtc(iso) {
@@ -284,7 +292,7 @@
     addKv(kv, 'Protocol', activeSearch.sku === 'guardian' ? 'ME Guardian' : 'Rillo');
     addKv(kv, 'Observed Subject', activeSearch.subject, true);
     addKv(kv, 'Records Found', String(activeSearch.records ?? '—'));
-    addKv(kv, 'Quoted Price', formatTestUsdc(activeSearch.amount));
+    addKv(kv, 'Quoted Price', formatAmount(activeSearch.amount));
     addKv(kv, 'Snapshot As Of', formatUtc(activeSearch.asOf));
     addKv(kv, 'Search Expires', formatUtc(activeSearch.expiresAt));
     $('q-submit').disabled = busy;
@@ -377,7 +385,7 @@
       const top = el('div', null, 'order-item-top');
       top.append(
         el('span', `${englishOrderTitle(order)} · ${order.caseId}`, 'order-item-title'),
-        el('span', formatTestUsdc(order.amount), 'order-item-amount')
+        el('span', formatAmount(order.amount, order.network), 'order-item-amount')
       );
 
       const meta = el('div', null, 'order-item-meta');
@@ -423,7 +431,7 @@
     if (order.status === 'accepted' && order.rail === 'x402') {
       if (order.payment === 'unpaid') {
         const hasSearch = Boolean(order.search);
-        const cmd = hosted ? `node deploy/harbor/buyer.mjs pay ${order.id} /path/to/quote.json` : hasSearch
+        const cmd = hosted ? `node deploy/harbor/me-buyer.mjs pay ${order.id} /path/to/quote.json` : hasSearch
           ? `npm run commerce -- pay-order ${order.id} tmp/${order.id} /path/to/quote.json`
           : `npm run commerce -- pay-order ${order.id} tmp/${order.id}`;
         const leadText = hasSearch
@@ -451,7 +459,7 @@
     if (order.status === 'accepted' && order.rail === 'direct' && (order.payment === 'unpaid' || order.payment === 'pending')) {
       guide.append(
         el('strong', 'External Direct Transfer (Base Sepolia)'),
-        document.createTextNode(`Send ${formatTestUsdc(order.amount)} on Base Sepolia externally and have treasury post reconciliation.`)
+        document.createTextNode(`Send ${formatAmount(order.amount, order.network)} on Base Sepolia externally and have treasury post reconciliation.`)
       );
       const dl = el('dl', null, 'kv-grid');
       if (order.payTo) addKv(dl, 'Pay To', order.payTo, true);
@@ -551,7 +559,8 @@
     kv.replaceChildren();
     addKv(kv, 'Case ID', order.caseId, true);
     addKv(kv, 'Report', englishOrderTitle(order));
-    addKv(kv, 'Amount', formatTestUsdc(order.amount));
+    addKv(kv, 'Amount', formatAmount(order.amount, order.network));
+    addKv(kv, 'Payment network', formatNetwork(order.network));
     addKv(kv, 'Settlement Rail', RAIL_LABELS.get(order.rail) || order.rail);
     addKvNode(kv, 'Order Status', makeBadge(STATUS_LABELS, order.status));
     addKvNode(kv, 'Payment Status', makeBadge(PAYMENT_LABELS, order.payment));
@@ -593,7 +602,7 @@
         acceptBtn.addEventListener('click', () => {
           const msg = order.rail === 'invoice'
             ? 'Order confirmed on monthly invoice (unpaid receivable).'
-            : 'Order confirmed. Complete test USDC settlement externally, then click Refresh.';
+            : `Order confirmed. Pay ${formatAmount(order.amount, order.network)} on ${formatNetwork(order.network)}, then click Refresh.`;
           void runOrderAction(order.id, 'accept', {}, msg, order.rail === 'invoice' ? 'ok' : 'warn');
         });
         actions.append(acceptBtn);
@@ -667,7 +676,7 @@
       tr.append(
         tdKind,
         el('td', item.orderId || '—', 'mono'),
-        el('td', formatTestUsdc(item.amount)),
+        el('td', formatAmount(item.amount, item.network)),
         el('td', item.reference || '—', 'mono'),
         el('td', formatUtc(item.createdAt))
       );
@@ -751,6 +760,7 @@
         if (selected.order?.id === selectedOrderId) data.orders.push(selected.order);
       }
       lastSessionKey = sessionKey;
+      if (hosted && data.network !== meNetwork) throw new Error('Unexpected settlement network. Checkout unavailable.');
       state = data;
       nextOffset = Number.isInteger(data.nextOffset) ? data.nextOffset : null;
       busy = false;
