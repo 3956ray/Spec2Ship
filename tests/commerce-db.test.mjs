@@ -17,7 +17,8 @@ import {publishProduct,quote,lookup,decide,pickup,acknowledge} from '../src/comm
 import {record,allocate,voidInvoice,statement} from '../src/commerce/ledger.mjs'
 import {challenge,pay,work,reconcile} from '../src/commerce/x402.mjs'
 import {commerceApi} from '../web/commerce-api.mjs'
-import {approvePayment,purchase} from '../scripts/commerce/buyer.mjs'
+import {approvePayment,purchase,client} from '../scripts/commerce/buyer.mjs'
+import {searches} from '../src/commerce/search.mjs'
 import {treasury} from '../scripts/commerce/treasury.mjs'
 
 const active=process.env.RP_COMMERCE_TEST==='1'
@@ -275,6 +276,119 @@ integration('P18–P21 loopback HTTP SDK purchase and replay, anonymous, tenant 
   }finally{
     server.closeAllConnections()
     await new Promise(resolve=>server.close(resolve))
+    await rm(cwd,{recursive:true,force:true})
+  }
+})
+
+const preview={issue:(c,opts)=>demoPair(c,opts,async()=>Buffer.from('%PDF-scoped'))}
+integration('P33 private searches survive a pool switch, consume once, reject mixed scopes and recover after pickup',async()=>{
+  const f=await fixture(),run=(roles,fn)=>a.transaction(async db=>fn(db,await principal(db,f.buyer.token,roles)))
+  const search=searches(preview),sku='rillo'
+  const [first,again,second]=await Promise.all(['agent','agent','keeper'].map(sample=>search(run,{sku,sample})))
+  assert.equal(first.searchId,again.searchId)
+  assert.notEqual(first.subject,second.subject)
+  assert.equal(first.records,17)
+  assert.equal(first.grade,undefined)
+  const input={caseId:'SPEC',requestId:'retry',sku,rail:'direct',searchId:first.searchId}
+  const offer=(data,token=f.buyer.token)=>f.run((db,g)=>quote(db,g,data,merchant),b,token)
+  const other=await f.grant('buyer')
+  await assert.rejects(offer(input,other.token),{status:409})
+  await assert.rejects(offer({...input,sku:'guardian'}),{status:409})
+  await assert.rejects(offer({...input,amount:'1'}))
+  const all=await Promise.all(Array.from({length:8},()=>offer(input)))
+  const {order,quote:q}=all[0]
+  assert.equal(new Set(all.map(o=>o.order.id)).size,1)
+  assert.equal(order.subject,first.subject)
+  assert.equal(order.payTo,merchant.payTo)
+  await assert.rejects(offer({...input,searchId:second.searchId}),{status:409})
+  await assert.rejects(offer({...input,requestId:'another'}),{status:409})
+  const next=await offer({...input,requestId:'next',searchId:second.searchId})
+  assert.equal(next.order.subject,second.subject)
+  assert.equal((await one(b.pool,'SELECT digest FROM catalog WHERE org=$1',[f.org])).digest,pair.trust.htmlSha256)
+  await f.accept(order.id)
+  const repeated=await search(run,{sku,sample:'agent'})
+  const conflict=await offer({...input,requestId:'again',searchId:repeated.searchId})
+  await assert.rejects(f.accept(conflict.order.id),{status:409})
+  await assert.rejects(f.get(order.id),{status:409})
+  const paid=incoming(order.id)
+  await f.post(paid)
+  const [pack,redownload]=await Promise.all([f.get(order.id),f.get(order.id)])
+  assert.deepEqual(pack.manifest.issuance,redownload.manifest.issuance)
+  assert.equal((await verifyDelivery(pack,q,merchant.signer.address)).signedFiles,'match')
+  assert.equal(pack.report.subject.value,first.subject)
+  assert.match(Buffer.from(pack.html,'base64').toString(),/Rillo Address Activity Report/)
+  await assert.rejects(verifyDelivery({...pack,manifest:{...pack.manifest,issuance:null}},q,merchant.signer.address))
+  await assert.rejects(verifyDelivery(pack,next.quote,merchant.signer.address))
+  assert.equal((await one(a.pool,"SELECT count(*) n FROM audit WHERE event='issued' AND order_id=$1",[order.id])).n,'1')
+  const stale=await search(run,{sku,sample:'rillo'})
+  await b.pool.query("UPDATE report_searches SET expires=now() WHERE id=$1",[stale.searchId])
+  await assert.rejects(offer({...input,requestId:'stale',searchId:stale.searchId}),{status:409})
+})
+
+integration('P33 selected Guardian transactions, no address grade, invoice due and signed handoff',async()=>{
+  const f=await fixture(),sku='guardian'
+  const archived=await snapshot('guardian')
+  const c=collection(archived)
+  const hashes=c.protocol.rows.map(r=>r.txHash).reverse()
+  const search=searches({...preview,read:async()=>archived})
+  await a.transaction(db=>publishProduct(db,{org:f.org,sku,title:'Guardian',amount:'10000',...pair}))
+  const run=(roles,fn)=>f.run(fn)
+  await assert.rejects(search(run,{sku,hashes:hashes.slice(1)}),{status:422})
+  const result=await search(run,{sku,hashes})
+  const {order,quote:q}=await f.run((db,g)=>quote(db,g,{sku,searchId:result.searchId,
+    caseId:'SPEC',requestId:'G',rail:'invoice'},merchant))
+  await f.accept(order.id)
+  const pack=await f.get(order.id)
+  await verifyDelivery(pack,q,merchant.signer.address)
+  assert.equal(pack.manifest.delivery.value.payment,'due')
+  assert.equal(pack.report.protocol.score.grade,null)
+  assert.deepEqual(q.value.search.hashes,hashes.sort())
+})
+
+integration('P33 buyer-selected Rillo → approved x402 SDK → issue → verify → ACK, simulated facilitator',async()=>{
+  const f=await fixture(),rail=simulation(),live=process.env.RP_SEARCH_LIVE==='1'
+  const ctx={store:a,rail,merchant,preparation:live?{}:preview}
+  const server=createServer((req,res)=>api(req,res))
+  const cwd=await mkdtemp(join(tmpdir(),'rp33-sdk-'))
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  const url=ctx.origin='http://127.0.0.1:'+server.address().port,api=commerceApi(ctx)
+  try{
+    const pins={seller:merchant.signer.address,merchant:merchant.payTo,treasury:payer.address}
+    const dir=join(cwd,'tmp','rp25')
+    await mkdir(dir,{recursive:true,mode:0o700})
+    for(const [file,body] of Object.entries({'public.json':pins,'buyer.json':f.buyer,'treasury.key':payer.privateKey})){
+      await writeFile(join(dir,file),typeof body==='string'?body:JSON.stringify(body),{mode:0o600})
+    }
+    const post=client(url,f.buyer),sku='rillo',caseId='S33',requestId='try1'
+    const address=pair.trust.subject
+    const body=live?{sku,address}:{sku,sample:'agent'}
+    await assert.rejects(client(url,await f.grant('finance'))('/search',body),/HTTP 403/)
+    const {data:s}=await post('/search',body)
+    assert.equal(s.subject,address)
+    assert.equal(s.source,live?'live':'sample')
+    const {data:{quote:q}}=await post('/quotes',{caseId,requestId,sku,rail:'x402',searchId:s.searchId})
+    const id=q.value.id
+    await post('/orders/'+id+'/accept')
+    const log=[],delivered=[]
+    const args={origin:url,buyer:f.buyer,caseId,sku,requestId,product:q.value.trust,pins,existing:q,
+      history:join(dir,'observed'),approve:input=>treasury(input,{cwd,port:server.address().port}),
+      log:event=>log.push(event),remember:()=>{},deliver:pack=>delivered.push(pack)}
+    await assert.rejects(purchase(args),/未批准/)
+    assert.equal(rail.stats.calls,0)
+    log.length=0
+    await writeFile(join(dir,'approved-'+id+'.json'),JSON.stringify(q),{mode:0o600})
+    await purchase(args)
+    assert.deepEqual(log,['quote','accepted','challenge','paid','verified','received'])
+    await purchase({...args,resume:true,approve:()=>assert.fail('unexpected second charge')})
+    assert.equal(rail.stats.calls,1)
+    assert.equal(delivered[0].report.subject.value,address)
+    assert.deepEqual(delivered[0].manifest.issuance,delivered[1].manifest.issuance)
+    assert.equal((await post('/orders/'+id+'/status')).data.order.delivery,'received')
+    console.log({source:s.source,height:s.height,records:s.records,order:id,issuer:'local-demo',
+      settlement:'simulated',calls:rail.stats.calls,bytes:Buffer.from(delivered[0].pdf,'base64').length})
+  }finally{
+    server.closeAllConnections()
+    server.close()
     await rm(cwd,{recursive:true,force:true})
   }
 })

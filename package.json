@@ -47,6 +47,8 @@
     "verify:lifecycle": "RP_COMMERCE_TEST=1 node --test tests/lifecycle.test.mjs",
     "verify:lifecycle:ui": "node scripts/commerce/updates-browser.mjs",
     "verify:commerce:ui": "node scripts/commerce/browser.mjs",
+    "verify:checkout": "RP_COMMERCE_TEST=1 node --test --test-name-pattern=P33 tests/portal.test.mjs tests/commerce-db.test.mjs",
+    "verify:portal": "node scripts/commerce/portal-browser.mjs",
     "verify:product": "node .agents/skills/verify-spec2ship/scripts/product.mjs"
   },
   "devDependencies": {

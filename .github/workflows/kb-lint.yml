@@ -38,6 +38,10 @@ jobs:
       - run: npm run verify:commerce
         env:
           RP_DATABASE_URL: postgresql://rp_test:local_ci@127.0.0.1:5432/commerce
+      - run: npm run verify:portal
+        env:
+          RP_DATABASE_URL: postgresql://rp_test:local_ci@127.0.0.1:5432/commerce
+          CHROME_BINARY: /usr/bin/google-chrome
       - run: npm run verify:lifecycle
         env:
           RP_DATABASE_URL: postgresql://rp_test:local_ci@127.0.0.1:5432/commerce

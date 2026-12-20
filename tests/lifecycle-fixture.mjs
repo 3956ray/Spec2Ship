@@ -11,6 +11,7 @@ import {connect} from '../src/commerce/db.mjs'
 import {allow,principal} from '../src/commerce/access.mjs'
 import {publishProduct,quote,decide} from '../src/commerce/orders.mjs'
 import {publishChange} from '../src/commerce/versions.mjs'
+import {examples} from '../web/examples.mjs'
 import {commerceApi} from '../web/commerce-api.mjs'
 import {sha} from '../src/commerce/proof.mjs'
 import {client} from '../scripts/commerce/buyer.mjs'
@@ -38,10 +39,12 @@ export async function lab(t,{print=false,guardian=false,initialPair}={}){
   const a=connect({schema}),b=connect({schema})
   const merchant={signer:Wallet.createRandom(),payTo:Wallet.createRandom().address}
   const org=randomUUID(),payer=Wallet.createRandom().address
+  const example=examples()
   let handler
   const server=createServer(async(req,res)=>{
+    if(await example(req,res,req.url))return
     const name=req.url.slice(1)
-    if(['commerce.html','assets/commerce.css','assets/commerce.js','assets/updates.js'].includes(name)){
+    if(['institution.html','home.html','assets/portal.css','assets/institution.js','commerce.html','assets/commerce.css','assets/commerce.js','assets/updates.js'].includes(name)){
       res.setHeader('Content-Type',({'html':'text/html','css':'text/css','js':'application/javascript'})[name.split('.').at(-1)]+'; charset=utf-8')
       return res.end(await readFile('web/'+name))
     }
