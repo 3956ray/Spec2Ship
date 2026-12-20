@@ -53,16 +53,26 @@ async function probe(store,slot,sample,scan){
     const batch=await scan(data,cursor,{signal})
     signal.throwIfAborted()
     const r=evaluateScan(data,{...job,protocol:data.protocol.name},batch)
-    await db.query(`UPDATE harbor_probes SET height=$3,hash=$4,audit_from=$5,behind=$6,errors=0,
-      checked=clock_timestamp(),scans=scans+1,lease_until=NULL,due=now()+interval '35 seconds',
+    const committed=await db.query(`UPDATE harbor_probes SET height=$3,hash=$4,audit_from=$5,behind=$6,errors=0,
+      checked=clock_timestamp(),scans=scans+1,lease_until=NULL,due=now()+CASE WHEN $6 THEN interval '0 seconds' ELSE interval '35 seconds' END,
       input=coalesce($7::jsonb,input),changed=CASE WHEN $7::jsonb IS NULL THEN changed ELSE now() END
       WHERE sample=$1 AND slot=$2 AND lease_until>now()`,
       [sample,slot,r.height,r.hash,r.auditFrom??null,r.behind,r.observation?batch.input:null])
+    return committed.rowCount===1&&r.behind
   }catch(e){
     await db.query(`UPDATE harbor_probes SET errors=errors+1,lease_until=NULL,
       due=now()+least(240,10*power(2,least(5,errors)))*interval '1 second'
       WHERE sample=$1 AND slot=$2`,[sample,slot])
     throw e
+  }
+}
+
+// Reacquire a lease and commit each 5k-block window. A partial catch-up
+// survives eviction. Return to one window per scheduled check at the tip.
+async function followGuardian(store,slot,scan){
+  const end=Date.now()+35000
+  for(let i=0;i<8&&Date.now()<end;i++){
+    if(!await probe(store,slot,'guardian',scan))break
   }
 }
 
@@ -86,7 +96,7 @@ export async function dispatch(store,merchant,slot,scan=resilientFollow){
   if(!accepted)return false
   const enrolled=await Promise.allSettled([enroll(store)])
   const results=await Promise.allSettled([
-    probe(store,slot,'agent',scan),probe(store,slot,'guardian',scan),
+    probe(store,slot,'agent',scan),followGuardian(store,slot,scan),
     tick(store,merchant,scan,{lang:'en'})
   ])
   results.splice(2,0,...enrolled)

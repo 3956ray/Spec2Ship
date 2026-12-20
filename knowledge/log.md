@@ -54,3 +54,6 @@ LE-001 → research-claim-check 技能 + registry 存取日欄；LE-002 → glos
 
 ## [2026-12-20] lint | HARBOR 测试网演示
 [错题本 LE-027 至 LE-030](lessons/LESSONS.md) 记录演示镜像的运行用户、公开地址配置、视频逐段对时和媒体文件格式。[本次实测](../submission/README.md) 单列公开测试网结算与本地自动化验证。
+
+## [2026-12-20] lint | 云端测试网监测
+[调度与真实运行记录](lessons/LESSONS.md) LE-031。双协议公开进度与机构订单状态分别验证，启动后先补齐 ME Guardian 的历史区块。

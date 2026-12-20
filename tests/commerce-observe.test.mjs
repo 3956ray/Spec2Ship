@@ -21,7 +21,7 @@ test('Cloud schedule is limited to its pinned origin, observation path and minut
   const send=t.mock.method(globalThis,'fetch',async(url,request)=>{
     assert.equal(url,origin+path)
     assert.equal(request.method,'POST')
-    assert.equal(request.redirect,'error')
+    assert.equal(request.redirect,'manual')
     assert.ok(validDispatch(origin,request.headers['X-Observation-Slot'],
       request.headers['X-Observation-Signature'],publicKey,now))
     return new Response(null,{status:204})
@@ -57,4 +57,25 @@ test('Public probes and order scans persist independently across duplicate ticks
     const retry=await publicHealth(b.pool)
     assert.ok(retry.protocols.every(r=>r.state==='retrying'&&r.scans===1))
     assert.equal((await a.pool.query('SELECT enabled FROM report_monitors')).rows[0].enabled,false)
+  })
+
+test('Guardian backlog checkpoints survive partial completion and stop at the tip',
+  {skip:process.env.RP_COMMERCE_TEST!=='1'},async t=>{
+    const {a,merchant}=await lab(t)
+    await initObserver(a)
+    const initial=(await publicHealth(a.pool)).protocols[1].height
+    let pages=0
+    const scan=async(data,cursor)=>{
+      if(data.protocolInput.kind!=='guardian')
+        return {height:data.protocol.throughHeight,hash:'b'.repeat(64),behind:false,input:data.protocolInput}
+      assert.equal(cursor?.height??initial,initial+pages*5000)
+      pages++
+      return {height:initial+pages*5000,hash:'c'.repeat(64),behind:pages<10}
+    }
+    await dispatch(a,merchant,29500000,scan)
+    assert.equal(pages,8)
+    assert.equal((await publicHealth(a.pool)).protocols[1].state,'catching-up')
+    await dispatch(a,merchant,29500001,scan)
+    assert.equal(pages,10)
+    assert.equal((await publicHealth(a.pool)).protocols[1].state,'watching')
   })

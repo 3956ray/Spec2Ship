@@ -437,3 +437,16 @@
   - 2026-12-20 HARBOR 公开版 PDF 的文本差异检查误报。
 - check: git check-attr diff text 与 git diff --check，并逐字节比对打包源文件。
 - promoted_to: null
+
+### LE-031 验证云端实际执行结果
+- key: worker-cron-runtime
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 在 Worker 禁止自动重定向，显式要求 204。部署后同时查看执行日志、签名状态和检查高度。
+- cause: 本机 fetch 接受 error 模式，当前 Worker 兼容日期下该参数导致调度在请求发出前退出。
+- evidence:
+  - 2026-12-20 改用 manual 并拒绝非 204 后，云端首轮完成，机构订单和公开 Rillo 均到达 5949079。
+- check: 重复分钟只执行一次，落后时按窗口提交，检查高度持续前进。
+- promoted_to: null

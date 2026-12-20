@@ -14,7 +14,7 @@ export default {
     const sig = await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(text))
     const signature = btoa(String.fromCharCode(...new Uint8Array(sig)))
     const response = await fetch(origin + path, {
-      method:'POST', redirect:'error', signal:AbortSignal.timeout(220000),
+      method:'POST', redirect:'manual', signal:AbortSignal.timeout(220000),
       headers:{'X-Observation-Slot':String(slot),'X-Observation-Signature':signature}
     })
     if (response.status !== 204) throw Error('Monitor dispatch failed with HTTP ' + response.status)
