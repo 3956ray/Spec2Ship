@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Risk Passport by Spec2Ship</title>
+  <link rel="stylesheet" href="assets/portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/home.html">
+      <b aria-hidden="true">S2</b>
+      <span>Risk Passport</span>
+      <span class="sep">/</span>
+      <span class="sub">by Spec2Ship</span>
+    </a>
+    <nav class="top-nav" aria-label="Primary navigation">
+      <a href="/examples/rillo.html">Rillo Sample</a>
+      <a href="/examples/guardian.html">ME Guardian Sample</a>
+      <a class="nav-cta" href="/institution.html">Institutional Workbench</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div>
+        <p class="eyebrow">Meta Earth Testnet</p>
+        <h1 id="home-title">What happened on-chain?</h1>
+        <p class="hero-lead">
+          Verifiable address activity and delegated payment reports from public Meta Earth testnet records. Check whether borrowers repaid on time and whether guarded vaults blocked unauthorized requests.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/institution.html">Open Institutional Workbench ↗</a>
+        </div>
+      </div>
+
+      <aside class="passport-preview" aria-label="Rillo testnet sample preview">
+        <div class="passport-kicker">
+          <span>RISK PASSPORT / ME HUB TESTNET</span>
+          <span class="pill pill-green"><span class="dot" aria-hidden="true"></span>Sample Preview</span>
+        </div>
+        <div class="passport-addr-head">
+          <strong>Observed Address</strong>
+        </div>
+        <code class="passport-code">me15703aqlkxhv93uacfez403hwzpn5y2883aaplt</code>
+        <div class="score-box" aria-label="Activity score">
+          <div class="score-row">
+            <span class="grade-letter" aria-label="Grade B">B</span>
+            <span class="score-pct">88.2%</span>
+          </div>
+          <div class="score-sub">3 categories · 85% of total weight</div>
+        </div>
+        <div class="passport-meta">
+          <div class="meta-line"><span>Repayment</span><b>2 of 6 loans repaid late</b></div>
+          <div class="meta-line"><span>Credit freeze</span><b>1 request blocked</b></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="home-section" aria-labelledby="protocols-heading">
+      <h2 id="protocols-heading">Sample reports</h2>
+      <div class="card-grid-2">
+        <article class="feature-card">
+          <span class="eyebrow">ME Hub Testnet</span>
+          <h3>Rillo Address Activity Report</h3>
+          <p>
+            Follow six loans from approval to repayment. See which two were repaid late and why a blocked request had no effect on the score.
+          </p>
+          <div class="feature-actions">
+            <a class="btn btn-primary" href="/examples/rillo.html">Open Rillo Report ↗</a>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <span class="eyebrow">ME EVM Testnet</span>
+          <h3>ME Guardian Report</h3>
+          <p>
+            The vault paid one request and blocked two. Compare the requested recipient with the approved one and check when the authorization ended.
+          </p>
+          <div class="feature-actions">
+            <a class="btn btn-primary" href="/examples/guardian.html">Open ME Guardian Report ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Risk Passport by Spec2Ship · Meta Earth testnet</span>
+    <span>Testnet only · No wallet connections</span>
+  </footer>
+</body>
+</html>
