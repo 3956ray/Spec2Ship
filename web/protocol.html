@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>协议行为工作台 · Spec2Ship Risk Passport</title>
+  <link rel="stylesheet" href="assets/workbench.css">
+  <link rel="stylesheet" href="assets/protocol.css">
+  <script defer src="assets/protocol.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文</a>
+  <header class="topbar">
+    <a class="brand" href="customer.html?report=mainnet-pay">
+      <b aria-hidden="true">S2</b>
+      <span>Spec2Ship</span>
+      <span class="sep">/</span>
+      <span class="sub">Risk Passport</span>
+    </a>
+    <nav class="top-nav" aria-label="工作台导航">
+      <a href="/commerce.html">机构采购 ↗</a>
+      <a href="activity.html">地址行为 ↗</a>
+      <a href="intake.html">余额与归属 ↗</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="intro" aria-labelledby="workbench-title">
+      <div>
+        <h1 id="workbench-title">协议行为工作台</h1>
+        <p class="lead">加载 Rillo 地址行为报告与 ME Guardian 报告的实测样本，查看身份与授权、审查要点与所有交易，生成交互式 HTML 报告与配套 PDF。</p>
+      </div>
+      <aside class="passport" aria-label="口径说明">
+        <div class="passport-head">
+          <span>RISK PASSPORT</span>
+          <span>离线实测样本</span>
+        </div>
+        <h2>业务结果与链上状态分离</h2>
+        <p>链上交易成功（未回滚）不代表已付款或业务放行。仅反映观察范围内的操作与核对结果，不构成信用或自动化控制证明。</p>
+      </aside>
+    </section>
+
+    <section class="query-panel" aria-labelledby="sample-heading">
+      <div class="section-head">
+        <h2 id="sample-heading">选择离线实测样本</h2>
+        <span>4 组只读实测样本</span>
+      </div>
+      <div class="sample-grid" id="sample-grid" role="group" aria-label="离线实测样本">
+        <button type="button" class="sample-btn" data-sample="agent" aria-pressed="false">
+          <strong>Rillo 借款</strong>
+          <span>借款与还款</span>
+        </button>
+        <button type="button" class="sample-btn" data-sample="rillo" aria-pressed="false">
+          <strong>额度管理</strong>
+          <span>调整与解除额度</span>
+        </button>
+        <button type="button" class="sample-btn" data-sample="keeper" aria-pressed="false">
+          <strong>维护</strong>
+          <span>违约与自动还款</span>
+        </button>
+        <button type="button" class="sample-btn" data-sample="guardian" aria-pressed="false">
+          <strong>ME Guardian 付款</strong>
+          <span>付款与拒付</span>
+        </button>
+      </div>
+      <div class="status-meta">
+        <p id="notice" class="rule" role="status" aria-live="polite">请选择上方任一实测样本以加载协议摘要，或在下方发起测试网实时查询。</p>
+      </div>
+    </section>
+
+    <section class="query-panel live-panel" aria-labelledby="live-heading">
+      <div class="section-head">
+        <h2 id="live-heading">可选：测试网实时查询</h2>
+        <span>仅限 ME Hub 测试网 · 只读查询（非主网）</span>
+      </div>
+      <form id="live-form" class="live-form" novalidate>
+        <div class="live-row">
+          <label class="live-field" style="flex:0 1 220px">
+            <span>查询协议</span>
+            <select id="live-kind">
+              <option value="agent">Rillo（按地址）</option>
+              <option value="guardian">ME Guardian（按交易哈希）</option>
+            </select>
+          </label>
+          <label class="live-field" style="flex:0 1 260px">
+            <span>可选：ERC-8004 登记编号（十进制）</span>
+            <input id="live-erc-id" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="留空则不查询外部登记">
+          </label>
+        </div>
+
+        <label id="live-addr-wrap" class="live-field">
+          <span>ME Hub 测试网地址（me1…）</span>
+          <input id="live-address" type="text" spellcheck="false" autocomplete="off" placeholder="输入 me1… 测试网地址">
+        </label>
+
+        <label id="live-hashes-wrap" class="live-field" hidden>
+          <span>交易哈希（1–20 笔，每行一笔，须属同一签名方与金库）</span>
+          <textarea id="live-hashes" rows="3" spellcheck="false" placeholder="每行输入一笔 0x… 交易哈希"></textarea>
+        </label>
+
+        <div class="live-actions">
+          <button id="live-submit" type="submit">发起测试网实时查询</button>
+          <button id="live-fill" class="secondary" type="button">填入测试网示例</button>
+          <button id="live-cancel" class="secondary" type="button" hidden>取消查询</button>
+        </div>
+        <p class="rule">外部 ERC-8004 编号仅用于显式对照外部登记信息，不会自动建立绑定。更改任何输入将清空当前结果。</p>
+      </form>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="report-heading" hidden>
+      <div class="results-head">
+        <div>
+          <h2 id="report-heading">协议样本摘要</h2>
+          <p class="mono subject-addr"><span id="proto-subject"></span> <span id="proto-role-badge" class="badge" hidden></span></p>
+          <p id="proto-scope" class="range-line"></p>
+          <p id="proto-cutoff" class="rule quality-line"></p>
+        </div>
+        <div id="proto-score-plate" class="score-plate">
+          <small id="proto-score-headline"></small>
+          <div class="plate-main">
+            <span id="proto-score-grade" class="grade" hidden></span>
+            <b id="proto-score-value">—</b>
+          </div>
+          <span id="proto-score-text"></span>
+        </div>
+      </div>
+
+      <div class="metric-row" aria-label="交易统计">
+        <div class="metric"><strong id="count-total">0</strong><span>记录总数</span></div>
+        <div class="metric"><strong id="count-success">0</strong><span id="label-success">成功</span></div>
+        <div class="metric"><strong id="count-denied">0</strong><span>拦截</span></div>
+      </div>
+
+      <div id="proto-findings-box" class="wb-findings" hidden>
+        <h3>审查要点</h3>
+        <ul id="proto-findings"></ul>
+      </div>
+
+      <ul id="proto-warnings" class="warning-list" hidden></ul>
+
+      <div id="proto-dimensions" class="wb-dims" hidden></div>
+      <p id="proto-formula" class="rule wb-formula" hidden></p>
+
+      <div id="proto-control" class="wb-control" hidden>
+        <h3 id="proto-control-title">所选场景核对</h3>
+        <div id="proto-control-grid" class="wb-control-grid"></div>
+        <p id="proto-control-note" class="rule"></p>
+      </div>
+
+      <div class="identity-box">
+        <h3>身份与授权</h3>
+        <dl class="kv-list" id="proto-identity"></dl>
+      </div>
+
+      <div class="actions" id="downloads" aria-label="试阅报告生成与下载"></div>
+    </section>
+
+    <section class="erc-panel" aria-labelledby="erc-heading">
+      <div class="section-head">
+        <h2 id="erc-heading">可选：ERC-8004 外部登记查询</h2>
+        <span>只作为外部登记信息 · 不建立绑定</span>
+      </div>
+      <form id="erc-form" class="erc-form" novalidate>
+        <label>
+          <span>Agent 整数编号</span>
+          <input id="erc-id" type="number" min="1" step="1" placeholder="例如 1" required>
+        </label>
+        <button id="erc-submit" type="submit">查询外部登记</button>
+      </form>
+      <p id="erc-status" class="rule" role="status" aria-live="polite"></p>
+      <dl id="erc-result" class="kv-list" hidden></dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Spec2Ship Risk Passport · 经办人内部只读工作台</span>
+    <span>仅展示观察样本与外部登记信息，不构成信用或绑定证明</span>
+  </footer>
+</body>
+</html>
