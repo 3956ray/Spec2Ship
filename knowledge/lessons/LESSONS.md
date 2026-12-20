@@ -385,3 +385,16 @@
   - 2026-12-20 英文工作台 loadMoreOrders 首版直接追加返回的页面，未比较授权。取件刷新只读第一页。旧报价响应还可能覆盖新范围的表单。
 - check: npm run verify:portal 检查跨角色翻页、原单切换和下载状态。
 - promoted_to: null
+
+### LE-027 在交付镜像的运行用户下生成演示样本
+- key: harbor-container-read
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 构建时用运行账户读取公开测试样本并实际打印两对文件，确保用户可读且工作目录可写。
+- cause: 本机导出的快照保留文件权限，容器复制后默认属主与运行账户不同。
+- evidence:
+  - 2026-12-20 HARBOR 在构建时捕获样本读取失败。只调整镜像中公开源码与样本的读权限。
+- check: docker build -f deploy/harbor/Dockerfile .
+- promoted_to: null

@@ -39,7 +39,7 @@ export function commerceApi(ctx){
     }
     try{
       const url=new URL(req.url,origin)
-      ensure(origin==='http://'+req.headers.host&&url.origin===origin&&
+      ensure(origin===new URL(origin).protocol+'//'+req.headers.host&&url.origin===origin&&
         (!req.headers.origin||req.headers.origin===origin),'仅支持同源访问',403)
       const path=url.pathname
       if(inflight>=64)return send({error:'当前请求较多，请用原单重试'},429,{'Retry-After':'3'})
