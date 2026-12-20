@@ -372,3 +372,16 @@
   - 2026-12-20 P33 对照 orders.mjs、原有收款端与英文工作台，复测交叉查询、同单恢复与切换输入。
 - check: npm run verify:checkout 与 npm run verify:portal，另核对测试网读取和结算来源。
 - promoted_to: null
+
+### LE-026 跨页读取也需要确认授权上下文
+- key: commerce-board-scope
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 工作台分页、重新加载与操作都绑定当前授权，切换身份后先清理旧订单和下载链接。翻页后仍需按当前所选订单核对交付状态。输入变化只取消对应查询和报价的页面更新。
+- cause: 只在首页比较机构与角色，其他标签页切换会话后，下一页可能沿用旧列表。
+- evidence:
+  - 2026-12-20 英文工作台 loadMoreOrders 首版直接追加返回的页面，未比较授权。取件刷新只读第一页。旧报价响应还可能覆盖新范围的表单。
+- check: npm run verify:portal 检查跨角色翻页、原单切换和下载状态。
+- promoted_to: null

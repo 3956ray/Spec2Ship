@@ -21,7 +21,8 @@ try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BINARY||
     (process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'/usr/bin/chromium'),
     env:Object.fromEntries(['PATH','HOME','TMPDIR','LANG'].map(k=>[k,process.env[k]||'']))})
-  const page=await browser.newPage()
+  const context=await browser.newContext()
+  const page=await context.newPage()
   page.setDefaultTimeout(12000)
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/*',r=>r.request().url().startsWith(f.origin+'/')?r.continue():r.abort())
@@ -110,11 +111,58 @@ try{
   await page.locator('#pickup-box button').click()
   assert.equal((await (await ack).json()).received,true)
   await button('Pick Up Again').waitFor()
+  if(!live){
+    // Delay an actual quote response until the next protocol has returned.
+    let signal,release
+    const ready=new Promise(resolve=>{signal=resolve}),hold=new Promise(resolve=>{release=resolve})
+    await page.route('**/api/commerce/quotes',async route=>{
+      const response=await route.fetch()
+      signal(response.status())
+      await hold
+      await route.fulfill({response})
+    },{times:1})
+    await page.click('#s-submit')
+    await page.fill('#q-case','LATE-A')
+    const late=page.waitForResponse(r=>r.url().endsWith('/quotes'))
+    await page.click('#q-submit')
+    try{
+      assert.equal(await ready,200)
+      await page.selectOption('#s-sku','guardian')
+      await page.click('#s-submit')
+      await page.fill('#q-case','NEW-B')
+    }finally{release()}
+    await (await late).finished()
+    await page.waitForFunction(()=>document.getElementById('q-case').value==='NEW-B')
+    assert.match(await page.locator('#sr-kv').innerText(),/ME Guardian/)
+    assert.equal(await page.locator('#q-submit').isEnabled(),true)
+    console.log('Late quote preserved the newer selection')
+    // Put the received report beyond the first page without spending a budget.
+    for(let i=0;i<99;i++)await f.offer()
+  }
   await login('reader')
+  if(!live){
+    await page.click('#btn-load-more')
+    await page.waitForFunction(()=>document.querySelectorAll('#order-list button').length>100)
+  }
   await page.fill('#filter-search','ME-33')
   await page.locator('#order-list button').first().click()
   await button('Pick Up Again').click()
   await page.locator('#pickup-box a[download="manifest.json"]').waitFor()
+  assert.match(await page.locator('#detail-kv').innerText(),/ME-33/)
+  if(!live){
+    console.log('Page two pickup kept the selected order and files')
+    const code=await f.a.transaction(db=>ticket(db,f.finance.token))
+    const other=await page.context().newPage()
+    await other.goto(f.origin+'/api/commerce/login?lang=en&ticket='+code).catch(()=>{throw Error('Role change failed')})
+    await other.locator('#entries-panel').waitFor()
+    const changed=page.waitForResponse(r=>r.url().includes('/api/commerce?offset='))
+    await page.click('#btn-load-more')
+    assert.equal((await changed).status(),401)
+    await page.locator('#auth-gate').waitFor()
+    assert.equal(await page.locator('#order-list button, #pickup-box a, #entries-tbody tr').count(),0)
+    await other.close()
+    console.log('Cross-tab role switch invalidated the previous page')
+  }
   await login('finance')
   assert.equal(await page.locator('#pickup-box').isVisible(),false)
   assert.equal(await page.locator('#payment-guide').isVisible(),false)
