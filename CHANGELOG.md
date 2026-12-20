@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 · HARBOR monitoring and ME test payments
+
+[Cloud checks](deploy/harbor/README.md#cloud-observation) follow the public Rillo and ME Guardian examples and eligible purchases. Authenticated buyer status includes the last completed check. [Meta Earth x402](scripts/me-payment/README.md) adds a separate test-only RPTEST checkout with order recovery. The hosted checkout still uses Base Sepolia. The automated suite runs without public payments.
+
 ## 2026-12-20 · HARBOR hosted demo
 
 The English site and gated workbench now run in an isolated testnet environment. The [recorded purchase](submission/README.md) connects a Rillo lookup on ME Hub with a single x402 payment on Base Sepolia, signed issuance, repeat pickup and file verification. [Deployment notes](deploy/harbor/README.md) cover sign-in, limits and recovery.

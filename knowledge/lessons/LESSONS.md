@@ -450,3 +450,16 @@
   - 2026-12-20 改用 manual 并拒绝非 204 后，云端首轮完成，机构订单和公开 Rillo 均到达 5949079。
 - check: 重复分钟只执行一次，落后时按窗口提交，检查高度持续前进。
 - promoted_to: null
+
+### LE-032 自定义测试资产与到账条件
+- key: x402-test-asset-pin
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 在请求报价前固定网络、合约、币种与最大付款额。公共模拟、临时链结算及公开实付分别记录。
+- cause: x402 SDK 对未知测试资产要求显式的花费限制。只有网络标识不足以证明节点已收录交易。
+- evidence:
+  - 2026-12-20 本机链和 ME 测试网均可返回 400。实测 SDK 通过 RPTEST 限额授权并在 ME RPC 模拟执行。
+- check: npm run verify:me-payment，加上 [P35 实付检查](../../.agents/skills/verify-spec2ship/features/me-x402.md)。
+- promoted_to: null

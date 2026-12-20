@@ -1,6 +1,6 @@
 ---
 name: verify-spec2ship
-description: Verify Spec2Ship Risk Passport P1–P33, including the English portal, scoped checkout, signed issuance, evidence, portable reports, Agent authority, behavior scores, orders, reconciliation, delivery, x402 testnet purchases, signed report status, corrections, revocation, notifications optional renewal, testnet monitoring, recomputation and recovery. Use before handoff and for independent acceptance.
+description: Verify Spec2Ship Risk Passport P1–P35, including scheduled cloud observation, isolated Meta Earth testnet x402 and the English portal, scoped checkout, signed issuance, evidence, portable reports, Agent authority, behavior scores, orders, reconciliation, delivery, x402 testnet purchases, signed report status, corrections, revocation, notifications optional renewal, testnet monitoring, recomputation and recovery. Use before handoff and for independent acceptance.
 ---
 
 # 驗證 Spec2Ship

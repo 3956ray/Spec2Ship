@@ -57,3 +57,6 @@ LE-001 → research-claim-check 技能 + registry 存取日欄；LE-002 → glos
 
 ## [2026-12-20] lint | 云端测试网监测
 [调度与真实运行记录](lessons/LESSONS.md) LE-031。双协议公开进度与机构订单状态分别验证，启动后先补齐 ME Guardian 的历史区块。
+
+## [2026-12-20] lint | ME 测试资产与签收检查
+[错题本 LE-032](lessons/LESSONS.md) 和 [P35 结算验收](../.agents/skills/verify-spec2ship/features/me-x402.md) 分开记录真实地址查询、临时链支付、ME 节点只读执行和公开交易确认。
