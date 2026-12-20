@@ -463,3 +463,16 @@
   - 2026-12-20 本机链和 ME 测试网均可返回 400。实测 SDK 通过 RPTEST 限额授权并在 ME RPC 模拟执行。
 - check: npm run verify:me-payment，加上 [P35 实付检查](../../.agents/skills/verify-spec2ship/features/me-x402.md)。
 - promoted_to: null
+
+### LE-033 换链窗口与签名前中断
+- key: hosted-currency-cutover
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 在数据库同一事务内阻止旧网络新增订单，核对未结订单，再切换报价。付款签名成功后才独占提交资格。
+- cause: 旧实例在滚动部署时仍能写订单。过早占用提交标记会让签名前中断的订单无法继续。
+- evidence:
+  - 2026-12-20 独立预审指出签名前失败后重试遇到 EEXIST，旧网络写入也缺少持久限制。
+- check: [跨网络结算回归](../../tests/commerce-hosted-me.test.mjs) 覆盖旧报价、并发提交、签名中断和原件取回。
+- promoted_to: null

@@ -74,6 +74,8 @@ npm run workflow -- status review-01
 
 歷史討論可作背景，結論應連回當時的原始資料。私有逐字稿、內部報告和客戶材料保存在本機。對外或跨團隊交付時，依[交接單模板](handoff-template.md) 摘出可共享的證據和待核事項。
 
-### P34–P35 验收分层
+### P34–P36 验收分层
+
+[P36 云端采购与 ME 结算](../.agents/skills/verify-spec2ship/features/hosted-me.md) 从公网英文工作台开始，凭签名报价、交易、签发证明和再次下载结果验收。旧网络的历史订单单独复验，金额按原币种核算。
 
 pstack 的交付证据分为 [P34 云端运行](../.agents/skills/verify-spec2ship/features/harbor-monitor.md)和 [P35 测试支付](../.agents/skills/verify-spec2ship/features/me-x402.md)。`npm run verify:product -- --chain --commerce` 只对本地支付与监测回归负责。云端另看定时执行、两次检查高度及原订单签名状态。链上实付须有公开交易回执和原单验签。保留签发时的原文件与独立检查结果，禁止将测试账户目录加入证据包。

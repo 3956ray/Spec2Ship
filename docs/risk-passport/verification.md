@@ -1,5 +1,7 @@
 # 验收与操作手册
 
+> [P36 机构采购与云端 ME 结算](../../.agents/skills/verify-spec2ship/features/hosted-me.md) 检查原单签发与再次下载。
+
 > [P34 云端监测](../../deploy/harbor/README.md#cloud-observation) 和 [P35 ME 测试网支付](../../scripts/me-payment/README.md) 分别验收。公开进度、机构签名状态、临时链结算和公开交易回执分开保存。
 
 > [P32 / P33 英文官网与指定范围采购](institutional-checkout.md) · 英文工作台支持实时查询和归档样本。用 `npm run verify:portal` 和 `npm run verify:checkout` 检查采购、签发与恢复。
@@ -117,4 +119,4 @@ product 每次建立新的 .agents/skills/verify-spec2ship/evidence/product-* �
 
 - 13:01 和 13:03 UTC 的公开检查中，Rillo 与 ME Guardian 均为 watching，高度从 5949152 推进至 5949176。原购 Rillo 订单单独验签，监测高度同步推进。两次均未出现新的自然交易，未触发评分变化通知。
 - 本轮 25 组回归通过。独立 Review agent 在首轮发现交易回滚及提交前掉线两项问题，修正后重新执行数据库回滚测试、模拟原授权查找、无参数 Anvil 采购及重复取件，均通过。实查 Rillo 共 17 条记录。公开 ME 节点上的 eth_call 模拟通过。
-- 支付验收范围截至本次记录为本地测试结算与公开节点只读调用。真实付款需独立提供交易回执。此前 HARBOR 的 Base Sepolia 付款不计作 ME 付款。
+- P35 的本地结算与公开节点只读调用分开记录。真实付款需独立提供交易回执。此前 HARBOR 的 Base Sepolia 付款不计作 ME 付款。

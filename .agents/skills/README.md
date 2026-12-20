@@ -1,6 +1,8 @@
 # 技能（Skills）
 
-产品迭代沿用 pstack 的证据、复核和维护流程。当前 [功能验收](verify-spec2ship/features/README.md) 覆盖 P1 至 P35。上游版本见 [PSTACK-VERSION](PSTACK-VERSION)。
+产品迭代沿用 pstack 的证据、复核和维护流程。当前 [功能验收](verify-spec2ship/features/README.md) 覆盖 P1 至 P36。上游版本见 [PSTACK-VERSION](PSTACK-VERSION)。
+
+[P36](verify-spec2ship/features/hosted-me.md) 将数据库切换、签名前中断和历史取件纳入采购回归。公网支付另查签名和链上凭证。
 
 [P34](verify-spec2ship/features/harbor-monitor.md) 与 [P35](verify-spec2ship/features/me-x402.md) 分别记录云端进度与支付证据。pstack 本地验收脚本在启用临时链时加入 P35 结算测试，公开链广播始终独立执行。上游插件版本保持不变。
 
