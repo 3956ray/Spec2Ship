@@ -20,16 +20,48 @@
     "release:prepare": "node scripts/prepare-customer.mjs",
     "collect": "node scripts/collect-subject.mjs",
     "collect:activity": "node scripts/collect-activity.mjs",
-    "review:payment": "node scripts/review-payment.mjs"
+    "review:payment": "node scripts/review-payment.mjs",
+    "workbench": "node scripts/workbench.mjs",
+    "protocol": "node scripts/protocol.mjs",
+    "verify:reports": "node .agents/skills/verify-spec2ship/scripts/reports.mjs",
+    "reports:package": "node scripts/protocol-package.mjs",
+    "assess": "node scripts/assess.mjs",
+    "deliver": "node scripts/deliver.mjs",
+    "verify:pair": "node scripts/verify-pair.mjs",
+    "verify:nodes": "node scripts/cross-check.mjs",
+    "verify:link": "node scripts/evm/verify-link.mjs",
+    "verify:protocol": "node --test tests/protocol-*.test.mjs",
+    "commerce": "node scripts/commerce/cli.mjs",
+    "verify:commerce": "RP_COMMERCE_TEST=1 node --test tests/commerce*.test.mjs",
+    "monitor": "node scripts/commerce/worker.mjs",
+    "soak": "node scripts/commerce/soak.mjs",
+    "soak:summary": "node scripts/commerce/soak-summary.mjs",
+    "soak:check": "node scripts/commerce/check-soak.mjs",
+    "drill:db": "node scripts/commerce/drill.mjs",
+    "drill:rpc": "node scripts/commerce/node-drill.mjs",
+    "verify:soak": "node --test tests/soak.test.mjs",
+    "verify:recovery": "node --test tests/recovery.test.mjs",
+    "check:recovery": "node scripts/commerce/check-recovery.mjs",
+    "verify:monitor": "RP_COMMERCE_TEST=1 node --test tests/monitor.test.mjs",
+    "monitor:live": "node scripts/commerce/monitor-live.mjs",
+    "verify:lifecycle": "RP_COMMERCE_TEST=1 node --test tests/lifecycle.test.mjs",
+    "verify:lifecycle:ui": "node scripts/commerce/updates-browser.mjs",
+    "verify:commerce:ui": "node scripts/commerce/browser.mjs",
+    "verify:product": "node .agents/skills/verify-spec2ship/scripts/product.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
+    "playwright-core": "1.65.2",
     "solc": "0.8.30",
     "typescript": "5.9.3"
   },
   "dependencies": {
     "@langchain/core": "1.5.4",
     "@langchain/langgraph": "1.7.8",
-    "ethers": "6.15.0"
+    "@x402/core": "2.34.0",
+    "@x402/evm": "2.34.0",
+    "ethers": "6.15.0",
+    "pg": "8.23.1",
+    "viem": "2.58.14"
   }
 }

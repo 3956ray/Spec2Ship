@@ -27,7 +27,22 @@ const MIME = {
 };
 
 const subjectApi = createSubjectHandler();
-const activityApi = createActivityHandler();
+import { createPreview } from './delivery-api.mjs';
+import {createProtocolHandler} from './protocol-api.mjs';
+const preview = createPreview();
+const protocolApi=createProtocolHandler({remember:preview.remember});
+const activityApi = createActivityHandler({remember:preview.remember});
+let commerce
+if(process.env.SPEC2SHIP_COMMERCE==='1'){
+  const {commerceApi,startWorker}=await import('./commerce-api.mjs')
+  const {connect}=await import('../src/commerce/db.mjs')
+  const {merchant}=await import('../scripts/commerce/local.mjs')
+  const {testRail}=await import('../src/commerce/x402.mjs')
+  const ctx={store:connect(),merchant:await merchant(),rail:testRail(),origin:'http://127.0.0.1:'+port}
+  await ctx.store.pool.query('SELECT 1 FROM report_versions LIMIT 1')
+  commerce=commerceApi(ctx)
+  startWorker(ctx)
+}
 const server = createServer(async (req, res) => {
   let urlPath;
   try {
@@ -38,9 +53,23 @@ const server = createServer(async (req, res) => {
       return;
     }
     urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    if(urlPath.startsWith('/api/commerce')||urlPath.startsWith('/v2/status/')){
+      if(commerce) return await commerce(req,res)
+      res.writeHead(503,{'Content-Type':'application/json; charset=utf-8'})
+      res.end(JSON.stringify({error:'请先启动机构采购服务'}))
+      return
+    }
     if (await handleReportStatus(req, res)) return;
+    if (urlPath === '/api/protocol' || urlPath === '/api/identity') {
+      await protocolApi(req,res);
+      return;
+    }
     if (urlPath === '/api/subject') {
       await subjectApi(req, res);
+      return;
+    }
+    if (urlPath === '/api/preview') {
+      await preview.handle(req,res);
       return;
     }
     if (urlPath === '/api/activity') {
@@ -62,6 +91,13 @@ const server = createServer(async (req, res) => {
     const location = query ? '/customer.html' + query : '/client/' + encodeURIComponent('指定地址风险护照.html');
     res.writeHead(302, { Location: location, 'Cache-Control': 'no-store' });
     res.end();
+    return;
+  }
+  const example=process.env.SPEC2SHIP_EXAMPLE;
+  if(/^tmp\/agent-[a-zA-Z0-9]{6}$/.test(example)&&['/example/指定地址风险护照.html','/example/指定地址风险护照.pdf'].includes(urlPath)){
+    const bytes=await readFile(resolve(example,'example','客户交付',urlPath.split('/').at(-1)));
+    res.writeHead(200,{'content-type':MIME[extname(urlPath)],'cache-control':'no-store','x-content-type-options':'nosniff'});
+    res.end(req.method==='HEAD'?undefined:bytes);
     return;
   }
   const rel = urlPath.replace(/^\/+/, '');
@@ -88,5 +124,6 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
+  console.log(`地址行为评估 http://127.0.0.1:${port}/activity.html`);
   console.log(`Spec2Ship Risk Passport Web ready at http://127.0.0.1:${port}/`);
 });

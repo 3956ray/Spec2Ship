@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>机构采购与对账工作台 · Spec2Ship Risk Passport</title>
+  <link rel="stylesheet" href="assets/commerce.css">
+  <script defer src="assets/updates.js"></script>
+  <script defer src="assets/commerce.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文</a>
+  <header class="topbar">
+    <a class="brand" href="protocol.html">
+      <b aria-hidden="true">S2</b>
+      <span>Spec2Ship</span>
+      <span class="sep">/</span>
+      <span class="sub">Risk Passport</span>
+    </a>
+    <nav class="top-nav" aria-label="工作台导航">
+      <a href="protocol.html">协议工作台 ↗</a>
+      <a href="activity.html">地址行为 ↗</a>
+      <a href="intake.html">余额与归属 ↗</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="session-bar" aria-labelledby="page-title">
+      <div class="session-title">
+        <h1 id="page-title">机构采购与对账工作台</h1>
+        <p class="session-sub">面向风控采购、取件复核与财务对账；仅使用测试币，不连接钱包。</p>
+      </div>
+      <div class="session-meta" id="session-meta" hidden>
+        <span class="pill" id="meta-org"></span>
+        <span class="pill pill-role" id="meta-role"></span>
+        <span class="pill pill-env" id="meta-network"></span>
+        <button type="button" class="btn btn-sm" id="btn-refresh">刷新</button>
+      </div>
+    </section>
+
+    <div id="status-banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+    <section id="auth-gate" class="auth-gate" hidden>
+      <h2>请通过本地机构测试入口登录</h2>
+      <p id="auth-reason">当前浏览器尚未建立机构测试会话，请从本机终端打开工作台。</p>
+      <p>请在项目根目录运行以下命令启动对应角色的测试窗口：</p>
+      <code class="cmd-block">npm run commerce -- open buyer</code>
+      <p>如需以财务对账或风控取件角色进入，可将末尾角色替换为 <code>finance</code> 或 <code>reader</code>。</p>
+      <div class="banner-actions">
+        <button type="button" class="btn btn-primary" id="btn-retry-auth">重新检查会话</button>
+      </div>
+    </section>
+
+    <div id="app-body" hidden>
+      <section id="alerts-panel" class="panel alerts-panel" aria-labelledby="alerts-heading" hidden>
+        <div class="panel-head">
+          <h2 id="alerts-heading">报告动态</h2>
+          <p id="alerts-meta" class="panel-note"></p>
+        </div>
+        <div id="alerts-list" class="alerts-list"></div>
+      </section>
+
+      <section id="quote-panel" class="panel" aria-labelledby="quote-heading" hidden>
+        <div class="panel-head">
+          <h2 id="quote-heading">新建询价与下单</h2>
+          <p class="panel-note">默认月结；非月结确认后由独立付款端完成结算。</p>
+        </div>
+        <form id="quote-form" class="quote-form" novalidate>
+          <label class="field">
+            <span>报告商品</span>
+            <select id="q-sku" required></select>
+          </label>
+          <label class="field">
+            <span>案件编号（1–48 位字母/数字/-/_）</span>
+            <input id="q-case" type="text" maxlength="48" spellcheck="false" autocomplete="off" placeholder="例如 CASE-2026-001" required>
+          </label>
+          <label class="field">
+            <span>结算方式</span>
+            <select id="q-rail">
+              <option value="invoice">月结账单（默认）</option>
+              <option value="x402">x402 按次结算</option>
+              <option value="direct">按报价直转</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn-primary" id="q-submit">发起询价</button>
+        </form>
+        <p id="q-product-hint" class="field-hint"></p>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="panel" aria-labelledby="orders-heading">
+          <div class="panel-head">
+            <h2 id="orders-heading">采购订单</h2>
+            <p id="orders-count" class="panel-note"></p>
+          </div>
+          <div class="filter-bar">
+            <select id="filter-status" aria-label="按订单状态筛选">
+              <option value="">全部状态</option>
+              <option value="quoted">已报价</option>
+              <option value="accepted">已确认</option>
+              <option value="cancelled">已取消</option>
+              <option value="expired">已过期</option>
+            </select>
+            <select id="filter-payment" aria-label="按付款状态筛选">
+              <option value="">全部资金状态</option>
+              <option value="unpaid">未付款</option>
+              <option value="pending">待确认</option>
+              <option value="due">待月结</option>
+              <option value="paid">已付款</option>
+              <option value="refunded">已退款</option>
+            </select>
+            <select id="filter-delivery" aria-label="按交付状态筛选">
+              <option value="">全部交付状态</option>
+              <option value="locked">未开放</option>
+              <option value="ready">可取件</option>
+              <option value="received">已签收</option>
+              <option value="blocked">已暂停</option>
+            </select>
+            <input id="filter-search" type="search" aria-label="按订单号或案件号搜索" placeholder="搜索订单号/案件号/地址">
+          </div>
+          <div id="order-list" class="order-list" role="listbox" aria-label="订单列表"></div>
+          <div id="orders-more-wrap" class="load-more-wrap" hidden>
+            <button type="button" class="btn btn-sm" id="btn-load-more">加载更多订单</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="detail-heading">
+          <div class="panel-head">
+            <h2 id="detail-heading">订单详情与取件</h2>
+            <p id="detail-role-note" class="panel-note"></p>
+          </div>
+          <div id="order-detail-empty" class="empty-state">请从左侧选择一笔订单查看详情、操作或取件。</div>
+          <div id="order-detail" hidden>
+            <dl id="detail-kv" class="kv-grid"></dl>
+            <div id="report-status-card" class="status-card" hidden></div>
+            <div id="detail-actions" class="detail-actions"></div>
+            <div id="pickup-box" class="pickup-box" hidden></div>
+            <details class="tech-details">
+              <summary>技术与核对字段</summary>
+              <dl id="detail-tech-kv" class="kv-grid"></dl>
+            </details>
+          </div>
+        </section>
+      </div>
+
+      <section id="entries-panel" class="panel" aria-labelledby="entries-heading" hidden>
+        <div class="panel-head">
+          <h2 id="entries-heading">账目对账明细</h2>
+          <p class="panel-note">财务只读视图 · 所有金额单位为测试 USDC</p>
+        </div>
+        <div id="entries-empty" class="empty-state" hidden>暂无账目流水记录。</div>
+        <div id="entries-table-wrap" class="table-scroll" hidden>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>流水类型</th>
+                <th>关联订单</th>
+                <th>金额</th>
+                <th>参考凭据</th>
+                <th>记录时间（UTC）</th>
+              </tr>
+            </thead>
+            <tbody id="entries-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Spec2Ship Risk Passport · 独立本地机构测试窗口</span>
+    <span>仅用于测试币对账与交付核验，不接入真实钱包或生产资金</span>
+  </footer>
+</body>
+</html>
