@@ -5,6 +5,7 @@ const paths = [
   'contracts/PassportRegistry.sol',
   'tests/evm/DemoPayment.sol',
   'tests/evm/RegistryProbe.sol',
+  'tests/evm/VoluntaryLink.sol',
 ];
 const sources = Object.fromEntries(
   paths.map((path) => [

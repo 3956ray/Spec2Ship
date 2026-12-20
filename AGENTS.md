@@ -2,7 +2,7 @@
 
 這份檔案是**地圖**，不是手冊：只放硬性規則和入口連結。Codex（ChatGPT Desktop）和 Antigravity 都會自動讀根目錄的 `AGENTS.md`；細節按需打開對應檔案，不要整包讀進上下文。
 
-目前迭代：按執行地址或 ME ID 提供受託轉帳的執行、授權與履約證據。架構與範圍見 [docs/passport-architecture.md](docs/passport-architecture.md)。
+目前迭代為[指定地址鏈上行為報告](docs/risk-passport/PRD.md)，交付 HTML 與 PDF。自願憑證實驗及系統邊界見[架構](docs/risk-passport/architecture.md)。
 
 ## 1. 硬性規則（違反即退回）
 

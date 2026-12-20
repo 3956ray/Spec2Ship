@@ -1,11 +1,13 @@
 ---
 name: verify-spec2ship
-description: Verify the Spec2Ship Risk Passport by driving its read-only address and ME ID CLI, checking delegation evidence, or reviewing the existing institutional Markdown sample. Use before handing off or independently accepting a change.
+description: Verify Spec2Ship Risk Passport P1–P33, including the English portal, scoped checkout, signed issuance, evidence, portable reports, Agent authority, behavior scores, orders, reconciliation, delivery, x402 testnet purchases, signed report status, corrections, revocation, notifications optional renewal, testnet monitoring, recomputation and recovery. Use before handoff and for independent acceptance.
 ---
 
 # 驗證 Spec2Ship
 
 從 [功能地圖](features/README.md) 選取受影響路徑。作者先自測；獨立驗收者在待審分支重跑並記錄結論。
+
+[2.0 操作手册](../../../docs/risk-passport/verification.md) · 安装依赖后执行 `npm run verify:product`。有 Anvil 时加 ` -- --chain`。保存 summary.json 和失败日志，未测的网络、部署与客户采用不得判通过。
 
 ## Launch
 
@@ -24,6 +26,24 @@ node src/cli.ts --dataset testnet --address me1hjgw84q08gy9h09kuwl6nds5h92ggvj70
 預期退出碼 0、network 為 mechain_400-1、throughHeight 為 5488828；觀察到一筆 settled，缺少已接受的任務指令。這條指令驗證本機可讀的存檔資料。若結果意外，重跑此檢查，檢查 Node 版本及所處分支。
 
 ## Drive
+
+按 [P32](features/english-portal.md) 和 [P33](features/address-checkout.md) 运行 `npm run verify:portal` 与 `npm run verify:checkout`。检查买方、接收人、财务页面与真实下载文件。保存原始签名报价，核对查询范围、对账路径、签发证书和原单恢复。区分只读实采、模拟结算、月结应收和公开测试网支付。
+
+2.9 [P31](features/english-reports.md) 用 `npm run verify:protocol` 复查五档边界与双语导出。另打开英语入口、两份 HTML 和配套 A4 PDF 检查交互、文字和签名。
+
+2.8 [P30](features/recovery.md) 用 `npm run verify:recovery` 验收备库落后拒切、机构补收与重放保护。
+
+2.8 按 [P28](features/soak.md) 和 [P29](features/failover.md) 单独核对时间窗口、交易、签收、独立故障域。运行 `npm run verify:soak` 后，按[观测手册](../../../docs/risk-passport/observation.md) 对真实时间及接管证据另行验收。
+
+2.7 按 [P25](features/address-watch.md)、[P26](features/auto-recompute.md)、[P27](features/monitor-recovery.md) 验收。运行 `npm run verify:monitor`，公网实测另行标注来源和起止高度。
+
+2.6 按 [P22](features/current-status.md) → [P23](features/report-changes.md) → [P24](features/report-alerts.md) 验收。先读[已购报告操作手册](../../../docs/risk-passport/lifecycle.md)，运行 `npm run verify:lifecycle` 与 `npm run verify:commerce`。检查 `--commerce` 产生的 P22-P24.log 无跳过。用 `npm run verify:lifecycle:ui` 另验浏览器，保留输出的截图和模拟证据。真实历史订单只读查状态，不用它演练撤销、变更和扣款。独立验收检查同观察范围、在途订单防重、恢复时拒绝版次回退和通知断线重读。
+
+2.5 按 [P18](features/orders.md) → [P19](features/reconciliation.md) → [P20](features/fulfillment.md) → [P21](features/x402.md) 验收。依 [采购手册](../../../docs/risk-passport/commerce.md) 启动本地 PostgreSQL 或指定独立测试库。运行 `npm run verify:commerce`，总验收用 `npm run verify:product -- --chain --commerce`。检查 P18-P21.log 有实际数据库用例且无跳过。数据库测试只使用临时 schema 和本机 HTTP。禁止在 CI 或验收重跑时触发付款。公网上链独立记录原单号、网络、实际到账、交易位置、版本摘要和本地签收，复核用 `recheck`。留证排除会话、付款签名、密钥和登录链接。
+
+2.4 使用 `npm run verify:protocol` 回放四组真实测试网快照与一组独立的以太坊登记读取。按 [P14](features/agent-identity.md)、[P15](features/authorization-history.md)、[P16](features/protocol-results.md) 和 [P17](features/behavior-score.md) 分项验收。必须重算分母、核对保护性拦截、分开核验授权与签名时点，验证无证据不归因。记录授权范围、业务与上链结果、拒绝项及证据缺口。用户明确要求实时重跑时用[操作手册](../../../docs/risk-passport/protocol.md)的在线采集命令，禁止把缓存回放表述为新采集。
+
+2.2 按 [P13](features/execution-score.md) 重算分数与等级，核实未知、小样本与部分覆盖，另按 [P12 功能页](features/agent-assessment.md) 核对地址和 Agent 两种范围、分母、缺口、外部信任来源、双文件一致性。使用 `npm run workbench -- 4832` 独立验证合成演练。
 
 ```sh
 python3 .agents/skills/verify-spec2ship/scripts/drive.py

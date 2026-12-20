@@ -1,10 +1,27 @@
 # 技能（Skills）
 
+产品迭代沿用 pstack 的证据、复核和维护流程。当前 [功能验收](verify-spec2ship/features/README.md) 覆盖 P1 至 P33。上游版本见 [PSTACK-VERSION](PSTACK-VERSION)。
+
+[P32](verify-spec2ship/features/english-portal.md) 与 [P33](verify-spec2ship/features/address-checkout.md) 新增英文交互、独立签发证书和付款恢复回归。2026-12-20 逐项目比对 cursor/plugins 6e5454d 的六个技能目录和许可证，内容未变。更新上游版本记录和本地回归入口。
+
+2.9 [P31 双语报告](verify-spec2ship/features/english-reports.md) 将签发、取件、离线验证、旧版本复算和桌面、手机、A4 排版纳入交付检查。上游 pstack 保持原锁定版本。
+
+2.8 新增 P28–P30。P30.log 核对接管条件与机构原单，真实演练独立保存。2026-12-20 核对 pstack 上游与六个技能及许可证，仍为 37a77f7。产品验收保存 P28-P29.log（离线）。按 [P28](verify-spec2ship/features/soak.md) 和 [P29](verify-spec2ship/features/failover.md) 另存原始时间序列、故障前后证据与独立复核结论。无新事件不能把通知判为通过。见 LE-022。
+
+2.7 增加 P25–P27 监测、重算与容灾测试。2026-12-19 核对 cursor/plugins main 和本机六项 pstack 技能及许可证，版本与内容一致。工作流新增 P25-P27.log，测试网与离线证据分开。见 LE-020、LE-021。
+
+2.6 依次验收 [签名状态](verify-spec2ship/features/current-status.md)、[更正与撤销](verify-spec2ship/features/report-changes.md)、[提醒与费用](verify-spec2ship/features/report-alerts.md)。2026-12-19 再次与 cursor/plugins 上游核对，六项技能和许可证内容一致，保留原版。项目验收新增 P22-P24.log、独立回归与临时机构浏览器演练。维护记录见 LE-019。
+
 這個資料夾放**所有工具共用**的技能。Codex（ChatGPT Desktop）和 Antigravity 都會自動掃描 repo 的 `.agents/skills/`（見 `knowledge/sources/registry.md` 的 S-0004、S-0005）；Grok Bot 透過 repo clone 讀取。一個技能一個資料夾，裡面必須有帶 frontmatter（`name`、`description`）的 `SKILL.md`。
 
 > 為什麼不是根目錄的 `skills/`：兩個開發工具的官方預設位置都是 `.agents/skills/`，放這裡不用額外設定。
 
 ## 目前的技能
+
+2.5 依次核对 [订单](verify-spec2ship/features/orders.md)、[对账](verify-spec2ship/features/reconciliation.md)、[交付](verify-spec2ship/features/fulfillment.md) 和 [x402](verify-spec2ship/features/x402.md)。2026-12-19 核对 cursor/plugins 上游指针，六份技能及许可证与上游一致。项目用 `npm run verify:product -- --commerce` 记录数据库回归，测试网实付另验。
+
+2.4 先验 [P17 四维评分与场景核对](verify-spec2ship/features/behavior-score.md)。2.3 入口为 [P14 身份](verify-spec2ship/features/agent-identity.md)、[P15 授权](verify-spec2ship/features/authorization-history.md)与 [P16 协议结果](verify-spec2ship/features/protocol-results.md)。2.2 入口为 [P13](verify-spec2ship/features/execution-score.md) 与 [P12](verify-spec2ship/features/agent-assessment.md)。2026-12-18 核对 cursor/plugins 的六个已用技能及许可证，内容与新版一致。版本指针已更新。功能页、验收脚本与项目测试同步维护，保留上游技能原文。
+
 | 技能 | 用途 | 來源 | 擁有者 |
 |---|---|---|---|
 | [verify-spec2ship](verify-spec2ship/SKILL.md) | 驅動 Spec2Ship Demo、留證據、驗收 PR（含 feature map） | pstack 格式，含可執行的雙入口 CLI 驗證 | mang sheng |

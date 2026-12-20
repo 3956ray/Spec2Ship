@@ -1,6 +1,6 @@
 // Cosmos TxRaw → TxBody → Any. Only length-delimited fields are exposed to classifiers.
 const utf8 = new TextDecoder('utf-8', { fatal: true });
-export function lengthFields(bytes) {
+export function lengthFields(bytes, integers) {
   const fields = new Map();
   let offset = 0;
   function varint() {
@@ -16,7 +16,14 @@ export function lengthFields(bytes) {
     const tag = Number(varint());
     const number = Math.floor(tag / 8), wire = tag % 8;
     if (number < 1 || number >= 2**29) throw Error('Invalid protobuf field');
-    if (wire === 0) { varint(); continue; }
+    if (wire === 0) {
+      const value = varint();
+      if (integers) {
+        if (integers.has(number) || value >= 2n ** 64n) throw Error('Ambiguous staking integer');
+        integers.set(number, value.toString());
+      }
+      continue;
+    }
     const size = wire === 2 ? Number(varint()) : wire === 1 ? 8 : wire === 5 ? 4 : -1;
     if (size < 0 || size > bytes.length - offset) throw Error('Invalid protobuf field length');
     if (wire === 2) {
@@ -27,6 +34,21 @@ export function lengthFields(bytes) {
     offset += size;
   }
   return fields;
+}
+export function decodeStake(bytes, withdrawal) {
+  const integers = new Map();
+  const fields = lengthFields(bytes, integers);
+  const actor = utf8.decode(only(fields, 1));
+  if (withdrawal) {
+    if (!integers.has(2) || fields.has(2)) throw Error('Missing or ambiguous deposit ID');
+    return {account:actor, id:integers.get(2)};
+  }
+  const coin = lengthFields(only(fields, 3));
+  return {
+    delegator_address:actor,
+    validator_address:fields.has(2) ? utf8.decode(only(fields, 2)) : '',
+    amount:{denom:utf8.decode(only(coin, 1)), amount:utf8.decode(only(coin, 2))},
+  };
 }
 function only(fields, number) {
   const values = fields.get(number);
