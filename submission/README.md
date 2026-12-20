@@ -2,57 +2,49 @@
 
 **Spec2Ship · @thinkRay · HARBOR 2026 · On-chain finance and trading**
 
-[Live demo](https://spec2ship-passport-m85o.onrender.com/) · [English overview](Spec2Ship_Overview.pdf) · [Download the 3:44 walkthrough](https://raw.githubusercontent.com/3956ray/Spec2Ship/223090abff22fca97b7f4374e7230103e433cf18/submission/Spec2Ship_Demo.mp4) · [English captions](Spec2Ship_Demo.en.srt)
+[Live demo](https://spec2ship-passport-m85o.onrender.com/) · [English overview](Spec2Ship_Overview.pdf) · [Download the 4:06 walkthrough](https://raw.githubusercontent.com/3956ray/Spec2Ship/fabf4662dfa30fbf6fac4561c78874999087b2f3/submission/Spec2Ship_Demo.mp4) · [English captions](Spec2Ship_Demo.en.srt)
 
-## Two questions to try without signing in
+A borrower repaid six loans. Two payments arrived late. Risk Passport connects each transaction to the loan terms so a lending team can see which deadlines the borrower missed.
 
-1. **Did the borrower repay on time?** Open [Rillo](https://spec2ship-passport-m85o.onrender.com/examples/rillo.html) and find T11 in All transactions. The payment went through, but it was late. T13 shows a blocked borrowing request. An execution score alone misses that distinction.
-2. **Did the vault pay the intended recipient?** Open [ME Guardian](https://spec2ship-passport-m85o.onrender.com/examples/guardian.html) and compare the two addresses on T02. The vault blocked payment. These three selected scenarios describe vault decisions. They do not establish who controlled the wallet.
+## Try it without a wallet
 
-Save either sample HTML and its companion PDF. Use Verification inside the saved HTML to check the matching PDF locally. Check current status separately with the issuer. Public samples are independent of the institution's private order.
+1. Open [Rillo](https://spec2ship-passport-m85o.onrender.com/examples/rillo.html). Search for **T11** in **All transactions**. The repayment settled after the deadline. **T13** shows a request blocked by a credit freeze.
+2. Save the interactive HTML and its companion PDF. Open **Verification** in the saved HTML and select the PDF. An edited copy should fail the check. Ask the issuer separately about current status.
+3. Open [ME Guardian](https://spec2ship-passport-m85o.onrender.com/examples/guardian.html). On **T02**, compare the approved recipient with the requested one. The vault blocked the transfer. This separate example compares three payment decisions with their expected outcomes. It gives no agent grade.
 
-## Current checkout on Meta Earth testnet
+## Follow the purchase
 
-The institutional buyer used the public English workbench to look up a Rillo address, downloaded a signed quote and confirmed **HARBOR-ME-01**. The local payment client signed one x402 v2 authorization. A private facilitator in the hosted service submitted the transaction. The institution kept its payment key on its device.
+The [video](Spec2Ship_Demo.mp4) follows **HARBOR-ME-01** on 20 December 2026. It combines the original lookup and confirmation screens, a narrated summary of the signed quote and payment records, and a return visit to download and verify the same order. The public examples are separate from the institution's files.
 
-| Stage | Result |
+| Time | What to check |
 | --- | --- |
-| Live address search | 17 ME Hub records through block 5,950,588 |
-| Payment | [0.01 RPTEST on Meta Earth EVM testnet](https://www.explorer-testnet.me/en-US/transactions/A2808587411B7B2597EE27BFD5AA307164CC6EC05DD120353800314E1B5E260C?netType=hub), block 5,950,605, transfer log 7 |
-| Reconciliation | The buyer balance went from 0.99 to 0.98 RPTEST and the merchant balance went from 0.01 to 0.02. The relay paid gas in test MEC. |
-| Delivery | The signed quote, issuance certificate, payment reference and report files matched. The buyer acknowledged delivery and downloaded identical files again. |
+| 00:21 | The buyer searches for Rillo borrower `me15703aqlkxhv93uacfez403hwzpn5y2883aaplt` in the [institutional workbench](https://spec2ship-passport-m85o.onrender.com/institution.html). The snapshot contains 17 ME Hub records through block 5,950,588. |
+| 00:43 | The signed quote binds that snapshot to order `25e30495-65a9-41dd-abbc-f078ef523336`. Confirming the order leaves delivery locked until payment. |
+| 01:06 | The buyer signs one x402 v2 authorization locally. A relay pays gas in test MEC. [The transfer of 0.01 RPTEST](https://www.explorer-testnet.me/en-US/transactions/A2808587411B7B2597EE27BFD5AA307164CC6EC05DD120353800314E1B5E260C?netType=hub) appears in ME EVM testnet block 5,950,605 at log 7. |
+| 01:31 | The buyer's balance falls from 0.99 to 0.98 RPTEST. The merchant's rises from 0.01 to 0.02. The issuer signs the delivery certificate off-chain at 15:00:15 UTC. |
+| 01:48 | The institution has acknowledged receipt. A second pickup returns the same HTML, PDF, report data and signed manifest without another charge. |
+| 02:03 | Fifteen transactions count toward a B grade of 88.2%. Four of six loans were repaid on time. [Inspect the first late repayment](https://www.explorer-testnet.me/en-US/transactions/1A2F79C73D3709699357AD60F77AD48E7F0C5655285A077DE5AB4C1BEAC330EE?netType=hub). |
+| 02:56 | A modified PDF fails verification. The original passes. The agent also checked that the report was active at pickup. |
+| 03:19 | A separate ME Guardian example shows one payment and two blocks. |
 
-[Public receipt details and file hashes](hosted-me.json) · [Operator instructions](../deploy/harbor/README.md#settle-and-recover). RPTEST is a test token with no redemption value. The demonstration issuer signs the order and report files off-chain.
+[Order, transaction and file hashes](hosted-me.json) · [Operator instructions](../deploy/harbor/README.md#settle-and-recover)
 
-## Recorded purchase on the previous payment network
+RPTEST is a test token with no redemption value. The payment record covers the report fee. The lending activity comes from ME Hub. The [archived Base Sepolia order](testnet.json) belongs to an earlier demonstration.
 
-On 20 December 2026 the institutional buyer opened [the workbench](https://spec2ship-passport-m85o.onrender.com/institution.html), looked up a specific address and saved the signed quote for **HARBOR-01**. The agent checked the quote before authorizing one payment. The workbench requires a one-time institution code. The recording follows that order through acknowledgment and a second pickup.
+## Run the project
 
-| Step | Observed result |
-| --- | --- |
-| Address lookup | ME Hub `mechain_400-1` through block 5,946,856, borrower `me15703aqlkxhv93uacfez403hwzpn5y2883aaplt` |
-| Findings | 17 records, 15 scored transactions, four of six loans repaid on time. Grade B, 88.2%. [Inspect the first late repayment](https://www.explorer-testnet.me/en-US/transactions/1A2F79C73D3709699357AD60F77AD48E7F0C5655285A077DE5AB4C1BEAC330EE?netType=hub) |
-| Order | `261b1a29-6807-407e-8a4e-58bcbc50bd7d`, quoted at 0.01 test USDC |
-| x402 settlement | [Base Sepolia transfer](https://sepolia.basescan.org/tx/0xc1cbc97065ce4e8e130e53e09d327b0f8ceacd59f19c8c0e4d88bd484455e3b5), block 74,192,667, log 13. Two public RPC endpoints confirmed the transfer. |
-| Issuance | 2026-12-20T09:53:24.873Z · signed package checked against the saved quote · active at pickup |
-| Delivery | The buyer acknowledged receipt. The browser retrieved identical HTML and PDF files again. The original PDF passed verification and an altered copy failed. |
+[Final source and evidence](https://github.com/3956ray/Spec2Ship/tree/d3debccb816902cfdce1b1577529702380f02f16) · [Hosted build](https://github.com/3956ray/Spec2Ship/tree/6a25bce57707fd1752e3b96fd6463f111a02dfd0) · [Local procurement lab](../docs/risk-passport/institutional-checkout.md#try-a-purchase) · [Hosted setup](../deploy/harbor/README.md)
 
-[Public run record](testnet.json) contains transaction references and file hashes. For this earlier order, Meta Earth supplied the activity records and Base Sepolia settled the report fee. The hosted service runs off-chain. The recording uses live browser captures, narrated payment summaries from the run and the separate Guardian example.
-
-## Run the deployed code
-
-[Deployed source](https://github.com/3956ray/Spec2Ship/tree/6a25bce57707fd1752e3b96fd6463f111a02dfd0) · [Institutional setup](../docs/risk-passport/institutional-checkout.md#try-a-purchase) · [Hosted demo operations](../deploy/harbor/README.md)
-
-Use Node.js 24 and Chrome or Chromium. The local lab retains its original test currency. The hosted service selects the pinned ME payment profile at container startup.
+Use Node.js 24 and Chrome or Chromium. The source revision includes the public receipt. Subsequent submission commits update the review materials.
 
 ```sh
 git clone https://github.com/3956ray/Spec2Ship.git
 cd Spec2Ship
-git checkout 6a25bce57707fd1752e3b96fd6463f111a02dfd0
+git checkout d3debccb816902cfdce1b1577529702380f02f16
 npm ci
 npm start
 ```
 
-Open [the local site](http://127.0.0.1:4173/). For a local institution use PostgreSQL 17 and the setup guide. The free hosted service can take a minute to wake up. The demo database is temporary. The recording and local examples remain available if it expires.
+Open [the local site](http://127.0.0.1:4173/). The local procurement lab uses PostgreSQL 17 and its own test currency. The hosted workbench requires an institution code and uses the ME testnet payment profile. The free service may take a minute to wake up. If the temporary database expires, reviewers can still use the recording and local examples.
 
-The public PDF omits the captain's registration identifier. The organizer copy is distributed separately.
+The public PDF omits the captain's registration identifier. The organizer copy is kept separately.
