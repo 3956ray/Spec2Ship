@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { supportedAddressRoles } from './activity-classification.ts';
-import { decodeBankMessage, lengthFields } from './hub-wire.mjs';
+import { decodeBankMessage, decodeStake, lengthFields } from './hub-wire.mjs';
+import { batchTransfer } from './batch-transfer.mjs';
 
 const bankType = '/cosmos.bank.v1beta1.MsgSend';
 const executeType = '/cosmwasm.wasm.v1.MsgExecuteContract';
@@ -54,6 +55,28 @@ function contractCall(address, message, raw, events, code, messagesInTx) {
 export function matchMessage({address, raw, message, events, code, messagesInTx}) {
   const type = message['@type'];
   if (raw.type !== type) throw Error('Decoded type does not match signed bytes');
+  const withdrawal = type === '/metaearth.wstaking.MsgWithdrawFixedDeposit';
+  if (withdrawal || type === '/cosmos.staking.v1beta1.MsgDelegate') {
+    const decoded = decodeStake(raw.bytes, withdrawal);
+    if (!isDeepStrictEqual(message, {'@type':type, ...decoded})) throw Error('Stake differs from raw payload');
+    if ((withdrawal ? decoded.account : decoded.delegator_address) !== address) return null;
+    const relevant = events.filter(e => e.type === (withdrawal ? 'fixed_withdraw' : 'delegate'));
+    const attributes = relevant[0]?.attributes ?? [];
+    const fields = new Map(attributes.map(a => [a.key, a.value]));
+    const matched = relevant.length === 1 && attributes.length === fields.size && (withdrawal
+      ? fields.get('account') === address && fields.get('id') === decoded.id
+      : fields.get('sender') === address && /^[1-9]\d*$/.test(decoded.amount.amount) &&
+        fields.get('amount') === decoded.amount.amount + decoded.amount.denom &&
+        Boolean(fields.get('validator')) && (!decoded.validator_address || fields.get('validator') === decoded.validator_address));
+    return {
+      row:{category:'staking',action:withdrawal ? '取回定期质押' : '委托质押',
+        roles:[withdrawal ? '质押账户' : '委托质押账户'],outcome:outcome(code,matched,messagesInTx),amounts:[]},
+      evidence:{message:decoded,events:relevant},
+    };
+  }
+  if (type === '/cosmos.bank.v1beta1.MsgMultiSend') {
+    return batchTransfer({address,raw,message,events,code,messagesInTx});
+  }
   if (type === executeType) return contractCall(address, message, raw, events, code, messagesInTx);
   if (type === bankType) {
     const expected = decodeBankMessage(raw.bytes);

@@ -579,6 +579,11 @@
     const intakeBtn = node('a', '核对新主体（采集目录外地址）↗', 'btn btn-emerald');
     intakeBtn.href = './intake.html';
     el.emptyActions.append(intakeBtn);
+    if (/^me1[a-z0-9]+$/.test(queryText)) {
+      const history = node('a', '查这个地址的历史行为', 'btn');
+      history.href = './activity.html#' + encodeURIComponent(queryText);
+      el.emptyActions.prepend(history);
+    }
 
     if (state.catalog && state.catalog.reports.length) {
       const defEntry =

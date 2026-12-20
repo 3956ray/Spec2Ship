@@ -28,7 +28,7 @@ async function queryFrom(req) {
 }
 
 /** A fixed upstream and bounded request lifetime for loopback read-only operations. */
-export function createReadOnlyHandler({ node = process.env.SPEC2SHIP_ME_NODE, maxConcurrent = 2, timeoutMs = 30_000, request = fetch },
+export function createReadOnlyHandler({ node = process.env.SPEC2SHIP_ME_NODE, maxConcurrent = 2, timeoutMs = 30_000, request = fetch, remember },
     { collect, validate, capabilities = {}, invalidInput, unavailable }) {
   let nodeHost = null;
   if (node) {
@@ -56,9 +56,9 @@ export function createReadOnlyHandler({ node = process.env.SPEC2SHIP_ME_NODE, ma
     try {
       const input = await Promise.race([queryFrom(req), deadline]);
       validate(input);
-      const result = await Promise.race([collect({ ...input, node, request: (url, init) =>
+      const result = await Promise.race([collect({ ...input, node, signal:controller.signal, request: (url, init) =>
         request(url, { ...init, signal: AbortSignal.any([controller.signal, init.signal]) }) }), deadline]);
-      send(res, 200, { reportText: JSON.stringify(result.report, null, 2) + '\n', evidenceText: result.evidence.toString('utf8') });
+      send(res, 200, { ...remember?.(result), reportText: JSON.stringify(result.report, null, 2) + '\n', evidenceText: result.evidence.toString('utf8') });
     } catch (error) {
       const reason = error.message;
       if (reason === 'origin') send(res, 403, { error: '请从同一工作台发起查询。' });

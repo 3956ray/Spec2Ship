@@ -10,6 +10,7 @@
   const pageSize = 20;
   const urls = [];
   let enabled = false;
+  let sampleScore;
   let maxBlocks = 30;
   let requestNumber = 0;
   let pending = null;
@@ -33,6 +34,7 @@
     requestNumber++;
     pending?.abort();
     pending = null;
+    field('cancel').hidden = true;
     field('run').disabled = !enabled;
     field('results').hidden = true;
     field('downloads').replaceChildren();
@@ -48,6 +50,30 @@
     return link;
   }
 
+  function checkBatch(row, record, address) {
+    if (row.messageType !== '/cosmos.bank.v1beta1.MsgMultiSend') {
+      if (row.outputs !== undefined) throw Error('非批量消息包含额外输出。');
+      return;
+    }
+    const isSender = record.inputs.length === 1 && record.inputs[0].address === address;
+    const relevant = record.outputs.map((output, outputIndex) => ({...output, outputIndex}))
+      .filter(output => isSender || output.address === address);
+    if (JSON.stringify(row.outputs) !== JSON.stringify(relevant)) {
+      throw Error('批量收付的地址、金额或输出序号与证据不符。');
+    }
+    const totals = new Map();
+    if (row.outcome === 'confirmed') {
+      if (record.code !== 0 || record.inputs.length !== 1 || !relevant.length) throw Error('批量收付缺少确认依据。');
+      for (const output of relevant) {
+        for (const {denom, amount} of output.coins) {
+          totals.set(denom, (totals.get(denom) ?? 0n) + BigInt(amount));
+        }
+      }
+    }
+    const expected = Array.from(totals, ([denom, n]) => ({denom, amount:String(n)}));
+    if (JSON.stringify(row.amounts) !== JSON.stringify(expected)) throw Error('批量收付的合计与证据不符。');
+  }
+
   async function readReport(bundle, query) {
     if (typeof bundle?.reportText !== 'string' || typeof bundle.evidenceText !== 'string') {
       throw Error('本次查询缺少报告或对应证据。');
@@ -57,9 +83,14 @@
     const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(bundle.evidenceText));
     const digest = Array.from(new Uint8Array(bytes), value => value.toString(16).padStart(2, '0')).join('');
     const c = report.coverage;
+    const indexed = c?.mode === 'index';
+    if (c?.mode && JSON.stringify(source.coverage) !== JSON.stringify(c)) throw Error('采集范围与证据不一致。');
+    if (indexed && (source.discovery?.snapshot?.height !== c.throughHeight ||
+        source.discovery.snapshot.network !== report.network || c.fromHeight !== 1 ||
+        !source.discovery.indexes?.length)) throw Error('历史快照与报告不一致。');
     if (report.sources?.length !== 1 || report.sources[0].sha256 !== digest || report.subject?.kind !== 'address' ||
         !Array.isArray(report.activities) || !c || !Number.isSafeInteger(c.fromHeight) ||
-        !Number.isSafeInteger(c.throughHeight) || c.blocksRead !== c.throughHeight - c.fromHeight + 1) {
+        !Number.isSafeInteger(c.throughHeight) || (!indexed && c.blocksRead !== c.throughHeight - c.fromHeight + 1)) {
       throw Error('报告摘要或区块范围与证据不一致。');
     }
     if (source.network !== report.network || source.address !== report.subject.value ||
@@ -68,8 +99,15 @@
     const manifests = new Map();
     let scannedMessages = 0;
     for (const [i, block] of source.blocks.entries()) {
-      if (block.height !== c.fromHeight + i || block.network !== report.network || !Array.isArray(block.manifest) ||
-          (i && block.parentHash !== source.blocks[i - 1].blockHash)) throw Error('证据中的区块序列不连续。');
+      const previous = source.blocks[i - 1];
+      const date = new Date(block.time).toISOString().slice(0,10);
+      if ((!indexed && block.height !== c.fromHeight + i) || block.network !== report.network ||
+          !Number.isSafeInteger(block.height) || block.height < c.fromHeight || block.height > c.throughHeight ||
+          (c.fromDate && date < c.fromDate) || (c.throughDate && date > c.throughDate) ||
+          !Array.isArray(block.manifest) || (previous && previous.height >= block.height) ||
+          (previous && previous.height + 1 === block.height && block.parentHash !== previous.blockHash)) {
+        throw Error('证据中的区块序列与报告不符。');
+      }
       for (const tx of block.manifest) {
         if (manifests.has(tx.hash) || !Array.isArray(tx.messageTypes)) throw Error('交易清单缺失或重复。');
         manifests.set(tx.hash, {height: block.height, types: tx.messageTypes});
@@ -78,10 +116,13 @@
     }
     if (manifests.size !== c.transactionsRead || scannedMessages !== c.messagesRead) throw Error('区块清单与报告总数不一致。');
     const excerpts = new Map(source.matches.map(match => [match.txHash + '/' + match.messageIndex, match]));
-    if (query && (report.subject.value !== query.address || c.fromHeight !== query.fromHeight || c.throughHeight !== query.throughHeight)) {
+    if (query && (report.subject.value !== query.address || indexed !== (query.fromHeight === undefined) ||
+        (!indexed && (c.fromHeight !== query.fromHeight || c.throughHeight !== query.throughHeight)) ||
+        query.fromDate !== c.fromDate || query.throughDate !== c.throughDate)) {
       throw Error('返回的主体或区块范围与查询条件不一致。');
     }
     const transactions = new Set(), messages = new Set();
+    let confirmedOutputs = 0;
     for (const row of report.activities) {
       if (!categories.has(row.category) || !outcomes.has(row.outcome) || !Array.isArray(row.roles) ||
           !Array.isArray(row.amounts) || !Number.isSafeInteger(row.height) ||
@@ -93,10 +134,13 @@
       const record = excerpts.get(row.txHash + '/' + row.messageIndex);
       if (tx?.height !== row.height || tx.types[row.messageIndex] !== row.messageType ||
           record?.height !== row.height || record.messageType !== row.messageType) throw Error('行为记录无法对应到区块和回执。');
+      checkBatch(row, record, source.address);
+      if (row.category === 'funds' && row.outcome === 'confirmed') confirmedOutputs += row.outputs?.length ?? 1;
       transactions.add(row.txHash);
       messages.add(row.txHash + '/' + row.messageIndex);
     }
-    if (transactions.size !== c.matchedTransactions || messages.size !== c.matchedMessages ||
+    if ((c.mode && confirmedOutputs !== c.confirmedOutputs) ||
+        messages.size !== report.activities.length || excerpts.size !== messages.size || transactions.size !== c.matchedTransactions || messages.size !== c.matchedMessages ||
         !Number.isSafeInteger(c.transactionsRead) || !Number.isSafeInteger(c.messagesRead) ||
         c.transactionsRead < c.matchedTransactions || c.messagesRead < c.matchedMessages) {
       throw Error('报告中的汇总数量与行为明细不一致。');
@@ -113,6 +157,18 @@
     if (row.amounts.length) {
       const amounts = row.amounts.map(coin => BigInt(coin.amount).toLocaleString('en-US') + ' ' + coin.denom);
       details.append(element('p', '确认结算 · ' + amounts.join('、')));
+    }
+    if (row.outputs?.length) {
+      const list = element('details');
+      list.append(element('summary', '相关输出 ' + row.outputs.length + ' 项 · ' +
+        (row.outcome === 'confirmed' ? '已与回执核对' : '仅显示消息内容，未确认到账')));
+      const panel = element('div', '', 'batch');
+      for (const output of row.outputs) {
+        panel.append(element('p', '#' + output.outputIndex + '　' + output.address + '　' +
+          output.coins.map(c => c.amount + ' ' + c.denom).join(' + '), 'mono'));
+      }
+      list.append(panel);
+      details.append(list);
     }
     details.append(element('p', '区块 ' + row.height.toLocaleString('en-US') + ' · 消息序号 ' + row.messageIndex, 'detail'));
     details.append(element('p', row.messageType, 'mono'));
@@ -135,7 +191,11 @@
   }
 
   function renderRecords() {
-    const rows = currentRows.filter(row => selectedCategory === 'all' || row.category === selectedCategory);
+    const term = field('filter').value.trim().toLowerCase();
+    const rows = currentRows.filter(row => (selectedCategory === 'all' || row.category === selectedCategory) &&
+      (!term || [row.txHash,row.action,row.messageType,field('subject').textContent,row.excerpt.message?.to_address,
+        row.excerpt.message?.from_address,row.excerpt.sender,row.excerpt.contract,...(row.excerpt.inputs ?? []).map(i=>i.address),
+        ...(row.outputs ?? []).map(o=>o.address)].some(x => x?.toLowerCase().includes(term))));
     const visible = rows.slice(0, visibleCount);
     field('selection').textContent = rows.length ? '已显示 ' + visible.length + ' / ' + rows.length + ' 条行为' : '本次扫描及规则范围内没有命中。';
     field('records').replaceChildren(...visible.map(activityRow));
@@ -154,15 +214,33 @@
     const c = report.coverage;
     currentRows = report.activities.map(row => ({...row, excerpt: excerpts.get(row.txHash + '/' + row.messageIndex)}));
     selectedCategory = 'all';
+    field('filter').value = '';
     visibleCount = pageSize;
     field('report-heading').textContent = sample ? '已采集的主网付款样本' : '本次地址行为';
     field('subject').textContent = report.subject.value;
     field('range').dataset.network = report.network;
     field('range').textContent = report.network + ' · 区块 ' + c.fromHeight.toLocaleString('en-US') + ' 至 ' + c.throughHeight.toLocaleString('en-US');
+    if (c.mode === 'index') {
+      const dates = c.fromDate || c.throughDate ? (c.fromDate || '链起点') + ' 至 ' + (c.throughDate || '本次快照') + '（UTC）' : '全部历史索引';
+      field('range').textContent = report.network + ' · ' + dates + ' · 快照区块 ' + c.throughHeight.toLocaleString('en-US') + ' · ' + report.cutoffTime;
+    }
+    const score=sample?sampleScore:bundle.score;
+    const visible=score?.evidenceSha256===report.sources[0].sha256;
+    field('execution-score').hidden=!visible;
+    if(visible){
+      field('score-value').textContent='地址执行分　'+(score.points??'—')+' / 100　·　'+score.label;
+      field('score-text').textContent=['主动交易按哈希去重', '成功 '+score.successes+' / '+score.total+' 笔',
+        '待核 '+score.pending+' 笔',...score.flags,'仅供观察执行结果'].join(' · ');
+    }
+    const confirmed = currentRows.filter(x => x.outcome === 'confirmed').length;
+    const failed = currentRows.filter(x => x.outcome === 'failed').length;
+    const unknown = currentRows.length - confirmed - failed;
+    field('quality').textContent = (c.partial ? '部分结果 · ' : '') + '已核实 ' + confirmed + ' 条 · 失败 ' + failed +
+      ' 条 · 待核 ' + unknown + ' 条' + (c.confirmedOutputs == null ? '' : ' · 已核实收付输出 ' + c.confirmedOutputs + ' 项');
     field('tx-count').textContent = c.matchedTransactions;
     field('msg-count').textContent = c.matchedMessages;
     field('action-count').textContent = currentRows.length;
-    field('coverage').textContent = '连续读取 ' + c.blocksRead + ' 个区块，共 ' + c.transactionsRead + ' 笔交易、' + c.messagesRead + ' 条顶层消息。上述命中数仅计该地址可识别的角色。';
+    field('coverage').textContent = (c.mode === 'index' ? '实际核对索引命中的 ' : '连续读取 ') + c.blocksRead + ' 个区块，共 ' + c.transactionsRead + ' 笔交易、' + c.messagesRead + ' 条顶层消息。上述命中数仅计该地址可识别的角色。';
     field('digest').textContent = report.sources[0].sha256;
     field('rule-version').textContent = report.ruleVersion;
     field('limits').replaceChildren(...report.limitations.map(text => element('li', text)));
@@ -180,7 +258,34 @@
     renderRecords();
     field('downloads').replaceChildren(download('report.json', '下载报告 JSON', bundle.reportText),
       download('activity.json', '下载采集证据 JSON', bundle.evidenceText));
-    notice('已核对证据摘要、区块范围和命中计数。客户授权额度与任务履约须另行举证。');
+    if(bundle.previewToken) {
+      const button=element('button','生成试阅 HTML 与 PDF');
+      button.type='button';
+      const target=element('div','','actions');
+      const seq=requestNumber;
+      button.onclick=async()=>{
+        button.disabled=true;
+        button.textContent='正在核对并生成…';
+        try {
+          const response=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},
+            body:JSON.stringify({token:bundle.previewToken}),redirect:'error'});
+          const pair=await response.json();
+          if(seq!==requestNumber)return;
+          if(!response.ok)throw Error(pair.error);
+          const links=['html','pdf'].map(ext=>{
+            const bytes=Uint8Array.from(atob(pair[ext]),c=>c.charCodeAt(0));
+            const url=URL.createObjectURL(new Blob([bytes],{type:ext==='pdf'?'application/pdf':'text/html'}));
+            urls.push(url);
+            const link=element('a','下载 '+ext.toUpperCase());
+            link.href=url;link.download='指定地址风险护照.'+ext;return link;
+          });
+          target.replaceChildren(...links,download('trust.json','内部核验清单',JSON.stringify(pair.trust,null,2)));
+          button.remove();
+        }catch(e){button.disabled=false;button.textContent='重新生成试阅件';target.textContent=e.message}
+      };
+      field('downloads').append(button,element('p','本机试阅 · 临时签名。请将 HTML 与 PDF 原名存入同一文件夹。内部核验清单须另行保管。','rule'),target);
+    }
+    notice(c.partial ? '部分结果 · ' + report.limitations[0] : '已核对证据摘要、区块范围和命中计数。仅反映可核实的链上行为。', c.partial);
     field('results').hidden = false;
   }
 
@@ -191,14 +296,22 @@
       const bundle = window.activitySample;
       const result = await readReport(bundle);
       if (sequence !== requestNumber) return;
-      field('address').value = result.report.subject.value;
-      field('first').value = result.report.coverage.fromHeight;
-      field('last').value = result.report.coverage.throughHeight;
+      if (!field('address').value) field('address').value = result.report.subject.value;
       render(bundle, result, true);
     } catch (error) { if (sequence === requestNumber) notice(error.message, true); }
   }
 
+  function changeScope() {
+    for (const id of ['first','last','from-date','through-date']) {
+      const input = field(id);
+      input.disabled = field('mode').value !== (id.endsWith('date') ? 'dates' : 'blocks');
+      input.parentElement.hidden = input.disabled;
+    }
+  }
+  field('filter').addEventListener('input', () => { visibleCount=pageSize; renderRecords(); });
+  field('cancel').addEventListener('click', () => { clearResult(); notice('已取消本次查询。'); });
   field('query').addEventListener('input', () => {
+    changeScope();
     clearResult();
     notice('查询条件已更改。');
   });
@@ -207,14 +320,27 @@
     if (!enabled) return;
     clearResult();
     const sequence = requestNumber;
-    const query = {address: field('address').value.trim(), fromHeight: Number(field('first').value), throughHeight: Number(field('last').value)};
-    if (query.throughHeight < query.fromHeight || query.throughHeight - query.fromHeight >= maxBlocks) {
-      notice('请选择 1 至 ' + maxBlocks + ' 个连续区块，截止区块须等于或晚于起始区块。', true);
-      return;
+    const query = {address: field('address').value.trim()};
+    const mode = field('mode').value;
+    if (mode === 'blocks') {
+      query.fromHeight = Number(field('first').value);
+      query.throughHeight = Number(field('last').value);
+      if (query.throughHeight < query.fromHeight || query.throughHeight - query.fromHeight >= maxBlocks) {
+        notice('逐块复查须选择 1 至 ' + maxBlocks + ' 个连续区块。', true);
+        return;
+      }
+    } else if (mode === 'dates') {
+      if (field('from-date').value) query.fromDate = field('from-date').value;
+      if (field('through-date').value) query.throughDate = field('through-date').value;
+      if ((!query.fromDate && !query.throughDate) || (query.fromDate && query.throughDate && query.fromDate > query.throughDate)) {
+        notice('请至少填写一个日期，起始日期不得晚于截止日期。', true);
+        return;
+      }
     }
+    field('cancel').hidden = false;
     field('run').disabled = true;
     pending = new AbortController();
-    notice('正在核对区块与回执…');
+    notice(mode === 'blocks' ? '正在逐块核对交易与回执…' : '正在检索历史索引并核对区块与回执，地址活跃时可能需要几分钟…');
     try {
       const response = await fetch('/api/activity', {method:'POST', headers:{'content-type':'application/json'},
         body:JSON.stringify(query), signal:pending.signal, redirect:'error'});
@@ -225,7 +351,7 @@
     } catch (error) {
       if (sequence === requestNumber) notice(error.message, true);
     } finally {
-      if (sequence === requestNumber) { pending = null; field('run').disabled = !enabled; }
+      if (sequence === requestNumber) { pending = null; field('cancel').hidden = true; field('run').disabled = !enabled; }
     }
   });
   async function connect() {
@@ -234,16 +360,23 @@
       try {
         const response = await fetch('/api/activity', {cache:'no-store',redirect:'error'});
         const config = await response.json();
-        enabled = response.ok && config.enabled === true && typeof config.nodeHost === 'string' && Number.isSafeInteger(config.maxBlocks) && config.maxBlocks > 0;
+        sampleScore=config.sampleScore;
+        enabled = response.ok && config.history === true && config.enabled === true && typeof config.nodeHost === 'string' && Number.isSafeInteger(config.maxBlocks) && config.maxBlocks > 0;
         if (enabled) { maxBlocks = config.maxBlocks; host = config.nodeHost; }
       } catch { enabled = false; }
     }
     field('run').disabled = !enabled;
     field('service').textContent = enabled
-      ? '每次最多 ' + maxBlocks + ' 个区块。提交后将通过 ' + host + ' 读取指定区块。'
+      ? '查询将向 ' + host + ' 提交该地址，仅读取公开记录。'
       : '实时节点未启用。可离线查看已采集的主网付款样本。';
   }
   field('sample').addEventListener('click', showSample);
-  void showSample();
+  if (/^#me1[a-z0-9]+$/.test(location.hash)) field('address').value = location.hash.slice(1);
+  changeScope();
+  if(location.protocol!=='file:'){
+    fetch(field('example').href,{method:'HEAD',redirect:'error'}).then(res=>{
+      if(res.ok&&res.headers.get('content-type')?.startsWith('text/html'))field('example').hidden=false;
+    }).catch(()=>{});
+  }
   void connect();
 })();
