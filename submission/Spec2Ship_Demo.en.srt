@@ -1,0 +1,137 @@
+1
+00:00:00,000 --> 00:00:06,168
+A repayment can succeed on the blockchain and still arrive late. How can a lender tell?
+
+2
+00:00:06,208 --> 00:00:12,252
+Risk Passport helps lending teams and their agents
+check what happened at a Meta Earth address.
+
+3
+00:00:12,292 --> 00:00:19,335
+Choose a borrowing history from Rillo, or inspect
+a payment decision from the ME Guardian vault.
+
+4
+00:00:19,375 --> 00:00:26,002
+Here is the institutional workbench. We have signed in as the buyer for a test institution.
+
+5
+00:00:26,042 --> 00:00:32,127
+Choose a live lookup and enter the borrower’s address. This is the address under review.
+
+6
+00:00:32,167 --> 00:00:38,668
+The service reads the Rillo records on the ME Hub testnet and checks their source transactions.
+
+7
+00:00:38,708 --> 00:00:45,793
+We found 17 records. Check the address and the observation time before asking for a quote.
+
+8
+00:00:45,833 --> 00:00:53,460
+Enter a case number and choose x402. This report costs one hundredth of a test USDC.
+
+9
+00:00:53,500 --> 00:00:59,793
+Download the signed quote. It ties this price and this address to one version of the report.
+
+10
+00:00:59,833 --> 00:01:05,835
+Confirm the order. Delivery stays locked until the service can verify the payment.
+
+11
+00:01:05,875 --> 00:01:15,335
+The buyer agent receives an HTTP 402 challenge. It checks the
+order, the network and the recipient against the saved quote.
+
+12
+00:01:15,375 --> 00:01:24,960
+The institution signs locally. The facilitator settles the payment
+on Base Sepolia. This is the actual testnet transaction.
+
+13
+00:01:25,000 --> 00:01:32,252
+The agent checks the issuer’s signature and both
+files. A second node also confirms the transfer.
+
+14
+00:01:32,292 --> 00:01:39,835
+Back in the workbench, the order now shows paid and
+received. The agent has already acknowledged delivery.
+
+15
+00:01:39,875 --> 00:01:46,210
+We can collect the same files again. We compared both downloads and confirmed they match.
+
+16
+00:01:46,250 --> 00:01:53,085
+Open the delivered report. The address earned a B, with a score of 88.2 percent.
+
+17
+00:01:53,125 --> 00:01:59,460
+The borrower repaid four of six loans on time. The other two lowered the repayment score.
+
+18
+00:01:59,500 --> 00:02:06,168
+The authorization history shows when the credit line
+was offered and when the borrower accepted the terms.
+
+19
+00:02:06,208 --> 00:02:12,835
+Open All transactions. Each record links back to the underlying transaction on Meta Earth.
+
+20
+00:02:12,875 --> 00:02:19,210
+Search for T11. The payment succeeded, but the borrower repaid loan twelve late.
+
+21
+00:02:19,250 --> 00:02:25,210
+Expand the row to see the payer, the original loan reference and the transaction hash.
+
+22
+00:02:25,250 --> 00:02:34,502
+Now look at T13. The protocol blocked a loan request during
+a credit freeze. That block did not lower the execution score.
+
+23
+00:02:34,542 --> 00:02:42,293
+A reviewer can open the HTML offline, choose Verification and select the accompanying PDF.
+
+24
+00:02:42,333 --> 00:02:50,418
+First we select a modified copy. The signature check
+fails, so the reviewer knows to request the original.
+
+25
+00:02:50,458 --> 00:02:58,335
+Now select the original. The files match. The institution
+checks current validity separately with the issuer.
+
+26
+00:02:58,375 --> 00:03:04,502
+The Guardian sample asks a different question. Did the vault follow the payment rules?
+
+27
+00:03:04,542 --> 00:03:11,585
+All three requests succeeded on-chain. Only one moved funds. The vault blocked the other two.
+
+28
+00:03:11,625 --> 00:03:20,293
+In the second request, the recipient changed. Compare the
+approved and requested addresses to see why the vault intervened.
+
+29
+00:03:20,333 --> 00:03:27,168
+The third request arrived after the authorization
+was revoked. The signing time remains unknown.
+
+30
+00:03:27,208 --> 00:03:35,918
+These three selected scenarios matched expectations. They tell
+us how the vault responded, without assigning an agent grade.
+
+31
+00:03:35,958 --> 00:03:44,335
+Try both examples on the public site. Follow a transaction,
+check the decision and verify the report yourself.
