@@ -125,12 +125,237 @@
 ### LE-007 公開鏈上行為報告須以可核實的地址活動作為主結論
 - key: public-activity-report-scope
 - area: dev
-- status: candidate
-- seen: 1
-- seen_on: [2026-12-11]
-- rule: 公開地址報告以鏈上收付及證據範圍為首頁結論，未評估委託履約時只標示評估範圍。
+- status: promotion_pending
+- seen: 2
+- seen_on: [2026-12-11, 2026-12-14]
+- rule: 以地址的四類可核實行為及證據範圍為主，涵蓋 Agent 使用的地址。收付對賬只作示例。
 - cause: 將可選的委託執行評級設為每份公開報告的顯著欄位。
 - evidence:
   - 2026-12-11 單地址樣本已核實收付，但待評級和補件說明使公開報告看似尚未完成。
-- check: 客戶交付測試核對摘要與觀察數據，並排除未啟用的評級欄位。
+  - 2026-12-14 黑客松演示偏向比較 Excel，未突出 Agent 地址的行為評估及跨應用核驗。
+- check: 客戶交付測試核對摘要與觀察數據，並排除未啟用的評級欄位。P12 的 tests/assessment.test.mjs 與 tests/assessment-ui.test.mjs 另核對主動分母、共享地址及無證明時的範圍。
+- promoted_to: null
+
+### LE-008 分清查不到地址與沒有付款
+- key: nested-payments-coverage
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-13]
+- rule: 批次核對必須分別計交易、消息與付款輸出，未支援的付款結構標為未覆蓋。
+- cause: 頂層字段匹配看不到 MsgMultiSend 的 inputs 和 outputs 中的地址。
+- evidence:
+  - 2026-12-13 ME Hub 區塊 14268260 的一條批量消息含 300 個付款輸出。以付款地址查詢該塊時零命中。
+- check: 與區塊 13750341 的多條 MsgSend 對照，逐筆檢查付款輸出和入帳事件。
+- promoted_to: null
+
+### LE-009 舊版消息解碼失敗不能吞掉同頁的可讀交易
+- key: historical-index-decode
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-14]
+- rule: 歷史索引整頁遇到舊版解碼錯誤時逐項重讀，保留未解碼位置並標示部分結果。
+- cause: 節點無法解析某個舊消息類型時會拒絕整頁交易。
+- evidence:
+  - 2026-12-14 以區塊 16477022 的質押案例反查，十筆一頁的發起人索引失敗，單筆第一頁回傳總數 39。
+- check: 在兩筆有效交易中間插入不可解碼記錄，確認前後兩筆均保留且缺口可查。
+- promoted_to: null
+
+### LE-010 動態採集與重播應用相同的凍結格式
+- key: freeze-optional-date
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-14]
+- rule: 首次核驗前先以實際簽署的 JSON 形狀固定可選欄位。
+- cause: 未指定日期的採集物件有 undefined，序列化後該鍵不存在。
+- evidence:
+  - 2026-12-14 主網 14268260 的檔案重播通過，直接產出時誤判範圍差異。
+- check: 同一證據以記憶體與 JSON 重讀兩種方式生成，覆蓋應相同，修改有效高度應被拒絕。
+- promoted_to: null
+
+### LE-011 執行等級與資料覆蓋分列
+- key: grade-coverage-separation
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-15]
+- rule: 可評級樣本直接列出分數與等級，缺口另列。
+- cause: 原展示把覆蓋狀態混入分檔結果。
+- evidence:
+  - 2026-12-15 P13 部分覆蓋樣本的等級用語需更正。
+- check: HTML、PDF、工作台與復算結果均直接列示等級，保留缺口統計。
+- promoted_to: null
+
+### LE-012 客戶報告正文用業務語言，技術診斷收進可展開核驗詳情
+- key: customer-report-plain-language
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-15]
+- rule: 客戶版 PDF 與 HTML 默認視圖只展示業務結論、評分依據、缺口影響與查驗指引；原始檢索字段、節點地址、規則版本串、64 位摘要與原始回執僅放在需主動展開的技術核驗詳情，且非 Agent 報告不顯示 Agent 歸因術語。
+- cause: 上一版把 7 行索引查詢字段、節點 IP、分頁診斷和程序類型直接排進客戶 PDF 與默認列表，業務買家難以閱讀。
+- evidence:
+  - 2026-12-15 P13 機構版客戶閱讀驗收退回，01 與 03 第二頁暴露 message.sender 等檢索欄位且摘要數字關係不直觀。
+- check: 檢查四組 PDF 全文與 HTML 默認可見文本不含原始字段、IP、規則版本串、SHA-256 與 64 位哈希；HTML 展開技術核驗詳情後仍保留精確缺口、原始證據與驗簽能力。
+- promoted_to: null
+
+### LE-013 客戶摘要以三張數字卡呈現交易概況
+- key: customer-report-summary-cards
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-15]
+- rule: 首頁先說一句執行結果，沿用機構版三張數字卡。按交易去重，區分主動操作、收款及其他被動參與，批量明細單獨標項數。分數、等級和截止時間各顯示一次，細分類與資料缺口詳情分別放在評估和範圍頁。
+- cause: 一段長句重複護照卡與分類細節，提示段又重複評級與覆蓋範圍。
+- evidence:
+  - 2026-12-15 P13 客戶閱讀版摘要驗收退回，用戶選擇原版三卡呈現 19 筆交易、16 筆主動操作和 3 筆收款。
+- check: 對照 HTML 與 PDF 第一頁，確認三卡統計、分數和範圍，核對明細與原證據。
+- promoted_to: null
+
+### LE-014 按交易所在区块查实际授权合约和结果
+- key: agent-registry-at-event
+- area: research
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-18]
+- rule: 从目标合约在交易时使用的授权来源回查，分开记录发起动作、有效权限与业务事件。
+- cause: 套用当前平台注册表会与旧金库的实际地址不符，方法名也可能与最终执行结果不同。
+- evidence:
+  - 2026-12-18 历史金库返回另一授权表 [S-0057] [S-0058] [S-0061]。Rillo 的标记违约请求触发自动还款 [S-0060]。
+- check: 对账签名人、转发人、目标合约、实际授权表、事件及其顺序。历史状态不可用时保留未核实。
+- promoted_to: null
+
+### LE-015 放行比例不能用于评价策略正确性或 Agent 决策
+- key: policy-outcome-vs-agent
+- area: research
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-18]
+- rule: 先固定对象、可归因操作、观察范围和独立于回执的规则预期，再判断是否正确。没有预期的记录只报告事实。
+- cause: 将正确拒绝与误拒混入同一个未付款计数，导致全部放行反而得到最高值。
+- evidence:
+  - 2026-12-18 ME Guardian 的正常付款、改址拒付和撤权拒付均符合三个指定测试场景的预期。Rillo 冻结拒借也符合演示设计。[S-0057] [S-0066] [S-0054]
+- 2026-12-18 已在 P17 使用独立的场景匹配、地址分母及版本复算。回归入口为 `tests/protocol-behavior.test.mjs`。[S-0066] [S-0057] [S-0054]
+- check: 用同一组期望对照按规则处理、全部放行和全部拒绝，分别检查误放和误拒。另测未知预期、延迟提交和缺少 Agent 见证。
+- promoted_to: null
+
+### LE-016 同额到账可能对应不同订单
+- key: payment-order-attribution
+- area: research
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-18]
+- rule: 入账前分别核对唯一的资金流和订单绑定，凭收付双方及金额无法唯一归单时转入待认领。
+- cause: 回执能证明转账结果，缺少有效订单引用就无法判断具体购买意图。
+- evidence:
+  - 2026-12-18 在同一份主网快照中，T15 和 T16 的付款方、收款方及金额完全相同，交易哈希各异。样本只用于复查归单条件。[S-0038]
+- check: 对两个同额订单交换到账顺序，再重放同一输出，要求无引用不自动归单，同一输出不可核销两次。
+- promoted_to: null
+
+### LE-017 外部技能的稀疏检出与项目文档隔离
+- key: isolate-upstream-checkout
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-19]
+- rule: 更新 pstack 前先将比对用的上游检出放在项目树外，仓库中只保留版本指针、已选技能和许可证。
+- cause: 本地链接检查会扫描忽略目录里的 Markdown，稀疏检出的上游首页引用了未下载的其他插件。
+- evidence:
+  - 2026-12-19 总验收的 knowledge.log 指向本轮比对副本中的第三方 README 链接。
+- check: 在项目外比对上游，运行 `python3 scripts/kb_lint.py`，不应出现上游检出路径。
+- promoted_to: null
+
+### LE-018 按付款授权找回交易须限制区块窗口
+- key: x402-recovery-log-window
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-19]
+- rule: 逐页检索授权事件，游标仅越过已最终确认且成功查完的区块。节点查询失败时保留待核。
+- cause: 测试服务按交易号回查正常，模拟掉线未覆盖公网节点对事件查询跨度的限制。
+- evidence:
+  - 2026-12-19 Base Sepolia 实付后只保留授权标识回查。公共节点对 500 块窗口返回 HTTP 413，错误信息给出 200 块上限。
+  - 同次复验从付款前 135 块开始，每页 128 块，第二页命中原交易。回归见 `tests/commerce-proof.test.mjs`。
+- check: 从原区块之前分段查到同一笔交易及转账序号，确认无新支付。自动化用例限制窗口并覆盖已最终确认的空页。
+- promoted_to: null
+
+### LE-019 更正件沿用原观察范围与采购权益
+- key: edition-vs-observation
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-19]
+- rule: 用观察范围区分收费与更正，按同一机构、案件和已购范围合并在途采购。所有恢复入口使用相同的已见状态记录。
+- cause: 同一截止高度可包含不同付款请求，同一观察期的更正件具有不同文件摘要。单看高度或摘要都会错误划分范围。
+- evidence:
+  - 2026-12-19 独立复核发现删减 Guardian 请求、待结算时换版、恢复原单未校验历史序号三个漏测路径。工作台还需分别标注原件有效期与查询时效。
+- check: 使用 `tests/lifecycle.test.mjs` 与 `tests/commerce-db.test.mjs` 核实请求集合、待结算跨更正防重复、重启后拒绝回退。原件和更正件需按摘要分别签收。
+- promoted_to: null
+
+### LE-020 检查进度与报告截止高度分开
+- key: separate-monitor-cursor
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-19]
+- rule: 先验检查点，再推进扫描。无新行为只更新进度。撤权可独立触发通知。
+- cause: ME Guardian 最后一个付款请求与后续已查完的空窗口高度不同。按报告高度反复开始会停在同一窗口，仅跟踪付款会遗漏单独撤权。
+- evidence:
+  - 2026-12-19 监测回归分别重放空窗口、单独撤权、更新提交前中断与过期接管。
+- check: 运行 `npm run verify:monitor` 并核实原单只记一笔账，通知和版次一同恢复。
+- promoted_to: null
+
+### LE-021 金库决定必须同时出现在索引与交易回执中
+- key: decision-receipt-parity
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-19]
+- rule: 在更新游标前按区块、交易、日志位置和事件内容逐项对照，缺项时重试。
+- cause: 独立复核发现签名请求的交易哈希存在时，事件可能尚未出现在回执中。仅按哈希去重会把待核长期保留。
+- evidence:
+  - 2026-12-19 离线复现 Guardian 拒绝日志存在而回执缺失事件的情况。
+- check: `npm run verify:monitor` 同时检查空回执、内容变化、历史回查与下一轮恢复。
+- promoted_to: null
+
+### LE-022 备用入口必须重新核对网络
+- key: standby-network-checkpoint
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 切换入口时核对链号、已记录高度与区块哈希，整批重读。出现冲突时停下核实。
+- cause: 曾作为测试网候选的旧 Hub 接口返回 me-chain，实际目标为 mechain_400-1。
+- evidence:
+  - 2026-12-20 排除旧入口。只读演练在高度 5934400 交叉核对区块，逐项比较交易索引。
+- check: `npm run verify:soak` 核对传输故障可重试，身份和检查点异常不可切换。
+- promoted_to: null
+
+### LE-023 提交版按读者语言检查完整阅读路径
+- key: report-language-coverage
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 使用简短的报告标题和业务用语。提交前打开各页签、交易详情与 PDF 验证结果，检查语言与评分图例一致。
+- cause: 把内部流程名和每次计算的代入式带到了客户阅读层。
+- evidence:
+  - 2026-12-20 用户反馈要求缩短 ME Guardian 标题、精简交易详情并提供全英文提交版。
+- check: 按 english-reports.md 验证签发样本、界面、等级边界与历史签名。
+- promoted_to: null
+
+### LE-024 评分卡只显示彩色等级字母
+- key: grade-letter-only
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-20]
+- rule: 有等级时，左侧显示单个彩色字母，右侧显示百分制分数并加百分号，下方保留类别和权重。无等级时保留原因。
+- cause: 用完整说明作为徽标正文，重复标注等级。
+- evidence:
+  - 2026-12-20 用户要求将 Rillo 评分卡的 Grade B 简化为彩色 B。
+  - 2026-12-20 用户选定左侧 B、右侧 88.2% 的排版，去掉可见的 Activity score。
+- check: 检查中英文 HTML、PDF 和工作台的左右对齐、颜色、百分比与权重说明。
 - promoted_to: null

@@ -14,6 +14,18 @@ jobs:
       - run: python3 scripts/kb_lint.py
   passport:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rp_test
+          POSTGRES_DB: commerce
+          POSTGRES_PASSWORD: local_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rp_test -d commerce"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,9 +35,21 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run verify:commerce
+        env:
+          RP_DATABASE_URL: postgresql://rp_test:local_ci@127.0.0.1:5432/commerce
+      - run: npm run verify:lifecycle
+        env:
+          RP_DATABASE_URL: postgresql://rp_test:local_ci@127.0.0.1:5432/commerce
+      - run: npm run verify:monitor
+        env:
+          RP_DATABASE_URL: postgresql://rp_test:local_ci@127.0.0.1:5432/commerce
       - run: python3 .agents/skills/verify-spec2ship/scripts/drive.py
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
       - run: npm run evm:build
       - run: npm run evm:demo
+      - run: npm run release:verify
+      - run: npm run verify:pair
+      - run: npm run verify:link
