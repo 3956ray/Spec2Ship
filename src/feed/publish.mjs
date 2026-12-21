@@ -68,6 +68,7 @@ export async function publishTick(store,rpc,pins,merchant,{scan=scanStream}={}){
   let stream
   try{
     if(!(await one(db,"SELECT pg_try_advisory_lock(hashtext('rp_feed_400')) AS held")).held)return
+    if(await one(db,"SELECT 1 FROM assessment_jobs WHERE pending IS NOT NULL"))return
     stream=await one(db,'SELECT * FROM rp_stream WHERE pending IS NOT NULL')
     if(stream){
       const ctx=await anchor(rpc,pins)

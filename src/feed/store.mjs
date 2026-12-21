@@ -1,8 +1,10 @@
+import {initAssessments} from "../assessment/store.mjs"
 import {one} from '../commerce/db.mjs'
 import {ensure,signEnvelope,authenticateEnvelope} from '../commerce/proof.mjs'
 import {series,walletKey} from './model.mjs'
 
 export async function initFeed(db){
+  await initAssessments(db)
   await db.query(`CREATE TABLE IF NOT EXISTS rp_stream (
     key text PRIMARY KEY, subject text NOT NULL, checked timestamptz,
     input json, version integer NOT NULL DEFAULT 0, digest text, due timestamptz DEFAULT now(),
