@@ -24,7 +24,7 @@ export async function currentFeed(pool,signal){
   }finally{rpc.destroy()}
 }
 
-export function feedRoute(pool,read=currentFeed,timeout=17500){
+export function feedRoute(pool,read=currentFeed,timeout=17500,retain=2000){
   let active
   return async(req,res)=>{
     res.setHeader('Content-Type','application/json')
@@ -36,7 +36,8 @@ export function feedRoute(pool,read=currentFeed,timeout=17500){
       const expired=new Promise(resolve=>{timer=setTimeout(()=>{resolve(null);ctl.abort()},timeout)})
       active=Promise.race([expired,read(pool,ctl.signal)]).catch(()=>null).finally(()=>{
         clearTimeout(timer)
-        setTimeout(()=>{active=null},2000).unref()
+        if(retain)setTimeout(()=>{active=null},retain).unref()
+        else active=null
       })
     }
     const response=await active

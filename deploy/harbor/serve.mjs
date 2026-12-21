@@ -1,3 +1,4 @@
+import {assessmentRoutes} from '../../web/assessment-api.mjs'
 import {feedRoute} from '../../web/feed-api.mjs'
 import {registryRoute} from '../../web/registry-api.mjs'
 import {createServer} from 'node:http'
@@ -18,10 +19,13 @@ const store=connect({max:5})
 const merchant=await bootstrap(store,process.env)
 await initObserver(store)
 const ctx={origin,store,merchant,rail:hostedRail(store,origin,merchant,process.env.RP_ISSUER_SEED)}
+const assessments=assessmentRoutes(ctx)
+ctx.assessments=assessments
 const api=commerceApi(ctx)
 const readFeed=feedRoute(store.pool)
 const files=new Map()
 for(const path of ['home.html','institution.html','assets/portal.css','assets/institution.js',
+  'assessments.html','assets/assessments.css','assets/assessments.js',
   'feed.html','assets/feed.css','assets/feed.js',
   'registry.html','assets/registry.css','assets/registry.js','registry-evidence.json',
   'examples/guardian.html','examples/guardian.pdf','examples/rillo.html','examples/rillo.pdf']){
@@ -52,9 +56,11 @@ const server=createServer(async(req,res)=>{
     if(req.url===path){
       const slot=req.headers['x-observation-slot']
       if(req.method!=='POST'||req.headers.origin||!validDispatch(origin,slot,req.headers['x-observation-signature']))return end(403)
+      void assessments.tick()
       await dispatch(store,merchant,Number(slot))
       return end(204)
     }
+    if(req.url==='/api/assessments')return await assessments.status(req,res)
     if(req.url==='/api/feed')return await readFeed(req,res)
     if(req.url==='/api/registry')return await registryRoute(req,res)
     if(req.method==='GET'&&req.url==='/api/settlement'){
@@ -105,5 +111,6 @@ const server=createServer(async(req,res)=>{
   }
 })
 startWorker(ctx)
+setInterval(assessments.tick,30000).unref()
 server.listen(Number(process.env.PORT),'0.0.0.0',()=>console.log('HARBOR demo ready. Public quote signer',merchant.signer.address))
 process.once('SIGTERM',()=>server.close(async()=>{await store.close();process.exit(0)}))

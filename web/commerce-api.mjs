@@ -69,6 +69,7 @@ export function commerceApi(ctx){
         return action(db,g)
       })
       if(req.method==='GET'){
+        if(hostedME&&path==='/api/commerce/assessments')return send(await ctx.assessments.report(run,url.searchParams.get('id')))
         if(hostedME&&path==='/api/commerce/registry-alerts')return send(await run(viewers,(db,g)=>inbox(db,g,merchant,null,url.searchParams.get('scope')==='public-report')))
         if(path==='/api/commerce/alerts')return send(await run(viewers,(db,g)=>alerts(db,g,merchant)))
         if(path==='/api/commerce/watch'){

@@ -4,6 +4,8 @@
  * Usage: node web/serve.mjs [port]
  */
 import {feedRoute} from './feed-api.mjs';
+import {assessmentRoutes} from './assessment-api.mjs';
+const readAssessments=assessmentRoutes().status;
 const readFeed=feedRoute();
 import {registryRoute} from './registry-api.mjs';
 import { createServer } from 'node:http';
@@ -58,6 +60,7 @@ const server = createServer(async (req, res) => {
       return;
     }
     urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    if(urlPath==='/api/assessments')return await readAssessments(req,res);
     if(urlPath==='/api/feed') return await readFeed(req,res)
     if(urlPath==='/api/registry') return await registryRoute(req,res)
     if(urlPath.startsWith('/api/commerce')||urlPath.startsWith('/v2/status/')){
