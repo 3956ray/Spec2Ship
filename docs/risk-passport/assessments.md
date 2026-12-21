@@ -4,6 +4,27 @@
 
 An approved institution can commission a separate analysis of the approved public Rillo test account. The borrower does not need to sign that request. The service does not enroll the borrower in a public score registry. The test lender never issues a loan. The test institution demonstrates control of a provisioned account. It has no independently verified legal identity.
 
+## Testnet run on 21 December 2026
+
+[Public EVM receipts and checkpoints](assessment-run.json) · Request 1 · UTC
+
+| Event | Time | ME Hub block and transaction |
+|---|---|---|
+| Institution registry | 05:55:26 | [5,961,529](https://www.explorer-testnet.me/en-US/transactions/36B5A560DA8E992222A4313D3A9010A21D8E1499524DAF8794B12B26FF8153CE?netType=hub) |
+| Assessment oracle | 05:55:36 | [5,961,531](https://www.explorer-testnet.me/en-US/transactions/C3C1914C52256631479811B4F02C040C1194794616FB974FE7E667094615A53E?netType=hub) |
+| Lender | 05:55:45 | [5,961,533](https://www.explorer-testnet.me/en-US/transactions/6B88FFE02D1622AD24CC41FB540877FB1CEC261A0246006E25D7464CE496A2C0?netType=hub) |
+| Institution approved | 05:55:50 | [5,961,534](https://www.explorer-testnet.me/en-US/transactions/6F81FD90539D693D72FCE73902314A783D9AFBA20664A6A38B3040E43B57F647?netType=hub) |
+| Allowance for two actions | 06:03:13 | [5,961,624](https://www.explorer-testnet.me/en-US/transactions/B3FA33A3CCCE0E6E481D0774C7D6CF6E20518851916CDB97CB18D499AC92A650?netType=hub) |
+| Two actions delegated | 06:03:18 | [5,961,625](https://www.explorer-testnet.me/en-US/transactions/3A5B9C68684FF1A1ACA3FE238BE7425CC3526EC18841864C861B44EB0257F1D8?netType=hub) |
+| First request and escrow | 06:03:23 | [5,961,626](https://www.explorer-testnet.me/en-US/transactions/5E6FF1F88575F42196950B34D9676D5C39C8A8DE496FA427EB75121283412BD0?netType=hub) |
+| Rated callback and settlement | 06:03:52 | [5,961,632](https://www.explorer-testnet.me/en-US/transactions/FC16CC6C1DA0F8076D0B358F0BF1FF2D0AB1435015022A86B9A2F6A4EA80087A?netType=hub) |
+| 24-hour subscription | 06:04:32 | [5,961,640](https://www.explorer-testnet.me/en-US/transactions/91BF532FEC134DF6AB417C232C9E3543E842EE569BF2FEDB9AD9A36F93848231?netType=hub) |
+| Monitoring callback | 06:04:51 | [5,961,644](https://www.explorer-testnet.me/en-US/transactions/E94CD5E27E1272B064CA0E1D6E7E8CDF522BC450892E6BBED8B853AC09751D07?netType=hub) |
+
+The first callback reached the lender 29 seconds after the request by block time. The lending contract verified both versions and reported below threshold. The authorized client checked the signature and recomputed both private results from the original Rillo activity at the indicated source heights. The second publication followed the subscription. No change in score or new borrower activity was observed in that interval.
+
+The first two source heights were 5,961,625 and 5,961,637. The worker reads six blocks behind the Hub head. The next successful scan reached 5,961,649 at 06:05:54 UTC, after both callbacks. That last check is a service observation, not a third callback. An independent observer can compare the latest successful check in the public API while the service is available. The 24-hour subscription ends at 06:04:32 UTC on 22 December 2026. The test covers startup and repeated checks, without a full-day uptime measurement. No renewal was scheduled. The agent budget and token allowance both reached zero.
+
 ## Contract flow on Meta Earth EVM testnet, chain 400
 
 1. **P41 · Identify the buyer.** The operator grants a known consumer contract an organization ID, treasury, expiry and action budget. The treasury approves an exact RPTEST allowance to the oracle and delegates two actions to a separate test Agent. Replacing or revoking a grant invalidates its prior epoch. The institution grant lasts at most 28 days. Revoking an agent's purchasing authority does not revoke the institution's existing reports.
@@ -30,5 +51,5 @@ The existing Render service runs a 30-second timer plus signed scheduler wakeups
 Evidence and private results are sealed using a key derived from the hosted issuer seed. Preserve the original seed and database together when restoring service. Do not rotate the seed while requests are outstanding. Service recovery depends on the database, RPC, scheduler and hosted issuer. A single running region and one signer have no measured multi-region availability guarantee. The one-hour result lifetime is measured from the source block. When fresh data cannot be obtained, the result expires.
 
 - Run `npm run verify:assessment` with local PostgreSQL and Anvil. This exercises a real historical repayment, competing workers, a lost broadcast response, tenant checks, refunds and revocation.
-- Run `node scripts/assessment/verify.mjs --deployment-only` for a public deployment check. Run `npm run assessment:verify` for receipt replay after the run record is present. Historical calls require an RPC serving those blocks. Public replay can verify payments and on-chain decisions. An authorized buyer is required to reproduce the private verification.
+- Run `node scripts/assessment/verify.mjs --deployment-only` for a public deployment check. Run `npm run assessment:verify` for receipt replay after the run record is present. Historical calls require an RPC serving those blocks. During the subscription, add `-- --live` to check the current service observation against the chain and require a scan within five minutes. After expiry use the historical command alone. Public replay can verify payments and on-chain decisions. An authorized buyer is required to reproduce the private verification.
 - Run `node scripts/assessment/browser.mjs` with Chrome for the hosted mobile and desktop views. The public workbench is read-only. Deployment and purchase scripts are separate, testnet-only operator actions. Their local journals and credentials stay outside the repository.

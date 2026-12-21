@@ -1,12 +1,12 @@
 // No credentials, sends, or private address material are required for replay.
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {ContractFactory,Interface} from 'ethers'
+import {Contract,ContractFactory,Interface} from 'ethers'
 import {testnetRpc} from '../me-payment/rpc.mjs'
 import {compile} from './compile.mjs'
 import {anchor,confirmed,inspect} from '../../src/assessment/chain.mjs'
 import {meTestnet} from '../../src/commerce/me-testnet.mjs'
-import {publisher} from '../../src/feed/model.mjs'
+import {publisher,origin} from '../../src/feed/model.mjs'
 import {orgId} from '../../src/assessment/private.mjs'
 import p from '../../src/assessment/deployment.json' with {type:'json'}
 
@@ -80,7 +80,7 @@ async function verify(ctx,e){
     const {r}=await inspect(anchored,e.id)
     assert.deepEqual([Number(r.version),r.digest,Number(r.height),Number(r.outcome)],
       [i+1,v.digest,v.height,v.outcome])
-    assert(v.height>height&&v.outcome>0)
+    assert(v.height>height&&v.outcome>0&&v.version===i+1)
     assert(await oracle.verifyAssessment(id,v.digest,anchored.at))
     assert.deepEqual([...(await lender.evaluate(id,anchored.at))],[true,v.outcome===2])
     const args=[e.id,i+1,v.digest,v.height,Number(r.checkedAt),v.outcome]
@@ -90,7 +90,26 @@ async function verify(ctx,e){
     height=v.height
     prev=v.block
   }
+  const subBlock={blockTag:sub.blockNumber}
+  const asset=new Contract(p.asset,['function allowance(address,address) view returns(uint256)'],rpc)
+  assert.equal(await asset.allowance(p.payer,p.oracle,subBlock),0n)
+  assert.equal(await lender.remaining(subBlock),0n)
+  assert.equal(await oracle.used(p.lender,1,subBlock),2n)
+  // Service observations are separate from payment and callback receipts.
+  const observed=Date.parse(e.followUp.checkedAt)/1000
+  assert(e.followUp.height>height&&e.followUp.checks>=3&&observed<end&&
+    observed>(await rpc.getBlock(prev)).timestamp)
   const live=await inspect(ctx,e.id)
+  if(process.argv.includes('--live')){
+    const response=await fetch(origin+'/api/assessments',{redirect:'error',signal:AbortSignal.timeout(30000)})
+    assert.equal(response.status,200)
+    const body=await response.json(),r=body.request
+    assert(body.institutionActive&&body.oracle===p.oracle&&r.id===e.id&&r.monitoring&&live.monitoring)
+    assert(r.status==='Active'&&r.digest===live.r.digest&&r.meets===live.meets&&r.fee==='0.02')
+    assert(r.height>=e.followUp.height&&r.checks>=e.followUp.checks&&r.monitorUntil===e.monitorUntil)
+    assert(Math.abs(Date.now()-Date.parse(r.checkedAt))<300000)
+    console.log('Live service observation',r.height,r.checkedAt,r.checks)
+  }
   assert(!await oracle.verifyAssessment(id,e.callbacks[0].digest))
   console.log('Two receipts verified, 0.02 RPTEST total. Current state',live.status,'subscription',live.monitoring)
 }
