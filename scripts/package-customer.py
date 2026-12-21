@@ -27,8 +27,17 @@ def operator_sources() -> dict[str, bytes]:
                 files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
     for path in WEB.glob("*.mjs"):
         files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
-    for name in ("package.json", "package-lock.json", "tsconfig.json", "README.md", "LICENSE",
-                 "AGENTS.md", "CHANGELOG.md", "web/README.md", ".github/workflows/kb-lint.yml"):
+    # Only bundle the fixed public inputs, never ad hoc captures from local runs.
+    for name in (
+        "package.json", "package-lock.json", "tsconfig.json", "README.md", "README.zh-CN.md",
+        "LICENSE", "AGENTS.md", "CHANGELOG.md", "web/README.md", ".github/workflows/kb-lint.yml",
+        "fixtures/protocol/delegation.ts", "fixtures/protocol/guardian.json", "fixtures/protocol/identity.json",
+        "fixtures/protocol/p17/agent.json", "fixtures/protocol/p17/rillo.json", "fixtures/protocol/p17/keeper.json",
+        "fixtures/protocol/feed/h5792424.json", "fixtures/protocol/feed/h5792425.json",
+        "src/commerce/schema.sql", "scripts/delivery/assessment.css", "scripts/delivery/ledger.js",
+        "scripts/delivery/protocol-view.css", "scripts/delivery/protocol-view.js",
+        "scripts/delivery/report.css", "scripts/delivery/reports-en.html",
+    ):
         files[name] = (ROOT / name).read_bytes()
     return files
 
