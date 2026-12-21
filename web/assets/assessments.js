@@ -5,6 +5,8 @@
   const CHECK_MAX_AGE_MS = 60000;
   const CHECK_MAX_FUTURE_MS = 15000;
   const MONITOR_STALE_MS = 5 * 60 * 1000;
+  const RETRY_DELAY_MS = 6000;
+  const MAX_AUTO_RETRIES = 3;
 
   const VALID_STATUSES = new Set(['Pending', 'Active', 'Expired', 'Revoked', 'Refunded', 'Unrated']);
   const VALID_GRADES = new Set(['A', 'B', 'C', 'D', 'F']);
@@ -34,6 +36,8 @@
   let publicController = null;
   let privateController = null;
   let expiryTimer = null;
+  let retryTimer = null;
+  let retryAttempt = 0;
   let lastPublic = null;
 
   function el(tag, className, text) {
@@ -221,6 +225,13 @@
     if (expiryTimer !== null) {
       window.clearTimeout(expiryTimer);
       expiryTimer = null;
+    }
+  }
+
+  function clearRetryTimer() {
+    if (retryTimer !== null) {
+      window.clearTimeout(retryTimer);
+      retryTimer = null;
     }
   }
 
@@ -473,14 +484,36 @@
     els.privateBody.hidden = false;
   }
 
-  async function loadPublic() {
+  function schedulePublicRetry(seq, baseMessage) {
+    clearRetryTimer();
+    if (document.visibilityState === 'hidden' || retryAttempt >= MAX_AUTO_RETRIES) {
+      showPublicError(baseMessage);
+      return;
+    }
+    const nextAttempt = retryAttempt + 1;
+    showPublicError(
+      baseMessage + ' Retrying in 6 seconds (attempt ' + String(nextAttempt) + ' of ' + String(MAX_AUTO_RETRIES) + ')…'
+    );
+    retryTimer = window.setTimeout(function () {
+      retryTimer = null;
+      if (seq !== publicSeq || document.visibilityState === 'hidden') return;
+      retryAttempt = nextAttempt;
+      loadPublic(true);
+    }, RETRY_DELAY_MS);
+  }
+
+  async function loadPublic(isAutoRetry) {
+    clearRetryTimer();
+    if (!isAutoRetry) {
+      retryAttempt = 0;
+    }
     if (publicController) {
       publicController.abort();
       publicController = null;
     }
     const seq = ++publicSeq;
-    els.btnRefresh.disabled = true;
-    els.btnRefresh.textContent = 'Checking…';
+    els.btnRefresh.disabled = !isAutoRetry;
+    els.btnRefresh.textContent = isAutoRetry ? 'Refresh' : 'Checking…';
     els.publicError.hidden = true;
     clearPrivateReport(null, false);
     clearPublicPanel('Checking on-chain assessment state…');
@@ -499,6 +532,10 @@
         signal: controller.signal
       });
       if (seq !== publicSeq) return;
+      if (res.status === 503) {
+        schedulePublicRetry(seq, 'Assessment state is temporarily unavailable (HTTP 503). Displayed state cleared.');
+        return;
+      }
       if (!res.ok) {
         throw new Error('Assessment status check failed (HTTP ' + String(res.status) + ').');
       }
@@ -510,14 +547,17 @@
         throw new Error(err);
       }
 
+      retryAttempt = 0;
       lastPublic = data;
       renderPublic(data);
     } catch (err) {
       if (seq !== publicSeq) return;
-      const msg = err && err.name === 'AbortError'
-        ? 'Assessment check timed out. Displayed state cleared.'
-        : (err && err.message ? err.message : 'Unable to reach /api/assessments.');
-      showPublicError(msg);
+      if (err && err.name === 'AbortError') {
+        schedulePublicRetry(seq, 'Assessment check timed out. Displayed state cleared.');
+      } else {
+        const msg = err && err.message ? err.message : 'Unable to reach /api/assessments.';
+        showPublicError(msg);
+      }
     } finally {
       window.clearTimeout(timer);
       if (publicController === controller) {
@@ -533,7 +573,7 @@
   async function loadPrivateReport() {
     const pubEv = evaluatePublic(lastPublic, Date.now());
     if (!pubEv.active || !lastPublic || !lastPublic.request) {
-      clearPrivateReport('Private report can only be viewed while the public assessment is active and valid.', false);
+      clearPrivateReport('Private report can only be viewed when the public assessment is active and valid.', false);
       enforceFreshness();
       return;
     }
@@ -572,6 +612,10 @@
         clearPrivateReport('Sign in to an authorized institutional session to view private report details.', true);
         return;
       }
+      if (res.status === 409) {
+        clearPrivateReport('Assessment state has changed or is awaiting confirmation. Click Refresh to load the latest state.', false);
+        return;
+      }
       if (!res.ok) {
         throw new Error('Private report request failed (HTTP ' + String(res.status) + ').');
       }
@@ -587,7 +631,7 @@
       const freshPubEv = evaluatePublic(lastPublic, nowMs);
       if (!freshPubEv.active || !lastPublic || !lastPublic.request) {
         enforceFreshness();
-        clearPrivateReport('Public assessment is no longer active or has expired.', false);
+        clearPrivateReport('Public assessment is no longer active. Click Refresh to check the latest state.', false);
         return;
       }
 
@@ -602,7 +646,7 @@
       );
 
       if (!matchesPublic) {
-        clearPrivateReport('Private report does not match the current active public version, digest, or validity window.', false);
+        clearPrivateReport('Private report digest or version does not match the displayed public state. Click Refresh to reload.', false);
         return;
       }
 
@@ -624,11 +668,14 @@
     }
   }
 
-  els.btnRefresh.addEventListener('click', loadPublic);
+  els.btnRefresh.addEventListener('click', function () {
+    loadPublic(false);
+  });
   els.btnPrivate.addEventListener('click', loadPrivateReport);
 
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') {
+      clearRetryTimer();
       clearPrivateReport(null, false);
     } else if (document.visibilityState === 'visible') {
       enforceFreshness();
@@ -636,8 +683,9 @@
   });
 
   window.addEventListener('pagehide', function () {
+    clearRetryTimer();
     clearPrivateReport(null, false);
   });
 
-  loadPublic();
+  loadPublic(false);
 })();

@@ -15,7 +15,14 @@ try{
     await page.goto(origin+'/',{timeout:90000})
     await fits()
     await page.click('a[href="/assessments.html"]')
-    await page.waitForSelector('#public-body',{timeout:32000})
+    for(let n=0;n<4;n++){
+      await page.waitForSelector('#public-body:visible, #public-error:visible',{timeout:32000})
+      if(await page.isVisible('#public-body'))break
+      const message=await page.innerText('#public-error')
+      assert(n<3&&/503|timed out/.test(message),message)
+      await new Promise(resolve=>setTimeout(resolve,6000))
+      await page.click('#btn-refresh')
+    }
     const summary=await page.innerText('#status-strip')
     await fits()
     assert(await page.isHidden('#private-body'))
