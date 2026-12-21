@@ -32,6 +32,7 @@ const checks = [
 ];
 if (values.chain) checks.push(['P10','node','scripts/evm/verify-link.mjs']);
 if (values.chain) checks.push(['P37-local','npm','run','verify:registry']);
+if (values.chain && values.commerce) checks.push(['P38-P40-local','npm','run','verify:feed']);
 if (values.chain) checks.push(['P35-local','npm','run','verify:me-payment']);
 if (values.commerce) checks.push(['P18-P21-P36-local','npm','run','verify:commerce']);
 if (values.commerce) checks.push(['P22-P24','npm','run','verify:lifecycle']);
@@ -41,7 +42,8 @@ if (values.commerce) checks.push(['P32-browser','npm','run','verify:portal']);
 const report = {createdAt:new Date().toISOString(),checks:[],excluded:['ME deployment','live node independence','customer adoption','real Agent attribution','visual review']};
 if (!values.chain) report.excluded.push('P10 local EVM','P35 local x402','P37 local registry');
 if (!values.commerce) report.excluded.push('P18-P27/P33/P36 PostgreSQL integration and P32 browser');
-report.excluded.push('public x402 settlement','production issuer status','24h live observation','physical failover drills','multi-zone failover');
+if (!(values.chain && values.commerce)) report.excluded.push('P38-P40 integrated local feed');
+report.excluded.push('live Registry publication','public x402 settlement','production issuer status','24h live observation','physical failover drills','multi-zone failover');
 console.log('Evidence', path);
 for (const [name,cmd,...args] of checks) {
   const result = spawnSync(cmd,args,{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:8000000});

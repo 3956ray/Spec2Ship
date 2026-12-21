@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { JsonRpcProvider } from 'ethers';
 
-export async function withLocalNode(run, chainId = 31337) {
+export async function withLocalNode(run, chainId = 31337, genesisTime) {
   if (![31337, 400].includes(chainId)) throw new Error('Unsupported local chain');
   const child = spawn(
     'anvil',
@@ -15,6 +15,7 @@ export async function withLocalNode(run, chainId = 31337) {
       String(chainId),
       '--hardfork',
       'paris',
+      ...(genesisTime ? ['--timestamp',String(genesisTime),'--base-fee','1','--gas-price','10'] : []),
       '--mnemonic-random',
       '12',
     ],
