@@ -1,0 +1,43 @@
+{
+  "proof": {
+    "value": {
+      "tx": "0xe10fd32f08d92538feeb77c70768b3c2a82e25a9bf038110b5148ade2d3cf993",
+      "mode": "monitor",
+      "block": 5960822,
+      "grade": "B",
+      "score": 88.2,
+      "change": {
+        "to": 88.2,
+        "from": 85.8,
+        "added": 1,
+        "scoreChanged": true
+      },
+      "digest": "0x33f1cfaca4249f21570d18203200081a9991afdf4f3f2f66a7099a283f575963",
+      "lender": "0x357B7E4C2BEBF5a4354B48C356786E70ce14971D",
+      "series": "0xc041543bf31fbcab9f18eb2463e09fd2d7696d950d5d4b45f7c8003ffa5b7f94",
+      "status": "Active",
+      "chainId": 400,
+      "version": 2,
+      "decision": "Below threshold",
+      "previous": "0xbc10e1b9f8164abcc693b950676ed9580b22cde854bf6fc878df47e5eca25026",
+      "registry": "0x1099A3df264BB236382fB3B8DACAD98899452332",
+      "verified": true,
+      "freshUntil": "2026-12-21T05:56:48.000Z",
+      "validUntil": "2026-12-21T06:26:48.000Z",
+      "confirmedAt": "2026-12-21T04:57:45.479Z",
+      "observedBlock": 5960814
+    },
+    "signature": "0xee515e01203675b72e2a954d6848cb54d581b58632056be52592f5c8b80f00645aa6113660d1866ebf1425413bed8cd15dbe9ec1509ed0f3468a89825164574f1c"
+  },
+  "receivedAt": "2026-12-21T04:57:51.389Z",
+  "ack": {
+    "value": {
+      "tx": "0xe10fd32f08d92538feeb77c70768b3c2a82e25a9bf038110b5148ade2d3cf993",
+      "digest": "0x33f1cfaca4249f21570d18203200081a9991afdf4f3f2f66a7099a283f575963",
+      "series": "0xc041543bf31fbcab9f18eb2463e09fd2d7696d950d5d4b45f7c8003ffa5b7f94",
+      "version": 2,
+      "acknowledgedAt": "2026-12-21T04:57:53.919Z"
+    },
+    "signature": "0x17271e698064c86405cf1522cb4bb741b9d52a5b7da6b49cd10172860fe180f2341dfb5e78bacb00b7c1cb830d02766f0b8739acee7f93a744a1de4791c8f84f1c"
+  }
+}
