@@ -259,11 +259,58 @@ They describe the vault's behavior.
 The report gives no agent grade.
 
 55
-00:03:58,208 --> 00:04:02,272
-Try both examples without
-a wallet. Follow a repayment,
+00:03:58,208 --> 00:04:00,837
+Can a lender still use a score?
 
 56
-00:04:02,312 --> 00:04:06,377
-check a vault decision
-and verify the files yourself.
+00:04:00,877 --> 00:04:05,793
+We deployed two contracts and used
+a separate test wallet with synthetic data.
+
+57
+00:04:05,833 --> 00:04:09,627
+The wallet approved publication.
+The registry recorded
+
+58
+00:04:09,667 --> 00:04:13,460
+eighty-eight point two.
+The lender requires ninety.
+
+59
+00:04:13,500 --> 00:04:16,668
+One more repayment counted as on time.
+
+60
+00:04:16,708 --> 00:04:21,252
+The new score cleared ninety.
+The old version stopped verifying.
+
+61
+00:04:21,292 --> 00:04:23,571
+The issuer revoked version two.
+
+62
+00:04:23,611 --> 00:04:28,210
+The lender checked again and returned
+unavailable. No funds moved.
+
+63
+00:04:28,250 --> 00:04:32,092
+Click Check on chain
+to see the current status.
+
+64
+00:04:32,132 --> 00:04:35,543
+The earlier decisions remain
+in the transaction history.
+
+65
+00:04:35,583 --> 00:04:40,149
+Try the examples without a wallet.
+Inspect a late payment,
+
+66
+00:04:40,189 --> 00:04:44,293
+check a vault decision,
+or verify the registry yourself.
