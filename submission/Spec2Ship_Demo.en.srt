@@ -1,283 +1,226 @@
 1
-00:00:00,000 --> 00:00:02,648
-One repayment raised a borrower's score.
+00:00:00,000 --> 00:00:03,346
+A lender has never seen this borrower before.
 
 2
-00:00:02,688 --> 00:00:07,127
-Did it change the lending decision?
-Let's follow that payment.
+00:00:03,386 --> 00:00:08,002
+Can its contract check the borrower's
+history before making a decision?
 
 3
-00:00:07,167 --> 00:00:13,793
-This is Risk Passport, built by Spec2Ship for
-lending teams and their agents on Meta Earth.
+00:00:08,042 --> 00:00:12,022
+Here's how Risk Passport handled
+that first request on the
 
 4
-00:00:13,833 --> 00:00:16,904
-We'll start with a real testnet order.
+00:00:12,062 --> 00:00:16,043
+Meta Earth testnet. You can
+follow along without a wallet.
 
 5
-00:00:16,944 --> 00:00:21,793
-Open the institutional workbench,
-choose Rillo, and select a live lookup.
+00:00:16,083 --> 00:00:20,398
+First, who can order a report?
+The operator registers the
 
 6
-00:00:21,833 --> 00:00:25,531
-Enter the borrower's address
-and search the records.
+00:00:20,438 --> 00:00:24,752
+lender's contract, links its treasury,
+and sets an expiry date.
 
 7
-00:00:25,571 --> 00:00:28,335
-Keep the institution's
-payment address separate.
+00:00:24,792 --> 00:00:29,117
+The treasury gives a separate agent
+permission to take two actions.
 
 8
-00:00:28,375 --> 00:00:34,293
-Here's the result we captured. Seventeen
-records, all tied to the same borrower.
+00:00:29,157 --> 00:00:33,085
+It approves just enough
+test tokens to pay for both.
 
 9
-00:00:34,333 --> 00:00:40,502
-Check the address, enter a case ID,
-and choose x402. Then request a quote.
+00:00:33,125 --> 00:00:37,252
+The agent encrypts the borrower's
+address and sends the request
 
 10
-00:00:40,542 --> 00:00:44,835
-The signed quote fixes
-the price at one hundredth of
+00:00:37,292 --> 00:00:41,418
+through the lending contract.
+The borrower doesn't need to sign.
 
 11
-00:00:44,875 --> 00:00:49,168
-a test token. It also identifies
-the exact report snapshot.
+00:00:41,458 --> 00:00:45,606
+The contract returns request
+number one. It holds one hundredth
 
 12
-00:00:49,208 --> 00:00:53,377
-Confirm the order. At this point,
-the files are still locked.
+00:00:45,646 --> 00:00:49,793
+of a test token in escrow
+while the assessment runs.
 
 13
-00:00:53,417 --> 00:01:00,877
-When the agent requests the report, the service
-returns HTTP 402 with the payment terms.
+00:00:49,833 --> 00:00:53,603
+While the request is pending,
+the lender has no result
 
 14
-00:01:00,917 --> 00:01:04,502
-The agent compares those terms with the quote.
+00:00:53,643 --> 00:00:57,793
+to act on. A repeated ticket
+can't trigger a second charge.
 
 15
-00:01:04,542 --> 00:01:08,127
-The buyer signs a single
-payment authorization locally.
+00:00:57,833 --> 00:01:01,898
+The service reads confirmed
+blocks on Meta Earth and
 
 16
-00:01:08,167 --> 00:01:14,585
-A relay submits it on the Meta Earth testnet
-and covers the gas. Here's the transaction.
+00:01:01,938 --> 00:01:06,002
+collects seventeen records from
+the borrower's public Rillo history.
 
 17
-00:01:14,625 --> 00:01:19,418
-The buyer's balance fell by exactly
-the amount the merchant received.
+00:01:06,042 --> 00:01:09,973
+Here's the same loan history
+in our public example.
 
 18
-00:01:19,458 --> 00:01:22,898
-After three more blocks, the issuer signed the
+00:01:10,013 --> 00:01:15,710
+Fifteen transactions count toward the score.
+Let's look at two records in detail.
 
 19
-00:01:22,938 --> 00:01:26,377
-delivery certificate.
-Its order number matches the quote.
+00:01:15,750 --> 00:01:21,139
+Open transaction eleven. The borrower
+repaid the loan, but missed the deadline.
 
 20
-00:01:26,417 --> 00:01:31,252
-Look up the same case.
-The workbench now shows Paid and Received.
+00:01:21,179 --> 00:01:25,210
+A successful transfer can
+still be a late repayment.
 
 21
-00:01:31,292 --> 00:01:34,254
-Pick Up Again retrieves the same files.
+00:01:25,250 --> 00:01:28,998
+Now look at transaction thirteen.
+Rillo froze the credit line.
 
 22
-00:01:34,294 --> 00:01:38,543
-We checked both downloads.
-They matched, with no second charge.
+00:01:29,038 --> 00:01:33,543
+We record the block separately
+and leave it out of the score.
 
 23
-00:01:38,583 --> 00:01:45,793
-Open the report. This borrower scored 88.2
-percent, a B. What went into that number?
+00:01:33,583 --> 00:01:39,377
+Four of six loans were repaid on time.
+Execution and authorization both
 
 24
-00:01:45,833 --> 00:01:52,752
-All seven authorization checks passed. But
-only four of the six loans were repaid on time.
+00:01:39,417 --> 00:01:45,210
+earned full marks. Together, these categories
+carry eighty-five percent of the weight.
 
 25
-00:01:52,792 --> 00:01:59,460
-Select All transactions and search for T11.
-This is the repayment of loan twelve.
+00:01:45,250 --> 00:01:50,085
+That gives us seventy-five points
+out of eighty-five available.
 
 26
-00:01:59,500 --> 00:02:03,510
-Expand the details. The payment
-succeeded on the blockchain,
+00:01:50,125 --> 00:01:53,877
+The borrower's score is 88.2, a B.
 
 27
-00:02:03,550 --> 00:02:06,210
-but the borrower missed the deadline.
+00:01:53,917 --> 00:01:58,272
+The service signs the report.
+An authorized reader can verify
 
 28
-00:02:06,250 --> 00:02:10,546
-Now check T13. A frozen
-limit blocked the request.
+00:01:58,312 --> 00:02:02,668
+that signature and recalculate
+the score from the same block.
 
 29
-00:02:10,586 --> 00:02:13,918
-That block doesn't lower the execution score.
+00:02:02,708 --> 00:02:06,564
+Twenty-nine seconds after the request,
+the oracle delivered the
 
 30
-00:02:13,958 --> 00:02:20,877
-Under Verification, select the original PDF.
-The report checks the file on your device.
+00:02:06,604 --> 00:02:10,460
+result and released the fee
+in the same transaction.
 
 31
-00:02:20,917 --> 00:02:23,600
-In the ME Guardian sample,
+00:02:10,500 --> 00:02:14,481
+The lender checks two things.
+Is the result valid? Yes.
 
 32
-00:02:23,640 --> 00:02:28,502
-three requests succeeded on-chain.
-Only one actually moved funds.
+00:02:14,521 --> 00:02:18,502
+Does the score reach ninety?
+No. No loan was issued.
 
 33
-00:02:28,542 --> 00:02:32,481
-Here, the recipient changed.
-The vault blocked the payment.
+00:02:18,542 --> 00:02:22,138
+Anyone can check the outcome
+and the report fingerprint.
 
 34
-00:02:32,521 --> 00:02:36,460
-We assess the vault's decision
-without grading the agent.
+00:02:22,178 --> 00:02:27,793
+The contract keeps the exact score
+and the borrower's address out of the response.
 
 35
-00:02:36,500 --> 00:02:40,856
-Now let's rewind to December
-eleventh. We'll trace the score
+00:02:27,833 --> 00:02:32,043
+The agent now uses its second
+permission to buy a day
 
 36
-00:02:40,896 --> 00:02:45,252
-change in a separate test report
-using public Rillo history.
+00:02:32,083 --> 00:02:36,293
+of monitoring. That costs one more
+hundredth of a test token.
 
 37
-00:02:45,292 --> 00:02:51,668
-Here's the transaction that made the difference.
-The borrower repaid loan eighteen on time.
+00:02:36,333 --> 00:02:40,422
+A fresh check produced version two.
+The source block advanced,
 
 38
-00:02:51,708 --> 00:02:55,439
-Compare the two adjacent blocks.
-On-time repayments rose from
+00:02:40,462 --> 00:02:45,377
+and the fingerprint changed.
+The loan history and score stayed the same.
 
 39
-00:02:55,479 --> 00:02:59,210
-three out of five to four out of six.
+00:02:45,417 --> 00:02:49,148
+Watch the last check time.
+The service kept scanning
 
 40
-00:02:59,250 --> 00:03:07,627
-That lifted the score from 85.8 to 88.2.
-A gain of 2.4 points, still a B.
+00:02:49,188 --> 00:02:52,918
+after the second callback,
+without charging for each check.
 
 41
-00:03:07,667 --> 00:03:11,117
-On December twenty-first,
-we published the earlier score
+00:02:52,958 --> 00:02:55,887
+The agent has used both permissions.
 
 42
-00:03:11,157 --> 00:03:15,043
-as a historical baseline.
-The lender couldn't use it.
+00:02:55,927 --> 00:03:00,835
+The remaining allowance is zero,
+and monitoring won't renew automatically.
 
 43
-00:03:15,083 --> 00:03:18,827
-The scheduled monitor caught up,
-found that repayment,
+00:03:00,875 --> 00:03:05,002
+To check the run yourself,
+open the project guide and
 
 44
-00:03:18,867 --> 00:03:24,502
-and recalculated the score. It automatically
-published version two to the registry.
+00:03:05,042 --> 00:03:09,585
+run this command. It verifies both
+receipts against the test network.
 
 45
-00:03:24,542 --> 00:03:29,668
-Here's the feed just after
-the update. The registry tracks
+00:03:09,625 --> 00:03:14,237
+Start with request one. Follow the payment,
+check the lender's answer,
 
 46
-00:03:29,708 --> 00:03:34,835
-this independent report. Personal publication
-still requires the borrower's consent.
-
-47
-00:03:34,875 --> 00:03:39,233
-The lending contract checks
-the report fingerprint. At this block,
-
-48
-00:03:39,273 --> 00:03:42,752
-the old fingerprint failed.
-The new one verified.
-
-49
-00:03:42,792 --> 00:03:49,752
-So did the borrower clear the threshold? No.
-The lender requires ninety. No loan was issued.
-
-50
-00:03:49,792 --> 00:03:53,916
-After three confirmations,
-the service posted a signed update.
-
-51
-00:03:53,956 --> 00:03:58,543
-The institution's test agent
-polled its inbox and received it.
-
-52
-00:03:58,583 --> 00:04:01,563
-The agent checked the signature, the registry,
-
-53
-00:04:01,603 --> 00:04:05,877
-and the lender's result.
-Then it acknowledged that same version.
-
-54
-00:04:05,917 --> 00:04:10,460
-In this run, confirmation to receipt
-took just under six seconds.
-
-55
-00:04:10,500 --> 00:04:15,043
-The signed acknowledgment followed
-about two and a half seconds later.
-
-56
-00:04:15,083 --> 00:04:18,098
-To check our work, run this command.
-
-57
-00:04:18,138 --> 00:04:23,335
-It rebuilds both scores and verifies
-the on-chain records and signed receipts.
-
-58
-00:04:23,375 --> 00:04:27,054
-Try the public examples yourself.
-Follow a repayment,
-
-59
-00:04:27,094 --> 00:04:32,168
-check the lender's decision,
-and see exactly what the agent received.
+00:03:14,277 --> 00:03:18,043
+and see when the service
+last reviewed the evidence.
