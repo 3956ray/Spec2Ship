@@ -1,0 +1,31 @@
+{
+  "id": 1,
+  "approve": "0xd06cf553df054f98df874cd2a172aa564f6f91764735a46b3eb8e379b8bdcdcb",
+  "delegate": "0x7cda1c32e4dbc824980394853e1869e88f9cbb9521e68b687bc4fbe4da986a3d",
+  "request": "0x50f862164f42871df4659bff38d3662593624be36ac333620aee06a65fb7fc34",
+  "subscribe": "0x1b8b73652049325ad01b9fa8beb87b96b446eee7865454b55f59694f160f1eda",
+  "callbacks": [
+    {
+      "tx": "0x4df84f8135d27117d62b97a30aade264152d699ec91bb81ea374f3426be0482a",
+      "block": 5961632,
+      "version": 1,
+      "digest": "0x4f7d2699517da44f80f1c3ec764c5d336d29e8c95a805431b206436e02d750a1",
+      "height": 5961625,
+      "outcome": 1
+    },
+    {
+      "tx": "0x6a575c570eb5881fec9c60bf6b28ebd447041a9d30793240d4701c8b76bb7642",
+      "block": 5961644,
+      "version": 2,
+      "digest": "0xbd15f0c1c7a069fad31ff358a97fc30a7b9418cb2708b9c39ce05d190b7d3124",
+      "height": 5961637,
+      "outcome": 1
+    }
+  ],
+  "monitorUntil": "2026-12-22T06:04:32.000Z",
+  "followUp": {
+    "height": 5961649,
+    "checkedAt": "2026-12-21T06:05:54.622Z",
+    "checks": 3
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "mainnet",
+  "chainId": "me-chain",
+  "throughHeight": 16477053,
+  "cutoffTime": "2026-12-10T03:01:26.507823310Z",
+  "id": "mainnet-bound-sub",
+  "title": "登记子地址资产核验",
+  "subject": {
+    "kind": "address",
+    "value": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5"
+  },
+  "identifiers": [
+    "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5"
+  ],
+  "scope": "该地址在截止高度的原生银行与质押模块。",
+  "summary": "原生银行余额 0 umec。其他资产按来源分别核验。",
+  "claims": [
+    {
+      "label": "原生银行余额",
+      "outcome": "0 umec",
+      "status": "verified",
+      "category": "funds",
+      "detail": "指定区块的银行余额分页已读至末页。",
+      "evidence": [
+        "positions"
+      ]
+    },
+    {
+      "label": "ME ID 登记",
+      "outcome": "登记的子地址",
+      "status": "verified",
+      "category": "identity",
+      "detail": "在报告截止区块登记于 ME ID 2609049394781。",
+      "evidence": [
+        "binding",
+        "positions"
+      ]
+    },
+    {
+      "label": "原生活期质押",
+      "outcome": "金额待核",
+      "status": "missing",
+      "category": "staking",
+      "detail": "该委托查询返回 HTTP 404。此项未计入已核实余额。",
+      "evidence": [
+        "positions"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "positions",
+      "label": "同一高度的登记、原生余额与质押回包",
+      "url": "evidence/positions.json",
+      "sha256": "af5f612a4079c7d3a637785edaedeb57aa3827504ee0c16a58df3d86272a67df"
+    },
+    {
+      "id": "binding",
+      "label": "绑定前后及三向查询",
+      "url": "evidence/binding.json",
+      "sha256": "7fc2492ad748223dfe129d2c2be005e9fe1230339d4e323d185c30bd6feb218f"
+    }
+  ],
+  "limitations": [
+    "单节点账户快照；链下资产、跨链资产和借贷仓位待核。"
+  ],
+  "schemaVersion": 1,
+  "network": "me-chain",
+  "ruleVersion": "passport-review/1.0"
+}

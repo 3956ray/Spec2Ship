@@ -1,0 +1,12 @@
+{
+  "chain": "me-chain",
+  "address": "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y",
+  "fromHeight": 16476454,
+  "throughHeight": 16477053,
+  "distinctMatchedTx": 3,
+  "activities": [{"action":"fixed_deposit","distinctTx":2,"messageResults":{"confirmed":2,"failed":0,"unknown":0},"passive":false,"evidence":[{"txHash":"7C8AE11427D698826226508386950C1E7CA9C9AADCC838F3E0BA336AB44104FB","messageIndex":0,"result":"confirmed"},{"txHash":"84142312F60EF7BEE58AA851B3E5C5C1B20622AF1AF2F3BA361AEE7645EA8959","messageIndex":0,"result":"confirmed"}]},
+{"action":"reward_withdrawal","distinctTx":1,"messageResults":{"confirmed":1,"failed":0,"unknown":0},"passive":false,"evidence":[{"txHash":"82A5D6AFD2F8E42B61BB163C9393C101DB1E21BA158EE3B47D8E7D8E190FC9E7","messageIndex":0,"result":"confirmed"}]}],
+  "rows": [{"hash":"7C8AE11427D698826226508386950C1E7CA9C9AADCC838F3E0BA336AB44104FB","height":16476986,"index":0,"type":"/metaearth.wstaking.MsgDoFixedDeposit","roles":{"account":"me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y"},"code":0,"events":["coin_received","coin_spent","fixed_deposit","message","transfer"]},
+{"hash":"82A5D6AFD2F8E42B61BB163C9393C101DB1E21BA158EE3B47D8E7D8E190FC9E7","height":16477002,"index":0,"type":"/metaearth.wstaking.MsgWithdrawDelegatorReward","roles":{"delegator_address":"me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y"},"code":0,"events":["coin_received","coin_spent","message","transfer","withdraw_delegator_reward"]},
+{"hash":"84142312F60EF7BEE58AA851B3E5C5C1B20622AF1AF2F3BA361AEE7645EA8959","height":16477022,"index":0,"type":"/metaearth.wstaking.MsgDoFixedDeposit","roles":{"account":"me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y"},"code":0,"events":["coin_received","coin_spent","fixed_deposit","message","transfer"]}]
+}

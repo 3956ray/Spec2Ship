@@ -1,0 +1,34 @@
+# Running the hosted HARBOR demo
+
+The [Render blueprint](../../render.yaml) defines a single web service and private PostgreSQL 17 database in Singapore. This temporary deployment has no availability guarantee. The [free plan](https://render.com/docs/free) can sleep when idle and its database expires after 30 days. The buyer grant lasts 28 days. Keep the signed originals separately.
+
+## Prepare the Harbor-Lab test operator
+
+1. Use a fresh checkout. Install the dependencies and complete local database setup in the [checkout guide](../../docs/risk-passport/institutional-checkout.md#try-a-purchase). The operator needs a local test treasury and public merchant configuration. Never reuse a production wallet.
+2. Run `node deploy/harbor/buyer.mjs init` once. Keep the operator files local. Supply only the three emitted public addresses in Render. Check the source branch, both free plans, empty database IP allowlist and disabled automatic deployments. Let the platform generate the issuer seed. Do not rotate the seed or replace the database mid-demo.
+3. Verify `GET /api/commerce/ready`, the public samples and the workbench. Anonymous `GET /api/commerce` should return 401. Read the public quote signer from the trusted service startup log. Pin it once with `node deploy/harbor/buyer.mjs pin https://YOUR-SERVICE.onrender.com QUOTE_SIGNER_ADDRESS` using the actual host and signer.
+4. For an existing installation, run `node deploy/harbor/buyer.mjs login` to refresh the eight-hour operator session and `node deploy/harbor/buyer.mjs ticket` from an interactive terminal. Enter the code in the institution page within 90 seconds. The browser session lasts 30 minutes. Never put a code in a URL, recording or repository.
+
+## Settle and recover
+
+The hosted API and private x402 facilitator run in the same Render process. The checkout uses Meta Earth EVM testnet (400), six-decimal RPTEST and a fixed price of 0.01 RPTEST per report. The [public contract and account pins](../../src/commerce/me-testnet.mjs) scope the demo to Harbor-Lab. The old treasury and merchant settings preserve the original tenant binding. Local labs still default to their own settlement settings.
+
+1. Verify the signed response at `GET /api/settlement` with the independently pinned quote signer and the envelope type `settlement`. Match the origin, token, runtime code hash, amount, payee and network. Only the derived relay address receives test MEC for gas. The relay and issuer use different keys derived from the same Render seed. This is a shared trust boundary for the demo. Keep the dedicated RPTEST payer in `tmp/harbor-operator/me-payer.key` on the operator device only, with permissions 0600. Never upload it or the operator profile.
+2. Open the workbench, run a live lookup, download the signed quote and check the subject, price and order number. Confirm the order. For an explicitly approved new test purchase use `node deploy/harbor/me-buyer.mjs pay ORDER_ID /path/to/quote.json` once. The client checks the 402 challenge, signs locally and waits for three further blocks. It verifies the receipt against the public RPC, checks both files and the signed issuance, checks current status and acknowledges delivery.
+3. If signing failed before the authorization marker was written, correct the local setup and use the identical, unexpired quote and order. Once a marker exists, keep it. Run `node deploy/harbor/me-buyer.mjs resume ORDER_ID` to reconcile and recover without signing again. For a paid order, choose **Pick Up Again** or query `node deploy/harbor/me-buyer.mjs current ORDER_ID`. Use `buyer.mjs current` for the earlier Base order. The original network remains in that receipt.
+
+### Rollout and recovery
+
+Before switching, reconcile any pending transfers or open invoices on the old network. The migration serializes order writes, rejects outstanding debt, retires unpaid offers and fences retired checkout writers. Paid originals remain downloadable. Keep this database and the test issuer seed together. During an outage pause new purchases, keep the ledger intact and restore a build supporting the active network. Do not redeploy the Base-only image over the migrated ledger. A restarted worker resumes pending confirmations from the stored transaction or authorization nonce. RPC or relay failure must never trigger a second payment automatically.
+
+Run `RP_COMMERCE_TEST=1 node --test tests/commerce-harbor.test.mjs tests/commerce-hosted-me.test.mjs` against isolated local test schemas. The tests do not move funds.
+
+## Cloud observation
+
+The [public progress feed](https://spec2ship-passport-m85o.onrender.com/api/monitor/health) reports the last completed Rillo and ME Guardian checks. A scan count is a count of windows. A green check says nothing about whether a new transaction occurred. To check an individual order, open its signed status in the workbench or use the buyer’s `node deploy/harbor/buyer.mjs current ORDER_ID` command.
+
+The [Cloudflare schedule](schedule.mjs) runs every UTC minute. Its only operation is a signed POST to the pinned Render service. Both sides check the minute. Duplicate deliveries share a database checkpoint. HTTP redirects and responses other than 204 fail the job. The schedule carries no order details, report signer or payment credentials. Each public stream and the purchased series have separate leases. A busy or failed stream can resume from its last committed block. The public Guardian stream can process up to eight 5,000-block windows per dispatch while behind. The buyer worker takes one due series per minute with a 60-second delay after success, so a single current order is normally checked about every two minutes. These are scheduling targets.
+
+Only live, accepted, paid or invoiced first editions with an active grant are automatically enrolled. Deliberately paused series are left alone. No transaction means no new edition or alert. Observing a change cannot charge for a new report. Missed checks over five minutes are stale. Inspect worker exceptions and Render's `scheduled-observation` log before restarting. Retry at the next minute and retain the same private database.
+
+The current demonstration stops dispatching at 2027-01-17 09:45 UTC. Removing the cron trigger stops new dispatches immediately. Before extending it, check the grant, database lifetime, Render workspace quota and [free service limits](https://render.com/docs/free). For a different installation, provision its own P-256 signing key in the Worker secret `CRON_SIGNER` as a private JWK. Pin only the public JWK in [observe.mjs](observe.mjs), set the origin and cutoff for the installation, deploy and then enable the [cron trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/). Recheck both the signed buyer status and public heights after a deployment.

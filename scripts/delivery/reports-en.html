@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Risk Passport</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #faf9f6;
+      --bg-subtle: #f1f0ea;
+      --surface: #ffffff;
+      --ink: #141c18;
+      --ink-2: #475850;
+      --ink-3: #687870;
+      --hairline: #dde2dc;
+      --hairline-strong: #c4cdc7;
+      --green: #006445;
+      --green-deep: #13261f;
+      --green-soft: #e8f1ec;
+      --green-border: #bdd4c8;
+      --serif: Georgia, "Times New Roman", "Liberation Serif", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font: 15px/1.65 var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    ::selection { background: #cfe5da; color: var(--ink); }
+
+    body {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 36px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+    .brand b {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--green-deep);
+      color: #fff;
+      font: 600 11px/1 var(--mono);
+    }
+    .brand .sep, .brand .sub { font-weight: 450; color: var(--ink-2); }
+    .env-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--green-border);
+      background: var(--green-soft);
+      color: var(--green-deep);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .env-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .hero {
+      padding: 48px 0 34px;
+      border-bottom: 1px solid var(--hairline);
+      max-width: 720px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font: 400 42px/1.15 var(--serif);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .lead {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+
+    .reports-section {
+      padding: 36px 0 12px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .report-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      border-top: 3px solid var(--green-deep);
+      border-radius: 14px;
+      padding: 26px 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 2px rgba(20, 28, 24, 0.04);
+    }
+    .card-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    .report-card h2 {
+      margin: 0;
+      font: 400 24px/1.25 var(--serif);
+      color: var(--ink);
+    }
+    .report-card p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+    .card-actions {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      color: var(--ink);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--green); }
+    .btn-primary {
+      background: var(--green-deep);
+      border-color: var(--green-deep);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--green); border-color: var(--green); }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    @media screen and (max-width: 760px) {
+      body { padding: 0 18px 40px; }
+      header { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .hero { padding: 30px 0 22px; }
+      h1 { font-size: 32px; }
+      .report-grid { grid-template-columns: 1fr; gap: 18px; }
+      .report-card { padding: 22px 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <b aria-hidden="true">S2</b>
+      <span>Spec2Ship</span>
+      <span class="sep">/</span>
+      <span class="sub">Risk Passport</span>
+    </div>
+    <span class="env-pill"><span class="env-dot" aria-hidden="true"></span>Meta Earth testnet</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Risk Passport</h1>
+      <p class="lead">
+        Review borrowing activity and payment decisions on the Meta Earth testnet.
+      </p>
+    </section>
+
+    <section class="reports-section" aria-label="Reports">
+      <div class="report-grid">
+        <article class="report-card">
+          <span class="card-kicker">ME Hub testnet</span>
+          <h2>Rillo Address Activity Report</h2>
+          <p>
+            Did the borrower stay within the approved limit and repay on time?
+          </p>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="rillo.html">Open Report ↗</a>
+            <a class="btn" href="rillo.pdf">Open PDF ↗</a>
+          </div>
+        </article>
+
+        <article class="report-card">
+          <span class="card-kicker">ME EVM testnet</span>
+          <h2>ME Guardian Report</h2>
+          <p>
+            Did the vault block the payment when the recipient changed or the signer’s authority was revoked?
+          </p>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="guardian.html">Open Report ↗</a>
+            <a class="btn" href="guardian.pdf">Open PDF ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>Spec2Ship Risk Passport · Meta Earth testnet</footer>
+</body>
+</html>

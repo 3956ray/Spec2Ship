@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "ruleVersion": "delegated-transfer/1",
+  "subject": {
+    "kind": "address",
+    "value": "me1hjgw84q08gy9h09kuwl6nds5h92ggvj70w5rq7"
+  },
+  "dataset": "archived-testnet-example",
+  "network": "mechain_400-1",
+  "throughHeight": 5488828,
+  "bindings": [],
+  "observations": [
+    {
+      "id": "72DF3726FE94F0618AA8756CB08035DDEEDC9A89D0E7F49AA9132166068308F5/0/0",
+      "source": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/72DF3726FE94F0618AA8756CB08035DDEEDC9A89D0E7F49AA9132166068308F5",
+      "height": 5488828,
+      "owner": "me1hxf7vagxkklc59wgs4h7nudc5ts0nrnrglaw7c",
+      "executor": "me1hjgw84q08gy9h09kuwl6nds5h92ggvj70w5rq7",
+      "submitted": {
+        "recipient": "me1kv3fdfgat9ezqzlt2h0ahcnqtqwnnslyap443a",
+        "asset": "umec",
+        "amount": "5000000"
+      },
+      "received": {
+        "recipient": "me1kv3fdfgat9ezqzlt2h0ahcnqtqwnnslyap443a",
+        "asset": "umec",
+        "amount": "5000000"
+      },
+      "receipt": "settled",
+      "grant": {
+        "source": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/76CC15567CA145D6E6CC3968A1AA1605BD49E05146ABC39FFD2C470465539F71",
+        "owner": "me1hxf7vagxkklc59wgs4h7nudc5ts0nrnrglaw7c",
+        "delegate": "me1hjgw84q08gy9h09kuwl6nds5h92ggvj70w5rq7",
+        "recipient": "me1kv3fdfgat9ezqzlt2h0ahcnqtqwnnslyap443a",
+        "asset": "umec",
+        "remainingAllowance": "10000000"
+      },
+      "authorization": "within_observed_grant",
+      "fulfillment": {
+        "status": "pending",
+        "reason": "missing_accepted_instruction"
+      }
+    }
+  ],
+  "summary": {
+    "completedTasks": 0,
+    "attributableFailures": 0,
+    "eligibleTasks": 0,
+    "pendingObservations": 1,
+    "grade": "unrated",
+    "gradeReason": "sample_only_no_complete_task_register"
+  }
+}

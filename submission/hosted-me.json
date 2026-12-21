@@ -1,0 +1,68 @@
+{
+  "scope": "Hosted demonstration with test assets only",
+  "appRevision": "6a25bce57707fd1752e3b96fd6463f111a02dfd0",
+  "origin": "https://spec2ship-passport-m85o.onrender.com",
+  "caseId": "HARBOR-ME-01",
+  "order": "25e30495-65a9-41dd-abbc-f078ef523336",
+  "lookup": {
+    "protocol": "Rillo",
+    "network": "mechain_400-1",
+    "subject": "me15703aqlkxhv93uacfez403hwzpn5y2883aaplt",
+    "source": "live",
+    "height": 5950588,
+    "records": 17,
+    "asOf": "2026-12-20T14:58:29.969878906Z"
+  },
+  "quote": {
+    "seller": "0xDFcd9d0BfDabd792772D1ccD20D18E6946121dD8",
+    "createdAt": "2026-12-20T14:58:48.212Z",
+    "rail": "x402",
+    "amount": "10000",
+    "network": "eip155:400"
+  },
+  "payment": {
+    "http": 402,
+    "x402Version": 2,
+    "scheme": "exact",
+    "network": "eip155:400",
+    "asset": "0x07c8515E36653cd1CF585d5E7951bc0a55CF7551",
+    "symbol": "RPTEST",
+    "decimals": 6,
+    "amount": "10000",
+    "from": "0x72Ef4AB256c981b7E716b392BB3A0a06eA869be1",
+    "to": "0xbDb4CB593cA88241c6386450925c98e9FE21C9e8",
+    "relay": "0x21cfcd7ecdedfb22635b0861ae64c6d14ad9e1ed",
+    "transaction": "0xbee0535bc0e6bc4e068be31c42a775c60a5020b0cc8327c2444e5cb7b4bfee3b",
+    "blockNumber": 5950605,
+    "blockHash": "0xf096803617f2c0226b30006bf4d5bd268991b950365ac88acfc767db1c3e9da1",
+    "logIndex": 7,
+    "hubHash": "A2808587411B7B2597EE27BFD5AA307164CC6EC05DD120353800314E1B5E260C",
+    "hubExplorer": "https://www.explorer-testnet.me/en-US/transactions/A2808587411B7B2597EE27BFD5AA307164CC6EC05DD120353800314E1B5E260C?netType=hub",
+    "success": true,
+    "balances": [
+      {
+        "blockTag": 5950604,
+        "payer": "990000",
+        "merchant": "10000",
+        "used": false
+      },
+      {
+        "blockTag": 5950605,
+        "payer": "980000",
+        "merchant": "20000",
+        "used": true
+      }
+    ]
+  },
+  "delivery": {
+    "reportId": "RP-aab8cf42-2499-4701-a074-bdd69e7a219a",
+    "issuedAt": "2026-12-20T15:00:15.696Z",
+    "receiptDigest": "0x1060a6e7140721cd4fe405f9aaae21275d7122a17cd2f21015741b1a00a32d78",
+    "files": "match",
+    "htmlSha256": "0ddeaef0c50e3c7b57fbdc35b36d45d28c919b489dd7fc1a5a21277028cef3a8",
+    "pdfSha256": "c386b0e048f75b8b78194c07576a4dc48663217101268e75a9df0cd93cbda0e6",
+    "acknowledged": true,
+    "redownloadMatch": true,
+    "statusAtPickup": "active"
+  }
+}

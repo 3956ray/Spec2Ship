@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spec2Ship · Risk Passport</title>
+    <meta
+      name="description"
+      content="机构付款运营负责人在授权 Agent B 前的链上行为复核台：区分付款方与收款方，逐笔核验 Meta Earth 主网官方证据。"
+    />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <!-- Minimalist Sticky Topbar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="brandHomeBtn" aria-label="返回概览">
+          <span class="brand-dot" aria-hidden="true">S2</span>
+          <span class="brand-name">Spec2Ship</span>
+          <span class="brand-divider" aria-hidden="true">/</span>
+          <span class="brand-product">Risk Passport</span>
+        </button>
+
+        <nav class="view-nav" id="viewNav" role="tablist" aria-label="视图切换">
+          <span class="view-nav-indicator" id="viewNavIndicator" aria-hidden="true"></span>
+          <button type="button" class="view-tab" role="tab" data-view="overview" aria-selected="true">
+            概览
+          </button>
+          <button type="button" class="view-tab" role="tab" data-view="evidence" aria-selected="false">
+            逐笔证据 <span class="tab-count" id="navEvidenceCount">3</span>
+          </button>
+          <button type="button" class="view-tab" role="tab" data-view="decision" aria-selected="false">
+            复核与边界
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <a class="btn" href="./customer.html" style="white-space:nowrap">客户工作台</a>
+          <button type="button" class="cmd-trigger" id="openPaletteBtn" aria-label="搜索地址（快捷键 ⌘K）">
+            <span aria-hidden="true">⌕</span>
+            <span class="cmd-text">搜索地址</span>
+            <kbd class="cmd-kbd">⌘K</kbd>
+          </button>
+          <button
+            type="button"
+            class="btn btn-icon"
+            id="soundToggleBtn"
+            aria-pressed="false"
+            title="开启或关闭克制的触觉微音效"
+            aria-label="切换触觉音效"
+          >
+            <span id="soundIcon" aria-hidden="true">♪</span>
+          </button>
+          <button type="button" class="btn btn-dark" id="exportHeaderBtn">导出 JSON</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="canvas">
+      <!-- Quiet 5-Sample Switcher Rail + Provenance Chip -->
+      <div class="rail-header">
+        <div class="sample-rail" id="sampleRail" role="tablist" aria-label="五份 ME 主网独立样本">
+          <!-- Rendered by app.js -->
+        </div>
+        <button
+          type="button"
+          class="provenance-chip"
+          id="openProvenanceBtn"
+          title="查看数据与视觉来源详情"
+        >
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="mono">ME 主网 · 16,476,994–16,477,053</span>
+          <span style="opacity: 0.4">·</span>
+          <span>Juice-1 Brief</span>
+        </button>
+      </div>
+
+      <!-- ==================== UNKNOWN ADDRESS EMPTY STATE ==================== -->
+      <section class="empty-stage" id="emptyState" aria-live="polite" hidden>
+        <div class="empty-icon" aria-hidden="true">?</div>
+        <h2>当前样本未收录该地址</h2>
+        <div class="empty-query-pill" id="emptyQueryVal">—</div>
+        <p class="empty-desc">
+          本复核台仅载入 <strong>ME Hub 主网（me-chain）区块 16,476,994 至 16,477,053</strong>
+          中按角色抽样的 5 个独立地址。对样本外地址，Spec2Ship 坚持「未观察即未知」，拒绝猜测或编造评分；未核实有效绑定区间前，也绝不借用其他地址履历。
+        </p>
+        <div class="empty-recovery" id="emptyRecoveryLinks">
+          <!-- Rendered by app.js -->
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+      <section class="view-panel" id="view-overview" role="tabpanel" aria-label="授权前概览">
+        <div class="hero-stage">
+          <!-- Left Editorial Column -->
+          <div>
+            <p class="eyebrow">
+              <span id="overviewEyebrow">授权 Agent B 前第一问 · ME-CHAIN</span>
+            </p>
+            <h1 class="hero-question">这笔钱是它付的，还是它收到的？</h1>
+            <p class="hero-verdict" id="overviewVerdict">—</p>
+
+            <!-- Clean Typographic Role Counts -->
+            <div class="figure-row">
+              <div class="figure-item">
+                <span class="figure-num tnum" id="figMatched">0</span>
+                <span class="figure-label">命中交易</span>
+                <span class="figure-note" id="figMatchedNote">60 区块内</span>
+              </div>
+              <div class="figure-item">
+                <span class="figure-num is-emerald tnum" id="figActive">0</span>
+                <span class="figure-label" id="figActiveLabel">主动付款</span>
+                <span class="figure-note" id="figActiveNote">—</span>
+              </div>
+              <div class="figure-item">
+                <span class="figure-num is-amber tnum" id="figPassive">0</span>
+                <span class="figure-label">被动收款</span>
+                <span class="figure-note" id="figPassiveNote">不计代付能力</span>
+              </div>
+            </div>
+
+            <!-- Proportion Hairline Bar -->
+            <div class="split-bar-wrap">
+              <div class="split-bar-meta">
+                <span id="splitBarTitle">主动发起 vs 被动涉及</span>
+                <span class="mono" id="splitBarRatio">—</span>
+              </div>
+              <div class="split-track" role="img" aria-label="主动操作与被动收款交易占比">
+                <div class="split-active" id="splitActive" style="width: 67%"></div>
+                <div class="split-passive" id="splitPassive" style="width: 33%"></div>
+              </div>
+            </div>
+
+            <!-- Quiet 4-Dimension Compliance Strip -->
+            <div class="status-strip" id="statusStrip" aria-label="Agent 身份与履约状态">
+              <!-- Rendered by app.js -->
+            </div>
+          </div>
+
+          <!-- Right Sculpted 3D Flippable Passport Artifact -->
+          <div class="artifact-wrap" id="artifactWrap">
+            <div class="artifact-3d" id="artifact3d">
+              <!-- Front Face (Obsidian) -->
+              <div class="artifact-face artifact-front" id="artifactFront">
+                <div class="artifact-glare" aria-hidden="true"></div>
+                <div class="artifact-top">
+                  <span class="artifact-eyebrow">RISK PASSPORT · 单地址快照</span>
+                  <button type="button" class="flip-pill" id="flipBackBtn">翻转背面 ↻</button>
+                </div>
+
+                <div class="artifact-mid">
+                  <span class="artifact-tag" id="cardTag">付款样本 · 主动 2 / 被动 1</span>
+                  <p
+                    class="artifact-addr"
+                    id="cardAddr"
+                    title="点击复制完整主网地址"
+                  >—</p>
+                  <div class="artifact-role-pills" id="cardRolePills">
+                    <!-- Rendered by app.js -->
+                  </div>
+                </div>
+
+                <div class="artifact-bottom">
+                  <div class="artifact-meta-col">
+                    <span class="artifact-meta-k">网络与高度</span>
+                    <span class="artifact-meta-v" id="cardWindow">me-chain · 16,476,994–16,477,053</span>
+                  </div>
+                  <div class="artifact-meta-col" style="text-align: right">
+                    <span class="artifact-meta-k">聚合口径</span>
+                    <span class="artifact-meta-v">单地址独立</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Back Face (Porcelain) -->
+              <div class="artifact-face artifact-back">
+                <div>
+                  <div class="artifact-top">
+                    <span class="artifact-eyebrow">机读报告指纹 · SHA-256</span>
+                    <button type="button" class="flip-pill" id="flipFrontBtn">返回正面 ↺</button>
+                  </div>
+
+                  <div class="back-hash-block">
+                    <span class="back-hash-k">标准报告 JSON 原始字节指纹（浏览器离线实时计算）</span>
+                    <span class="back-hash-v" id="cardDigest">—</span>
+                  </div>
+
+                  <dl class="back-kv">
+                    <div>
+                      <dt>Agent 身份</dt>
+                      <dd id="backAgent">未核实 (unverified)</dd>
+                    </div>
+                    <div>
+                      <dt>客户履约</dt>
+                      <dd id="backFulfill">待评 (unrated)</dd>
+                    </div>
+                    <div>
+                      <dt>ME ID 绑定</dt>
+                      <dd>无（不跨地址合并）</dd>
+                    </div>
+                    <div>
+                      <dt>样本来源</dt>
+                      <dd class="mono">五份Passport.json</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="back-actions">
+                  <button type="button" class="btn btn-dark" id="exportBackBtn">导出报告 JSON</button>
+                  <button type="button" class="btn" id="copyDigestBtn">复制指纹</button>
+                  <button type="button" class="btn btn-ghost" id="openRawPassportBtn">看原文</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean Jump Cards to View 2 & View 3 -->
+        <div class="jump-strip">
+          <button type="button" class="jump-card" data-jump-view="evidence">
+            <div>
+              <div class="jump-card-k">NEXT · 01</div>
+              <h2 class="jump-card-title" id="jumpEvidenceTitle">核查逐笔官方证据</h2>
+              <p class="jump-card-desc" id="jumpEvidenceDesc">打开链上台账、对手流向、批量消息与官方浏览器原文。</p>
+            </div>
+            <span class="jump-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="jump-card" data-jump-view="decision">
+            <div>
+              <div class="jump-card-k">NEXT · 02</div>
+              <h2 class="jump-card-title">机构复核清单与 ME ID 边界</h2>
+              <p class="jump-card-desc">查看审查范围、证据缺口、给机构的下一步与 JSON 验真。</p>
+            </div>
+            <span class="jump-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: EVIDENCE LEDGER ==================== -->
+      <section class="view-panel" id="view-evidence" role="tabpanel" aria-label="逐笔官方证据" hidden>
+        <div class="view-header">
+          <div>
+            <h2 class="view-title" id="evidenceTitle">逐笔官方证据</h2>
+            <p class="view-sub" id="evidenceSub">点击任意一行打开侧边详情抽屉，核对消息序号、事件与官方浏览器原文。</p>
+          </div>
+          <div class="filter-pills" id="evidenceFilters" role="group" aria-label="按行为筛选">
+            <!-- Rendered by app.js -->
+          </div>
+        </div>
+
+        <div class="ledger-surface" id="ledgerList">
+          <!-- Rendered by app.js -->
+        </div>
+
+        <div class="engine-strip">
+          <span><strong>Spec2Ship 转账引擎复核：</strong><span id="engineStripText">—</span></span>
+          <button type="button" class="btn" data-jump-view="decision">下一步：看证据缺口与复核清单 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: DECISION, BOUNDARY & VERIFY ==================== -->
+      <section class="view-panel" id="view-decision" role="tabpanel" aria-label="机构复核与边界" hidden>
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">审查范围、证据缺口与给机构的下一步</h2>
+            <p class="view-sub">面向付款运营负责人的授权前决策简报，以及 ME ID 归属红线与报告验真。</p>
+          </div>
+          <button type="button" class="btn btn-dark" id="exportDecisionBtn">导出当前报告 JSON</button>
+        </div>
+
+        <div class="decision-grid">
+          <!-- Left Column: Next Steps + Gaps + Scope -->
+          <div>
+            <article class="clean-block">
+              <div class="block-head">
+                <h3 class="block-title">给机构的下一步（授权 Agent B 前核查清单）</h3>
+                <span class="tag tag-emerald mono" id="checklistBadge">0 / 0</span>
+              </div>
+              <ul class="step-list" id="nextStepsList">
+                <!-- Rendered by app.js -->
+              </ul>
+            </article>
+
+            <article class="clean-block">
+              <div class="block-head">
+                <h3 class="block-title">证据缺口</h3>
+                <span class="tag tag-amber" id="gapsBadge">—</span>
+              </div>
+              <ul class="gap-rows" id="gapsList">
+                <!-- Rendered by app.js -->
+              </ul>
+            </article>
+
+            <article class="clean-block">
+              <div class="block-head">
+                <h3 class="block-title">审查范围与口径</h3>
+                <span class="tag tag-neutral mono">60 区块</span>
+              </div>
+              <p id="scopeText" style="margin: 0; font-size: 13.5px; color: var(--ink-2)">—</p>
+              <div class="scope-grid" id="scopeGrid">
+                <!-- Rendered by app.js -->
+              </div>
+            </article>
+          </div>
+
+          <!-- Right Column: ME ID Boundary + Drag & Drop JSON Verifier -->
+          <div>
+            <article class="clean-block">
+              <div class="block-head">
+                <h3 class="block-title">ME ID 归属红线</h3>
+                <span class="tag tag-amber">独立不合并</span>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.7" id="meIdNotice">
+                —
+              </p>
+
+              <div class="interval-box">
+                <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3)">
+                  <span>有效绑定归属规则</span>
+                  <span class="mono">[fromHeight, untilHeight)</span>
+                </div>
+                <div class="interval-track">
+                  <div class="interval-seg out">绑定前<br />单地址单列</div>
+                  <div class="interval-seg in">有效绑定区间内<br />方按 ME ID 聚合</div>
+                  <div class="interval-seg out">解绑后<br />不再归入</div>
+                </div>
+                <div class="mono" style="font-size: 11.5px; color: var(--ink-3)">
+                  本轮 5 地址：identities: [] · bindings: []（严禁编造为同一 ID）
+                </div>
+              </div>
+
+              <ul class="gap-rows" id="meIdRules">
+                <!-- Rendered by app.js -->
+              </ul>
+            </article>
+
+            <article class="clean-block">
+              <div class="block-head">
+                <h3 class="block-title">导出报告逐字节验真</h3>
+                <span class="tag tag-neutral mono">SHA-256</span>
+              </div>
+              <div class="dropzone" id="jsonDropzone">
+                <p style="margin: 0 0 12px; font-size: 13px; color: var(--ink-2); line-height: 1.6">
+                  将导出的 <code class="mono">.json</code> 报告文件拖入此处，验证内容与当前样本逐字节一致；任意改动 1 个字节即验真失败。
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <button type="button" class="btn" id="pickJsonBtn">选择文件</button>
+                  <button type="button" class="btn" id="simValidBtn">演练：原件</button>
+                  <button type="button" class="btn" id="simTamperBtn">演练：改 1 字节</button>
+                  <input type="file" id="hiddenFileInput" accept=".json,application/json" hidden />
+                </div>
+                <div class="verify-banner" id="verifyBanner" hidden></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiet Minimal Footer -->
+      <footer class="quiet-footer">
+        <div>
+          数据来源：<code class="mono">五份Passport.json</code> 与 <code class="mono">样本.json</code>（ME Hub 主网 <code class="mono">me-chain</code>）·
+          <a
+            href="https://github.com/openmetaearth/meta-earth-js-sdk/blob/a56f3e936396de8689c2fc8667ad7306765eee9f/src/config/define.ts"
+            target="_blank"
+            rel="noreferrer"
+            >官方节点配置</a
+          >
+        </div>
+        <div>
+          视觉来源：遵循 Juice-1 Editorial Brief 本地高保真实现（当前环境未登录 Juice-1 MCP）
+        </div>
+      </footer>
+    </main>
+
+    <!-- ==================== SLIDE-OVER TRANSACTION INSPECTOR DRAWER ==================== -->
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+    <aside
+      class="drawer-panel"
+      id="drawerPanel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawerTitle"
+      aria-hidden="true"
+    >
+      <div class="drawer-head">
+        <h3 class="drawer-title" id="drawerTitle">详情</h3>
+        <button type="button" class="btn btn-ghost" id="closeDrawerBtn" aria-label="关闭抽屉">关闭 ✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody">
+        <!-- Rendered by app.js -->
+      </div>
+      <div class="drawer-foot" id="drawerFoot">
+        <!-- Rendered by app.js -->
+      </div>
+    </aside>
+
+    <!-- ==================== ⌘K COMMAND PALETTE & ADDRESS SEARCH ==================== -->
+    <div class="palette-backdrop" id="paletteBackdrop" role="dialog" aria-modal="true" aria-label="地址搜索面板" aria-hidden="true">
+      <div class="palette-sheet">
+        <form id="paletteForm" class="palette-input-row" autocomplete="off">
+          <span style="color: var(--ink-3); font-size: 16px" aria-hidden="true">⌕</span>
+          <input
+            type="text"
+            id="paletteInput"
+            class="palette-input"
+            placeholder="输入或粘贴 me1… 地址，或搜索 付款 / 收款 / 身份 / 质押 / Rollapp…"
+          />
+          <button type="submit" class="btn btn-dark" style="height: 30px; padding: 0 12px; font-size: 12px">
+            查核
+          </button>
+        </form>
+        <div class="palette-results" id="paletteResults">
+          <!-- Rendered by app.js -->
+        </div>
+        <div class="palette-foot">
+          <span>输入样本外地址按回车可查看诚实空态</span>
+          <button type="button" class="btn btn-ghost" id="paletteUnknownBtn" style="height: 24px; padding: 0 8px; font-size: 11.5px; color: var(--crimson)">
+            试看未知地址空态 →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hover Preview Card -->
+    <div class="hover-card" id="hoverCard" role="tooltip" aria-hidden="true">
+      <div class="hover-card-k" id="hoverCardK">交易预览</div>
+      <div class="hover-card-v" id="hoverCardV">—</div>
+      <div class="hover-card-meta" id="hoverCardMeta">—</div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./assets/data.js"></script>
+    <script src="./assets/fx.js"></script>
+    <script src="./assets/app.js"></script>
+  </body>
+</html>

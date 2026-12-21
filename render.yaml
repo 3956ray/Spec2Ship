@@ -1,0 +1,30 @@
+# Isolated HARBOR testnet demo. Approval must show exactly two free resources.
+services:
+  - type: web
+    name: spec2ship-passport
+    runtime: docker
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    branch: chore/harbor-demonstration
+    dockerfilePath: ./deploy/harbor/Dockerfile
+    healthCheckPath: /api/commerce/ready
+    envVars:
+      - key: RP_DATABASE_URL
+        fromDatabase:
+          name: spec2ship-harbor
+          property: connectionString
+      - key: RP_ISSUER_SEED
+        generateValue: true
+      - key: RP_OPERATOR_ADDRESS
+        sync: false
+      - key: RP_TREASURY
+        sync: false
+      - key: RP_PAYEE
+        sync: false
+databases:
+  - name: spec2ship-harbor
+    plan: free
+    postgresMajorVersion: "17"
+    region: singapore
+    ipAllowList: []

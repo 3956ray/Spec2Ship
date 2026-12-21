@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Risk Passport Live Feed · Spec2Ship</title>
+  <link rel="stylesheet" href="assets/feed.css">
+  <script defer src="assets/feed.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/home.html">
+      <b aria-hidden="true">S2</b>
+      <span>Risk Passport</span>
+      <span class="sep">/</span>
+      <span class="sub">Live Feed</span>
+    </a>
+    <nav class="top-nav" aria-label="Primary navigation">
+      <a href="/home.html">Overview</a>
+      <a href="/examples/rillo.html">Rillo Sample</a>
+      <a href="/examples/guardian.html">ME Guardian Sample</a>
+      <a href="/registry.html">Registry (Archived)</a>
+      <a class="nav-cta" href="/institution.html">Institutional Workbench</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="page-head" aria-labelledby="feed-title">
+      <div>
+        <h1 id="feed-title">Public Report Score Feed</h1>
+        <p class="head-lead">
+          Backfilled from real ME Hub testnet Rillo repayments and verified on ME EVM testnet (Chain 400). This public-report series does not imply borrower authorization, and no loans are issued.
+        </p>
+      </div>
+      <div class="head-pills">
+        <span class="pill pill-green" id="pill-chain">ME EVM testnet · 400</span>
+        <span class="pill" id="pill-scope">public-report</span>
+        <span class="pill pill-amber" id="pill-threshold">Lending threshold 90</span>
+      </div>
+    </section>
+
+    <section class="feed-grid" aria-label="Current feed state and version history">
+      <article class="panel panel-live" aria-labelledby="current-heading">
+        <div class="panel-head">
+          <h2 id="current-heading">Current Verified State</h2>
+          <button type="button" class="btn btn-primary" id="btn-refresh">Refresh</button>
+        </div>
+        <div id="live-error" class="error-box" role="alert" hidden></div>
+        <div id="live-body" hidden>
+          <div id="live-score-box" class="live-score-box"></div>
+          <dl id="live-kv" class="kv-list"></dl>
+        </div>
+        <p id="live-placeholder" class="panel-note">Loading current feed state…</p>
+      </article>
+
+      <article class="panel panel-history" aria-labelledby="history-heading">
+        <div class="panel-head">
+          <h2 id="history-heading">Published Version History</h2>
+          <span class="panel-note" id="history-meta">Ordered by version ascending</span>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </article>
+    </section>
+
+    <section class="lower-grid" aria-label="Contracts and delivery model">
+      <article class="panel" aria-labelledby="refs-heading">
+        <div class="panel-head">
+          <h2 id="refs-heading">On-Chain References</h2>
+        </div>
+        <div id="addr-list" class="addr-list"></div>
+      </article>
+
+      <article class="panel" aria-labelledby="notes-heading">
+        <div class="panel-head">
+          <h2 id="notes-heading">Notification &amp; Verification Scope</h2>
+        </div>
+        <ul class="note-list">
+          <li>Historical versions are backfilled from real ME Hub testnet Rillo repayments and checked against the ME EVM (Chain 400) registry.</li>
+          <li>Subscribed agents receive signed notifications only after on-chain confirmation and independent re-verification.</li>
+          <li>Sending a signed notification does not prove client receipt or acknowledgement.</li>
+          <li>No borrower authorization is claimed for this public-report test series, and no loans or transfers are executed.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Risk Passport by Spec2Ship · ME EVM testnet (Chain 400)</span>
+    <span>Public-report series · No lending or wallet connection</span>
+  </footer>
+</body>
+</html>

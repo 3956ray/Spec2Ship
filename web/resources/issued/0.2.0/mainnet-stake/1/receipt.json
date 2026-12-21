@@ -1,0 +1,22 @@
+{
+  "format": "spec2ship/report-receipt/1",
+  "message": {
+    "subjectKind": "address",
+    "subject": "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y",
+    "network": "me-chain",
+    "throughHeight": 16477053,
+    "ruleVersion": "passport-review/1.0",
+    "reportId": "mainnet-stake",
+    "revision": 1,
+    "action": "issue",
+    "purpose": "local-demo",
+    "issuer": "0xB85F63FE5684E1641c68Fe6Cd7D62094a0270f2C",
+    "issuedAt": 1796914437,
+    "expiresAt": 1799506437,
+    "reason": "",
+    "jsonDigest": "0x905dac5546eeaf6dc1865eb4bcc5ad3160956e1ba3233ea47714e98cb78811e7",
+    "pdfDigest": "0x1a75a945c90c47c0d8552c0aed4e4954895b1cc07ee1b39d51492d05f3c1e749",
+    "previous": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "signature": "0xf431c778a0bf36c7f72fe94dd83eb7423a74d89fc49c581fc724d0718a55b8484d18f74017c5aebdf90ee0fe6a3c08f594dae52601e85695a8b84ecd27d2db541c"
+}

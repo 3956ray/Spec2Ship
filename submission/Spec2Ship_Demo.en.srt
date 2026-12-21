@@ -1,0 +1,305 @@
+1
+00:00:00,000 --> 00:00:02,417
+So I'm looking at this loan on Rillo,
+
+2
+00:00:02,458 --> 00:00:04,708
+and I can see the borrower paid it back.
+
+3
+00:00:04,750 --> 00:00:06,875
+What I care about here is when.
+
+4
+00:00:06,917 --> 00:00:09,583
+Let me show you how we checked
+that with Risk Passport
+
+5
+00:00:09,625 --> 00:00:11,208
+on the Meta Earth testnet.
+
+6
+00:00:11,250 --> 00:00:13,458
+I'll open the public Rillo example,
+
+7
+00:00:13,500 --> 00:00:16,958
+go down to All transactions
+and type in T11.
+
+8
+00:00:17,000 --> 00:00:18,250
+This one's marked successful,
+
+9
+00:00:18,292 --> 00:00:20,000
+but if you look at the dates here,
+
+10
+00:00:20,042 --> 00:00:22,208
+the money came in after the deadline.
+
+11
+00:00:22,250 --> 00:00:23,792
+Now if I switch to T13,
+
+12
+00:00:23,833 --> 00:00:26,375
+Rillo blocked this one
+during a credit freeze,
+
+13
+00:00:26,417 --> 00:00:29,292
+so it doesn't count against the borrower.
+
+14
+00:00:29,333 --> 00:00:30,958
+To get an assessment like this,
+
+15
+00:00:31,000 --> 00:00:33,750
+the lender needs an active
+grant in our registry
+
+16
+00:00:33,792 --> 00:00:36,250
+that ties its contract to its treasury.
+
+17
+00:00:36,292 --> 00:00:41,125
+The treasury gave our agent
+a budget of 0.02 test tokens.
+
+18
+00:00:41,167 --> 00:00:44,542
+That covers the report
+and a day of monitoring.
+
+19
+00:00:44,583 --> 00:00:48,333
+The agent encrypts the address
+and sends it in with a ticket,
+
+20
+00:00:48,375 --> 00:00:51,750
+so even if it retries,
+the lender only pays once.
+
+21
+00:00:51,792 --> 00:00:53,833
+You can see the request number here.
+
+22
+00:00:53,875 --> 00:00:55,125
+While we work out the score,
+
+23
+00:00:55,167 --> 00:00:57,917
+the oracle holds half the budget in escrow.
+
+24
+00:00:57,958 --> 00:01:01,500
+If we can't give it a rating,
+the payer gets that money back.
+
+25
+00:01:01,542 --> 00:01:04,042
+And if there's no response in 30 minutes,
+
+26
+00:01:04,083 --> 00:01:06,167
+anyone can trigger the refund.
+
+27
+00:01:06,208 --> 00:01:09,083
+For this address we found 17 records.
+
+28
+00:01:09,125 --> 00:01:12,375
+Take out that blocked request
+and one incoming transfer,
+
+29
+00:01:12,417 --> 00:01:14,167
+and we're down to 15.
+
+30
+00:01:14,208 --> 00:01:15,792
+All 15 went through,
+
+31
+00:01:15,833 --> 00:01:18,458
+and all seven authorization checks passed.
+
+32
+00:01:18,500 --> 00:01:20,333
+But look at repayment here.
+
+33
+00:01:20,375 --> 00:01:23,792
+Only four of the six loans
+were paid back on time.
+
+34
+00:01:23,833 --> 00:01:26,333
+Those two late payments cost ten points,
+
+35
+00:01:26,375 --> 00:01:30,333
+so we ended up with 75
+out of a possible 85.
+
+36
+00:01:30,375 --> 00:01:34,125
+That works out to 88.2 percent, a B.
+
+37
+00:01:34,167 --> 00:01:37,042
+We check that against
+the lender's minimum of 90
+
+38
+00:01:37,083 --> 00:01:39,125
+and sign the report off chain.
+
+39
+00:01:39,167 --> 00:01:43,083
+Only the outcome and the report
+fingerprint go to the oracle.
+
+40
+00:01:43,125 --> 00:01:46,750
+In our run, the oracle got the result
+back to the lending contract
+
+41
+00:01:46,792 --> 00:01:49,625
+and released the fee in 29 seconds.
+
+42
+00:01:49,667 --> 00:01:52,833
+The fingerprint matched and
+the report was still valid,
+
+43
+00:01:52,875 --> 00:01:55,375
+but the score came
+in just under the cutoff,
+
+44
+00:01:55,417 --> 00:01:58,167
+so the test lender didn't issue a loan.
+
+45
+00:01:58,208 --> 00:02:00,792
+If you open that same
+request in your browser,
+
+46
+00:02:00,833 --> 00:02:02,208
+you'll see the decision.
+
+47
+00:02:02,250 --> 00:02:06,167
+You'll need institutional access
+to see the address or the score.
+
+48
+00:02:06,208 --> 00:02:08,792
+On the lender's side,
+we checked the signature,
+
+49
+00:02:08,833 --> 00:02:11,542
+then ran the calculation
+again at the same block
+
+50
+00:02:11,583 --> 00:02:13,750
+and got exactly the same number.
+
+51
+00:02:13,792 --> 00:02:15,708
+The agent spent the rest of its budget
+
+52
+00:02:15,750 --> 00:02:17,333
+on a day of monitoring.
+
+53
+00:02:17,375 --> 00:02:20,208
+After that, it's up to the lender to renew.
+
+54
+00:02:20,250 --> 00:02:22,292
+That gave us a second report to check,
+
+55
+00:02:22,333 --> 00:02:25,000
+this time with a few
+more blocks of history.
+
+56
+00:02:25,042 --> 00:02:27,833
+The score was still 88.2.
+
+57
+00:02:27,875 --> 00:02:31,292
+You can see how often we
+checked for new activity here.
+
+58
+00:02:31,333 --> 00:02:35,042
+In the first 14 minutes
+alone, we ran 26 checks.
+
+59
+00:02:35,083 --> 00:02:37,458
+A little later we got a third callback.
+
+60
+00:02:37,500 --> 00:02:39,792
+All we can tell from that public receipt
+
+61
+00:02:39,833 --> 00:02:42,375
+is that the score was still below 90.
+
+62
+00:02:42,417 --> 00:02:45,667
+We checked 64 times in about 34 minutes,
+
+63
+00:02:45,708 --> 00:02:50,417
+all within that same
+budget of 0.02 test tokens.
+
+64
+00:02:50,458 --> 00:02:52,833
+You can check the first
+two callbacks yourself
+
+65
+00:02:52,875 --> 00:02:55,625
+by running this command,
+even without a wallet.
+
+66
+00:02:55,667 --> 00:02:58,958
+We've linked the third receipt
+in the project summary.
+
+67
+00:02:59,000 --> 00:03:01,083
+You can follow along from here.
+
+68
+00:03:01,125 --> 00:03:03,667
+Just open request number
+one and hit Refresh
+
+69
+00:03:03,708 --> 00:03:07,667
+to see the latest result
+and when it expires.

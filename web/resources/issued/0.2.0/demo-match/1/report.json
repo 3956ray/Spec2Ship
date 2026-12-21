@@ -1,0 +1,63 @@
+{
+  "id": "demo-match",
+  "title": "模拟付款 · 按指令完成",
+  "kind": "synthetic",
+  "subject": {
+    "kind": "address",
+    "value": "fixture-B"
+  },
+  "identifiers": [
+    "demo-match",
+    "fixture-B"
+  ],
+  "chainId": "synthetic",
+  "throughHeight": 20,
+  "scope": "假设单任务、单次执行、单笔结算。",
+  "summary": "按指令完成。B 已接受的指令与期限内实际到账匹配，以到账作为此任务验收条件。",
+  "claims": [
+    {
+      "label": "C 实际到账",
+      "outcome": "100,000 USDC",
+      "status": "verified",
+      "category": "funds",
+      "detail": "合成回执中 A 为资金方，B 为执行人，C 为实际收款人。",
+      "evidence": [
+        "mandate"
+      ]
+    },
+    {
+      "label": "授权范围",
+      "outcome": "授权范围内",
+      "status": "verified",
+      "category": "identity",
+      "detail": "有效授权允许 B 付给 C，额度 120,000 USDC；本次执行 100,000 USDC。",
+      "evidence": [
+        "mandate"
+      ]
+    },
+    {
+      "label": "按客户指令履约",
+      "outcome": "已完成",
+      "status": "verified",
+      "category": "funds",
+      "detail": "B 已接受的指令与期限内实际到账匹配，以到账作为此任务验收条件。",
+      "evidence": [
+        "mandate"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "mandate",
+      "label": "本地模拟输入、回执与指令",
+      "url": "evidence/mandate.json",
+      "sha256": "292c5b028bacf88bf099d482dfc850cf01bb8859f2e7912a8ca5a5cf365ddd78"
+    }
+  ],
+  "limitations": [
+    "合成资料仅演示规则；没有对应链上交易或真实客户。"
+  ],
+  "schemaVersion": 1,
+  "network": "synthetic",
+  "ruleVersion": "passport-review/1.0"
+}

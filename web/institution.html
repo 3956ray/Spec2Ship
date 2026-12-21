@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Institutional Workbench · Risk Passport by Spec2Ship</title>
+  <link rel="stylesheet" href="assets/portal.css">
+  <script defer src="assets/institution.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/home.html">
+      <b aria-hidden="true">S2</b>
+      <span>Risk Passport</span>
+      <span class="sep">/</span>
+      <span class="sub">Institutional Workbench</span>
+    </a>
+    <nav class="top-nav" aria-label="Workbench navigation">
+      <a href="/home.html">Overview</a>
+      <a href="/examples/rillo.html">Rillo Sample</a>
+      <a href="/examples/guardian.html">ME Guardian Sample</a>
+      <a href="/assessments.html">Lending API</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="session-bar" aria-labelledby="wb-title">
+      <div>
+        <h1 id="wb-title">Institutional Workbench</h1>
+        <p class="session-sub">Search Meta Earth testnet records, create signed quotes, pick up verified reports, and review reconciliation entries. <span id="settlement-note">Sign outside the browser.</span></p>
+      </div>
+      <div id="session-meta" class="session-meta" hidden>
+        <span class="pill" id="meta-org"></span>
+        <span class="pill pill-green" id="meta-role"></span>
+        <span class="pill pill-amber" id="meta-network"></span>
+        <button type="button" class="btn btn-sm" id="btn-refresh">Refresh</button>
+      </div>
+    </section>
+
+    <div id="status-banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+    <section id="auth-gate" class="auth-gate" hidden>
+      <h2>Sign In via Local Institution Session</h2>
+      <p id="auth-reason">No active institution session was found in this browser.</p>
+      <form id="hosted-session" hidden>
+        <label for="login-code">One-time code</label>
+        <input id="login-code" type="password" autocomplete="one-time-code" required maxlength="64">
+        <button type="submit" class="btn btn-primary">Sign in</button>
+      </form>
+      <p id="auth-hint">Start an authenticated local English session from your project root:</p>
+      <code id="auth-cmd" class="cmd-block">npm run commerce -- open buyer en</code>
+      <p id="auth-extra">Replace <code>buyer</code> with <code>reader</code> (report pickup) or <code>finance</code> (read-only reconciliation) as needed.</p>
+      <div class="banner-actions">
+        <button type="button" class="btn btn-primary" id="btn-retry-auth">Check Session</button>
+      </div>
+    </section>
+
+    <div id="app-body" hidden>
+      <section id="search-panel" class="panel" aria-labelledby="search-heading" hidden>
+        <div class="panel-head">
+          <h2 id="search-heading">New Search &amp; Quote</h2>
+          <p class="panel-note">Check the search results before requesting a signed quote.</p>
+        </div>
+
+        <form id="search-form" class="search-form" novalidate>
+          <div class="form-row">
+            <label class="field">
+              <span>Protocol</span>
+              <select id="s-sku">
+                <option value="rillo">Rillo Address Activity Report (ME Hub testnet)</option>
+                <option value="guardian">ME Guardian Report (ME EVM testnet)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Data Source</span>
+              <select id="s-mode">
+                <option value="live">Live testnet lookup</option>
+                <option value="sample">Archived testnet sample</option>
+              </select>
+            </label>
+          </div>
+
+          <label id="s-addr-wrap" class="field">
+            <span>ME Hub Testnet Address</span>
+            <input id="s-address" type="text" spellcheck="false" autocomplete="off" placeholder="me1...">
+          </label>
+
+          <label id="s-hashes-wrap" class="field" hidden>
+            <span>ME EVM Testnet Transaction Hashes (1–20, one per line)</span>
+            <textarea id="s-hashes" rows="3" spellcheck="false" placeholder="0x..."></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="s-submit">Search Records</button>
+            <button type="button" class="btn" id="s-clear">Clear</button>
+          </div>
+        </form>
+
+        <div id="search-result-box" class="search-result-box" hidden>
+          <div class="search-result-head">
+            <strong>Search Snapshot Ready for Quote</strong>
+            <span id="sr-source-badge" class="badge badge-ok"></span>
+          </div>
+          <dl id="sr-kv" class="kv-grid"></dl>
+
+          <form id="quote-form" class="quote-form" novalidate>
+            <div class="form-row">
+              <label class="field">
+                <span>Case ID (1–48 ASCII letters, numbers, - or _)</span>
+                <input id="q-case" type="text" maxlength="48" spellcheck="false" autocomplete="off" placeholder="e.g. CASE-2026-001" required>
+              </label>
+              <label class="field">
+                <span>Settlement Rail</span>
+                <select id="q-rail">
+                  <option value="invoice">Monthly invoice (default · unpaid)</option>
+                  <option value="x402">x402 per-request settlement</option>
+                  <option value="direct">Direct transfer by quote</option>
+                </select>
+              </label>
+              <button type="submit" class="btn btn-primary" id="q-submit">Request Quote</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="panel" aria-labelledby="orders-heading">
+          <div class="panel-head">
+            <h2 id="orders-heading">Orders</h2>
+            <p id="orders-count" class="panel-note"></p>
+          </div>
+          <div class="filter-bar">
+            <select id="filter-status" aria-label="Filter by order status">
+              <option value="">All statuses</option>
+              <option value="quoted">Quoted</option>
+              <option value="accepted">Confirmed</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="expired">Expired</option>
+            </select>
+            <select id="filter-payment" aria-label="Filter by payment status">
+              <option value="">All payments</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="pending">Pending</option>
+              <option value="due">Invoice due</option>
+              <option value="paid">Paid</option>
+              <option value="refunded">Refunded</option>
+            </select>
+            <select id="filter-delivery" aria-label="Filter by delivery status">
+              <option value="">All delivery</option>
+              <option value="locked">Locked</option>
+              <option value="ready">Ready</option>
+              <option value="received">Received</option>
+              <option value="blocked">Disabled</option>
+            </select>
+            <input id="filter-search" type="search" aria-label="Search orders" placeholder="Order ID, Case ID, or address">
+          </div>
+          <div id="order-list" class="order-list" role="listbox" aria-label="Orders list"></div>
+          <div id="orders-more-wrap" class="load-more-wrap" hidden>
+            <button type="button" class="btn btn-sm" id="btn-load-more">Load More Orders</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="detail-heading">
+          <div class="panel-head">
+            <h2 id="detail-heading">Order Details &amp; Pickup</h2>
+            <p id="detail-role-note" class="panel-note"></p>
+          </div>
+          <div id="order-detail-empty" class="empty-state">Select an order on the left to review details, confirm, or pick up files.</div>
+          <div id="order-detail" hidden>
+            <dl id="detail-kv" class="kv-grid"></dl>
+            <div id="payment-guide" class="payment-guide" hidden></div>
+            <div id="detail-actions" class="detail-actions"></div>
+            <div id="pickup-box" class="pickup-box" hidden></div>
+            <details class="tech-details">
+              <summary>Technical &amp; Reference Fields</summary>
+              <dl id="detail-tech-kv" class="kv-grid"></dl>
+            </details>
+          </div>
+        </section>
+      </div>
+
+      <section id="entries-panel" class="panel" aria-labelledby="entries-heading" hidden>
+        <div class="panel-head">
+          <h2 id="entries-heading">Reconciliation Ledger</h2>
+          <p class="panel-note">Read-only finance view · Original settlement currency</p>
+        </div>
+        <div id="entries-empty" class="empty-state" hidden>No ledger entries recorded yet.</div>
+        <div id="entries-table-wrap" class="table-scroll" hidden>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Entry Type</th>
+                <th>Order ID</th>
+                <th>Amount</th>
+                <th>Reference</th>
+                <th>Recorded (UTC)</th>
+              </tr>
+            </thead>
+            <tbody id="entries-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Risk Passport by Spec2Ship · Institutional Workbench</span>
+    <span>Testnet only · Keep your payment key on your device</span>
+  </footer>
+</body>
+</html>

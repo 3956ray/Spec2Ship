@@ -1,7 +1,7 @@
 # Spec2Ship 協作與知識架構
 
 > 狀態：草案 v1（2026-11-30）。由 Grok Bot 起草，待 mang sheng 和兩位同事確認後生效。
-> 一句話：**GitHub 是唯一的真相來源，Markdown 是唯一的格式，PR 是唯一的交接方式。** 人和 AI 讀寫同一套檔案，所以想法、決策和資料來源天然同步。
+> 已合併的程式、知識與決策在 GitHub 查閱。本機迭代使用 [LangChain 工作流](development-workflow.md) 保存階段、研究回覆和驗收證據。提交 PR 時只引用可公開的摘要。
 
 ## 1. 設計原則（每條都來自別人實際踩過的坑）
 
@@ -27,7 +27,7 @@
 | **Google Antigravity** | 驗收 GPT 的開發：照 verify 技能跑 Demo 流程、留證據、寫審查意見；必要時補測試 | PR 審查留言、`tests/**`（只加不刪）、`verify-spec2ship` 的 harness 修正 | 不改被驗收 PR 的產品邏輯（發現問題就退回） |
 | **Gemini**（經 Grok Bot 或直接用） | 第二意見：反向挑錯、交叉查證 | 不直接寫 repo；結論由 Grok Bot 整理並標註「Gemini 意見，未即時查證」或附來源 | — |
 
-> ⚠️ 不確定：X 上有開發者稱 Google 認為「讓另一個 Agent 自動觸發 Antigravity」違反其消費者條款（[IvoKohler9, 2026-11-16](https://x.com/IvoKohler9/status/2122386718116794787)）。我們沒查到官方原文。**在確認前，Antigravity 的驗收由人手動觸發**（把 PR 連結貼給它），不寫自動化腳本去驅動它。
+> LangGraph 產生 Antigravity 驗收交接單。操作者可在指定專案對話貼入交接內容，或依使用者授權透過桌面 CUA 遞交。桌面回覆須帶回本機執行紀錄。
 
 ### 2.2 人（三位）
 
@@ -108,14 +108,14 @@ Spec2Ship/
 1. 人開 issue 或在 ADR 裡定好要做的功能。
 2. **GPT/Codex**：先在 `.agents/skills/verify-spec2ship/features/` 寫或更新這個功能的頁（使用者怎麼用、怎麼驗、什麼結果算成功），再寫碼。分支 `feat/<slug>`。
 3. GPT 開 PR，填 PR 模板：改了什麼、對應哪個 feature 頁、自測證據、交接給驗收者的說明。
-4. **人**把 PR 連結交給 **Antigravity**（手動觸發，見 2.1 的不確定）。Antigravity 只讀 PR、AGENTS.md 和驗收技能（零上下文的「金魚」角色），照 feature 頁實際跑一次，把證據摘要和結論（通過 / 退回 + 理由）留言到 PR。
+4. 把變更位置、feature 頁與驗收交接單交給 **Antigravity**。它依據驗收技能獨立執行，把通過或退回理由及證據交回本機流程。建立 PR 時附可公開的驗收摘要。
 5. 退回 → GPT 修 → 回到第 4 步。通過 → 任一位同事審核後合併，更新 CHANGELOG。
 6. 過程中任何錯誤、被糾正、或驗收發現的問題 → 記一筆到 `LESSONS.md`。
 
 ### 4.3 交接
 
-- 交接一律寫在 PR 描述或 issue 留言裡，格式見 [handoff-template.md](handoff-template.md)。**不靠聊天記錄交接**：聊天記錄只有當事工具看得到。
-- Grok Bot 在 box 上作業；它無法直接寫到任何人的 Mac。它的產出透過 GitHub PR 進 repo，大家 `git pull` 就同步了。
+- 本機每輪保留交接單、輸入與回覆，操作見[本機工作流](development-workflow.md)。跨同事交接時，用 [交接單模板](handoff-template.md) 將可共享部分放入 PR 或 issue。
+- Grok Bot 在自己的工作區讀資料。傳給它的交接單須帶本輪問題及所需的可共享內容，必要時附來源摘錄。由操作者把實際研究答覆帶回同一輪。
 
 ## 5. 同步與對齊（三個人 + 三個工具）
 
@@ -163,12 +163,12 @@ Spec2Ship/
 ## 8. pstack + feature map + 驗收技能怎麼放進來
 
 - pstack 是 Lauren Tan 的 Cursor 外掛（MIT）。它的 `create-verification-skill` 會生成專案自己的驗收技能和 **feature map**（每個使用者功能一頁：子功能、使用者怎麼到達、怎麼用工具驅動、陷阱）；`maintain-verification-skill` 負責定期讓 map 跟程式碼保持一致；`/correct` 把重複錯誤升級成架構或檢查；`/reflect` 從對話中挖出可沉澱的教訓。
-- pstack 預設把驗收技能寫在 `.cursor/skills/`，但我們的開發工具是 Codex 和 Antigravity。兩者的官方文件都寫明會讀 repo 裡的 `.agents/skills/`（[Codex](https://developers.openai.com/codex/skills)、[Antigravity](https://antigravity.google/docs/skills)），也都讀根目錄 `AGENTS.md`（[Codex](https://developers.openai.com/codex/guides/agents-md)、[Antigravity rules](https://antigravity.google/docs/rules)）。所以：**驗收技能放 `.agents/skills/verify-spec2ship/`**，pstack 需要的技能用 `scripts/vendor-pstack.sh` 從 [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) 複製一份到 `.agents/skills/pstack-*/`。
+- 本 repo 將共用技能放在 [`.agents/skills/`](../.agents/skills/README.md)。`scripts/vendor-pstack.sh` 可從 [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) 更新倉庫內的 pstack 副本，固定版本記錄在 [PSTACK-VERSION](../.agents/skills/PSTACK-VERSION)。
 - 對應關係：
-  - **feature map** = 我們 Demo 流程的每一步（查檔案 → 拿額度 → 表現好額度提高 → 新開 Agent 額度不變 → 違約後凍結）。GPT 寫功能前先寫頁，Antigravity 照頁驗。
+  - **feature map** 記錄當前可操作的入口、驗收步驟、預期結果與反例。Codex 寫功能前定義頁面，Antigravity 照頁驗。
   - **驗收技能** = Antigravity 的工作說明書；`verify-spec2ship/SKILL.md` 的任何修改都要 mang sheng 審（寫在 CODEOWNERS），避免寫碼的一方順手放寬驗收標準。
   - **錯題本 → `/correct`** = 第 7 節的晉升階梯。
-- 目前還沒有程式碼，`verify-spec2ship` 只是骨架。等第一個可跑的 Demo 出來，由 GPT 用 create-verification-skill 的步驟生成完整版並**實際跑通一次**，才算可用。
+- [現行功能地圖](../.agents/skills/verify-spec2ship/features/README.md) 包含 Passport 查詢、付款核驗、EVM 存證、機構工作台及開發工作流。驗收者依本輪改動選擇對應使用路徑。
 
 ## 9. 來源與資料源登記
 

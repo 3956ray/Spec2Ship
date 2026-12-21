@@ -1,0 +1,43 @@
+{
+  "proof": {
+    "value": {
+      "tx": "0x8a3358a5b5deba9d55959bdc629c2529b38b75eed788ba372cf44a282cad3a93",
+      "mode": "backfill",
+      "block": 5960810,
+      "grade": "B",
+      "score": 85.8,
+      "change": {
+        "to": 85.8,
+        "from": null,
+        "added": 0,
+        "scoreChanged": false
+      },
+      "digest": "0xbc10e1b9f8164abcc693b950676ed9580b22cde854bf6fc878df47e5eca25026",
+      "lender": "0x357B7E4C2BEBF5a4354B48C356786E70ce14971D",
+      "series": "0xc041543bf31fbcab9f18eb2463e09fd2d7696d950d5d4b45f7c8003ffa5b7f94",
+      "status": "Historical",
+      "chainId": 400,
+      "version": 1,
+      "decision": "Unavailable",
+      "previous": null,
+      "registry": "0x1099A3df264BB236382fB3B8DACAD98899452332",
+      "verified": false,
+      "freshUntil": "2026-12-11T15:55:56.000Z",
+      "validUntil": "2026-12-21T05:11:24.000Z",
+      "confirmedAt": "2026-12-21T04:56:46.668Z",
+      "observedBlock": 5792424
+    },
+    "signature": "0xcadb2d5ca1f3d6c56c0dd7efc61e52602e155a13fc5fc03c2bd1e7173230f14e0b7995dea112a3f5798686958826a6403f00fe7e0b8c9d22cdc4238d089e0b611b"
+  },
+  "receivedAt": "2026-12-21T04:56:47.202Z",
+  "ack": {
+    "value": {
+      "tx": "0x8a3358a5b5deba9d55959bdc629c2529b38b75eed788ba372cf44a282cad3a93",
+      "digest": "0xbc10e1b9f8164abcc693b950676ed9580b22cde854bf6fc878df47e5eca25026",
+      "series": "0xc041543bf31fbcab9f18eb2463e09fd2d7696d950d5d4b45f7c8003ffa5b7f94",
+      "version": 1,
+      "acknowledgedAt": "2026-12-21T04:56:49.702Z"
+    },
+    "signature": "0x7cc350647dabedee1cff9d954dfd0916f051d0881ec47e4b454590a4737108325cbaf52833ddef86481309e772d847129dc074c1919a30a414fd12460e5665911c"
+  }
+}

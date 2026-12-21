@@ -1,0 +1,69 @@
+{
+  "id": "mainnet-receive",
+  "title": "收款观察地址",
+  "kind": "mainnet",
+  "subject": {
+    "kind": "address",
+    "value": "me18rz807y0uguk0se0h6ls9frf4yqs0wpf4hwjw7"
+  },
+  "identifiers": [
+    "me18rz807y0uguk0se0h6ls9frf4yqs0wpf4hwjw7"
+  ],
+  "chainId": "me-chain",
+  "throughHeight": 16477053,
+  "cutoffTime": "2026-12-10T03:01:26.507823310Z",
+  "scope": "ME Hub 区块 16,476,454 至 16,477,053，共 600 个区块。",
+  "summary": "按已支持角色命中 19 笔不同交易。",
+  "claims": [
+    {
+      "label": "转入",
+      "outcome": "19 条已核实",
+      "status": "verified",
+      "category": "funds",
+      "detail": "按角色匹配 19 笔去重交易。消息执行失败 0 条，结果待核 0 条。",
+      "evidence": [
+        "window-receive"
+      ]
+    },
+    {
+      "label": "客户任务及执行身份",
+      "outcome": "待评",
+      "status": "missing",
+      "category": "scope",
+      "detail": "缺少委托方原指令、授权及任务清册。",
+      "evidence": [
+        "window-receive"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "window-receive",
+      "label": "对应地址的逐条消息、角色和回执摘录",
+      "url": "evidence/window-receive.json",
+      "sha256": "f1f369b70dd458820c21b11eb088dc3c17bc85795de760d07f53bd3a4fd9acd2"
+    },
+    {
+      "id": "coverage",
+      "label": "观察窗及全窗消息类型分母",
+      "url": "evidence/coverage.json",
+      "sha256": "66448af59d17b1a3427dfb2db714d93d0373c7d25e8f70adeccec3110ab7eb85"
+    }
+  ],
+  "coverage": {
+    "firstTime": "2026-12-10T02:10:01.620381970Z",
+    "lastTime": "2026-12-10T03:01:26.507823310Z",
+    "windowMessageTypes": 17,
+    "supportedMessageTypes": 7,
+    "windowMessages": 2306,
+    "supportedMessages": 1641,
+    "unsupportedMessages": 665
+  },
+  "limitations": [
+    "一个节点的固定观察窗。",
+    "角色规则覆盖全窗 1,641 / 2,306 条顶层消息。客户完整任务数待核。"
+  ],
+  "schemaVersion": 1,
+  "network": "me-chain",
+  "ruleVersion": "passport-review/1.0"
+}

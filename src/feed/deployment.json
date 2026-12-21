@@ -1,0 +1,25 @@
+{
+  "chainId": 400,
+  "issuer": "0xDFcd9d0BfDabd792772D1ccD20D18E6946121dD8",
+  "series": "0xc041543bf31fbcab9f18eb2463e09fd2d7696d950d5d4b45f7c8003ffa5b7f94",
+  "registry": "0x1099A3df264BB236382fB3B8DACAD98899452332",
+  "lender": "0x357B7E4C2BEBF5a4354B48C356786E70ce14971D",
+  "threshold": 90,
+  "deployments": [
+    {
+      "name": "RiskPassportFeed",
+      "address": "0x1099A3df264BB236382fB3B8DACAD98899452332",
+      "block": 5960691,
+      "tx": "0x3866971cdd714c1bb033312b46db4262e8ab57efddf74e6a87e3f3dfe86ffd81",
+      "codeHash": "0xe178511c2516bd0bcee81dfbfecb454cf6fac66b5ef0ea46520f0b88d294aa6c"
+    },
+    {
+      "name": "LendingFeed",
+      "address": "0x357B7E4C2BEBF5a4354B48C356786E70ce14971D",
+      "block": 5960692,
+      "tx": "0x5e2b54614d0402ab0564e788d428dbe570fe65d04a621f342caf4da577e84ae2",
+      "codeHash": "0x854cf7085da2bc203271aa67749b3c18b7d0e13fd47a25301a40a5a10db141dd"
+    }
+  ],
+  "gas": "0xce69296bf47326c6b9e579eb099bcf6acb6eb473d96324195c0e151a1f5a1482"
+}

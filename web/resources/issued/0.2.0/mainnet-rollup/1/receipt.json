@@ -1,0 +1,22 @@
+{
+  "format": "spec2ship/report-receipt/1",
+  "message": {
+    "subjectKind": "address",
+    "subject": "me1kc6sj42wcyad0z09hygvxpvc2pyr8vjaq805gq",
+    "network": "me-chain",
+    "throughHeight": 16477053,
+    "ruleVersion": "passport-review/1.0",
+    "reportId": "mainnet-rollup",
+    "revision": 1,
+    "action": "issue",
+    "purpose": "local-demo",
+    "issuer": "0xB85F63FE5684E1641c68Fe6Cd7D62094a0270f2C",
+    "issuedAt": 1796914437,
+    "expiresAt": 1799506437,
+    "reason": "",
+    "jsonDigest": "0xf0df21bc433601e33c64a093f4b8134039d6daa0063c1efd732009c1aab1bf08",
+    "pdfDigest": "0x7d95ed00fa3a3d8e5a0efa52d51ab56881c7dbd1daf2f77a744ea252712e27f5",
+    "previous": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "signature": "0x96581c5ab2911b9ee70258722f124bc284b4813aabe067a3a4f9bbb1ea0f5d122d9410c77f632501c09b8f49278cde85ac699544b7832c569d64ce5c07da27e71c"
+}

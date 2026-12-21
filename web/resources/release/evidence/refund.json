@@ -1,0 +1,153 @@
+{
+  "chainId": "me-chain",
+  "tx": {
+    "url": "http://118.175.0.247:11317/cosmos/tx/v1beta1/txs/8A54421F3E7F4806B273FD390DE624645EEBEA9FEC4AD02038E7B921FA1060E9",
+    "http": 200,
+    "requestedHeight": null,
+    "servedHeight": "16484404",
+    "sha256": "8015d8345535a39fcd939b9712c342a9738b8e058b6d1c818ffb8485a4a9c9b2",
+    "height": 16476861,
+    "txHash": "8A54421F3E7F4806B273FD390DE624645EEBEA9FEC4AD02038E7B921FA1060E9",
+    "code": 0,
+    "messageIndex": 0,
+    "message": {
+      "@type": "/cosmwasm.wasm.v1.MsgExecuteContract",
+      "sender": "me1x7d9yake4yyppmxaurt2ppgyhjkhktrl5wq6jh",
+      "contract": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4",
+      "msg": {
+        "refund_candy": {
+          "candy_id": 2531
+        }
+      },
+      "funds": []
+    },
+    "events": [
+      {
+        "type": "message",
+        "attributes": [
+          {
+            "key": "action",
+            "value": "/cosmwasm.wasm.v1.MsgExecuteContract"
+          },
+          {
+            "key": "sender",
+            "value": "me1x7d9yake4yyppmxaurt2ppgyhjkhktrl5wq6jh"
+          },
+          {
+            "key": "module",
+            "value": "wasm"
+          }
+        ]
+      },
+      {
+        "type": "execute",
+        "attributes": [
+          {
+            "key": "_contract_address",
+            "value": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4"
+          }
+        ]
+      },
+      {
+        "type": "wasm-refund_candy",
+        "attributes": [
+          {
+            "key": "_contract_address",
+            "value": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4"
+          },
+          {
+            "key": "method",
+            "value": "execute_refund"
+          },
+          {
+            "key": "candy_id",
+            "value": "2531"
+          },
+          {
+            "key": "denom",
+            "value": "umec"
+          },
+          {
+            "key": "amount",
+            "value": "100000000"
+          },
+          {
+            "key": "to",
+            "value": "me1sgcp8ajscr8j3lh9ly59mkrypxqhc3azy29u52"
+          }
+        ]
+      },
+      {
+        "type": "coin_spent",
+        "attributes": [
+          {
+            "key": "spender",
+            "value": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4"
+          },
+          {
+            "key": "amount",
+            "value": "100000000umec"
+          }
+        ]
+      },
+      {
+        "type": "coin_received",
+        "attributes": [
+          {
+            "key": "receiver",
+            "value": "me1sgcp8ajscr8j3lh9ly59mkrypxqhc3azy29u52"
+          },
+          {
+            "key": "amount",
+            "value": "100000000umec"
+          }
+        ]
+      },
+      {
+        "type": "transfer",
+        "attributes": [
+          {
+            "key": "recipient",
+            "value": "me1sgcp8ajscr8j3lh9ly59mkrypxqhc3azy29u52"
+          },
+          {
+            "key": "sender",
+            "value": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4"
+          },
+          {
+            "key": "amount",
+            "value": "100000000umec"
+          }
+        ]
+      }
+    ]
+  },
+  "contractInfo": {
+    "url": "http://118.175.0.247:11317/cosmwasm/wasm/v1/contract/me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4",
+    "http": 200,
+    "requestedHeight": 16476861,
+    "servedHeight": "16476861",
+    "sha256": "877e3055527466d37b15db3b9b547c435885a3f5778a6bc98b7ad404f5ada583",
+    "response": {
+      "address": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4",
+      "contract_info": {
+        "code_id": "3",
+        "creator": "me10q2px8fmssc3yd3wl7z0t98ykckqpnp3u4yguu",
+        "admin": "me10q2px8fmssc3yd3wl7z0t98ykckqpnp3u4yguu",
+        "label": "candy",
+        "created": {
+          "block_height": "13466005",
+          "tx_index": "0"
+        },
+        "ibc_port_id": "",
+        "extension": null
+      }
+    }
+  },
+  "retrievedAtUTC": "2026-12-10T13:31:31.936491+00:00",
+  "observedBlock": {
+    "height": 16476861,
+    "time": "2026-12-10T02:45:00.036313751Z",
+    "blockHash": "7A8572E8A498CFC121FCC08A4428BAB5D5FED9D9D9082192E41C7977831BEDE9"
+  }
+}

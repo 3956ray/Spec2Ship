@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!src/**
+!fixtures/protocol/**
+!scripts/**
+!web/**
+!deploy/harbor/**
+**/.env*
+**/*.key
+**/*.pem
+**/node_modules
+**/tmp
+**/private
+**/.git
+**/.DS_Store

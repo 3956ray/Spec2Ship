@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Risk Passport Registry · Spec2Ship</title>
+  <link rel="stylesheet" href="assets/registry.css">
+  <script defer src="assets/registry.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/home.html">
+      <b aria-hidden="true">S2</b>
+      <span>Risk Passport</span>
+      <span class="sep">/</span>
+      <span class="sub">Registry</span>
+    </a>
+    <nav class="top-nav" aria-label="Primary navigation">
+      <a href="/home.html">Overview</a>
+      <a href="/feed.html">Live Feed</a>
+      <a href="/examples/rillo.html">Rillo Sample</a>
+      <a href="/examples/guardian.html">ME Guardian Sample</a>
+      <a class="nav-cta" href="/institution.html">Institutional Workbench</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="page-head" aria-labelledby="reg-title">
+      <div>
+        <h1 id="reg-title">Risk Passport Registry</h1>
+        <p class="head-lead">
+          A sample lending contract checks a score before using it. These testnet transactions use synthetic scores. No loans are issued.
+        </p>
+      </div>
+      <div class="head-pills">
+        <span class="pill">Archived · Synthetic Demo</span>
+        <span class="pill pill-green" id="pill-chain">ME EVM testnet · 400</span>
+        <span class="pill pill-amber" id="pill-threshold">Lending threshold 90</span>
+      </div>
+    </section>
+
+    <section class="stage-grid" aria-label="Current status and transaction history">
+      <article class="panel panel-live" aria-labelledby="live-heading">
+        <div class="panel-head">
+          <h2 id="live-heading">Current status</h2>
+          <button type="button" class="btn btn-primary" id="btn-check-chain">Check on chain</button>
+        </div>
+
+        <div id="live-error" class="live-error" role="alert" hidden></div>
+        <div id="live-body" hidden>
+          <div id="live-score-box" class="live-score-box"></div>
+          <dl id="live-kv" class="kv-list"></dl>
+        </div>
+        <p id="live-placeholder" class="panel-sub">Checking on chain…</p>
+      </article>
+
+      <article class="panel panel-history" aria-labelledby="history-heading">
+        <div class="panel-head">
+          <h2 id="history-heading">Transaction history</h2>
+        </div>
+        <div id="history-error" class="live-error" role="alert" hidden></div>
+        <div id="steps-list" class="steps-list"></div>
+      </article>
+    </section>
+
+    <section class="contracts-section" aria-label="Contracts and deployments">
+      <div class="contracts-grid">
+        <article class="panel" aria-labelledby="contracts-heading">
+          <div class="panel-head">
+            <h2 id="contracts-heading">Addresses</h2>
+          </div>
+          <div id="addr-list" class="addr-list"></div>
+        </article>
+
+        <article class="panel" aria-labelledby="deploy-heading">
+          <div class="panel-head">
+            <h2 id="deploy-heading">Deployments</h2>
+          </div>
+          <div id="deploy-list" class="deploy-list"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Risk Passport by Spec2Ship · ME EVM testnet (Chain 400)</span>
+    <span>Synthetic scores · No loans or transfers</span>
+  </footer>
+</body>
+</html>

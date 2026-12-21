@@ -1,0 +1,22 @@
+{
+  "format": "spec2ship/report-receipt/1",
+  "message": {
+    "subjectKind": "me-id",
+    "subject": "2609049394781",
+    "network": "me-chain",
+    "throughHeight": 16477053,
+    "ruleVersion": "passport-review/1.0",
+    "reportId": "mainnet-meid",
+    "revision": 1,
+    "action": "issue",
+    "purpose": "local-demo",
+    "issuer": "0xB85F63FE5684E1641c68Fe6Cd7D62094a0270f2C",
+    "issuedAt": 1796914436,
+    "expiresAt": 1799506436,
+    "reason": "",
+    "jsonDigest": "0xe78162a848567513b7d5b3d03c526106b8b985dd615acd824e167159c59df796",
+    "pdfDigest": "0xedb36b547a52e6136490b1363e410b9ec232217ee5935e308091d0f2bdcb7e19",
+    "previous": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "signature": "0x0735ce98b5bc4ccb64c0b8a2346877f6ade4a2627dc9778880a68b1a45f36cc26c91a9cfce224d890799b18aee5e24dfd04070d318871bd2ebfb9a580836da521c"
+}

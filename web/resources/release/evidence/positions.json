@@ -1,0 +1,241 @@
+{
+  "anchor": {
+    "url": "http://118.175.0.247:11317/cosmos/base/tendermint/v1beta1/blocks/16477053",
+    "http": 200,
+    "requestedHeight": null,
+    "servedHeight": "16484389",
+    "sha256": "1bf9bd58c52b101ebeaea1c46887aae1245b411f703160a78b3d5ac238c28985",
+    "blockId": "cF7D1y16HWEHc0l13/46/L7cN+vBq9KVJLRuKxaBCbg=",
+    "chainId": "me-chain",
+    "height": 16477053,
+    "time": "2026-12-10T03:01:26.507823310Z"
+  },
+  "binding": {
+    "url": "http://118.175.0.247:11317/metaearth/did/didInfo?did=2609049394781",
+    "http": 200,
+    "requestedHeight": 16477053,
+    "servedHeight": "16477053",
+    "sha256": "6c2d0370082ef70d92ed2b0e908c4b0389ca93d464986fe63fb21a5443772f4d",
+    "returnedBinding": {
+      "did": "2609049394781",
+      "address": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+      "sub_account": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5",
+      "status": "DID_STATUS_ACTIVE"
+    }
+  },
+  "subjects": {
+    "staking": {
+      "address": "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y",
+      "endpoints": {
+        "bank": [
+          {
+            "url": "http://118.175.0.247:11317/cosmos/bank/v1beta1/balances/me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y?pagination.limit=1",
+            "http": 200,
+            "requestedHeight": 16477053,
+            "servedHeight": "16477053",
+            "sha256": "9d3e8429c83c9e809c7b3d29026fd1564c52f3294555435fdc5c212b69053e09",
+            "response": {
+              "balances": [
+                {
+                  "denom": "umec",
+                  "amount": "69805"
+                }
+              ],
+              "pagination": {
+                "next_key": null,
+                "total": "0"
+              }
+            }
+          }
+        ],
+        "fixedOpen": {
+          "url": "http://118.175.0.247:11317/metaearth/wstaking/fixed_deposit_by_acct/me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y/NOT_EXPIRED",
+          "http": 200,
+          "requestedHeight": 16477053,
+          "servedHeight": "16477053",
+          "sha256": "b403b174721123a70878f8045dad0fb9c060dd6b2cb1a953b2ac539694f64531",
+          "response": {
+            "FixedDeposit": [
+              {
+                "id": "411270",
+                "account": "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y",
+                "principal": {
+                  "denom": "umec",
+                  "amount": "9000000"
+                },
+                "interest": {
+                  "denom": "umec",
+                  "amount": "1109589"
+                },
+                "start_time": "2026-11-04T00:24:07.078353166Z",
+                "end_time": "2027-10-30T00:24:07.078353166Z",
+                "term": "360",
+                "rate": "0.125000000000000000"
+              },
+              {
+                "id": "423060",
+                "account": "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y",
+                "principal": {
+                  "denom": "umec",
+                  "amount": "15000000"
+                },
+                "interest": {
+                  "denom": "umec",
+                  "amount": "1849315"
+                },
+                "start_time": "2026-12-10T02:55:38.443879177Z",
+                "end_time": "2027-12-05T02:55:38.443879177Z",
+                "term": "360",
+                "rate": "0.125000000000000000"
+              },
+              {
+                "id": "423062",
+                "account": "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y",
+                "principal": {
+                  "denom": "umec",
+                  "amount": "1600000"
+                },
+                "interest": {
+                  "denom": "umec",
+                  "amount": "197260"
+                },
+                "start_time": "2026-12-10T02:58:47.554104790Z",
+                "end_time": "2027-12-05T02:58:47.554104790Z",
+                "term": "360",
+                "rate": "0.125000000000000000"
+              }
+            ]
+          }
+        },
+        "flexible": {
+          "url": "http://118.175.0.247:11317/metaearth/wstaking/delegation/me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y",
+          "http": 200,
+          "requestedHeight": 16477053,
+          "servedHeight": "16477053",
+          "sha256": "c9d9e04b76c33e77cd8d0e61d30c38b81eb62c8084edce70a4ea32f1a8ccc158",
+          "response": {
+            "delegation_response": {
+              "delegation": {
+                "delegator_address": "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y",
+                "validator_address": "mevaloper19fnwmpk803yllapf54gzes2dx2vl2rwx0qju86",
+                "shares": "0.000000000000000000",
+                "startHeight": 16477002,
+                "amount": "30000000",
+                "unmovable": "100000000",
+                "unMeidAmount": "0"
+              },
+              "balance": {
+                "denom": "umec",
+                "amount": "130000000"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bound-main": {
+      "address": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+      "endpoints": {
+        "bank": [
+          {
+            "url": "http://118.175.0.247:11317/cosmos/bank/v1beta1/balances/me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex?pagination.limit=1",
+            "http": 200,
+            "requestedHeight": 16477053,
+            "servedHeight": "16477053",
+            "sha256": "5c6a35048e75e64cf73e325e040def1a8428294ac1ba13bb4fb273c537924abb",
+            "response": {
+              "balances": [
+                {
+                  "denom": "umec",
+                  "amount": "3989812"
+                }
+              ],
+              "pagination": {
+                "next_key": null,
+                "total": "0"
+              }
+            }
+          }
+        ],
+        "fixedOpen": {
+          "url": "http://118.175.0.247:11317/metaearth/wstaking/fixed_deposit_by_acct/me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex/NOT_EXPIRED",
+          "http": 200,
+          "requestedHeight": 16477053,
+          "servedHeight": "16477053",
+          "sha256": "daae4ef369757cc7dccf858593c9047c739013f89eef7eab6d60278596055317",
+          "response": {
+            "FixedDeposit": []
+          }
+        },
+        "flexible": {
+          "url": "http://118.175.0.247:11317/metaearth/wstaking/delegation/me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+          "http": 200,
+          "requestedHeight": 16477053,
+          "servedHeight": "16477053",
+          "sha256": "e22fcecf3f3a4328499a29f39cd6c7bbabb717866cb8f4b95a14e7574cd992a2",
+          "response": {
+            "delegation_response": {
+              "delegation": {
+                "delegator_address": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex",
+                "validator_address": "mevaloper17whcyjapulf3jhrc0jq6yf8w4sw9d9uhwds2wa",
+                "shares": "0.000000000000000000",
+                "startHeight": 14838994,
+                "amount": "0",
+                "unmovable": "100000000",
+                "unMeidAmount": "0"
+              },
+              "balance": {
+                "denom": "umec",
+                "amount": "100000000"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bound-sub": {
+      "address": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5",
+      "endpoints": {
+        "bank": [
+          {
+            "url": "http://118.175.0.247:11317/cosmos/bank/v1beta1/balances/me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5?pagination.limit=1",
+            "http": 200,
+            "requestedHeight": 16477053,
+            "servedHeight": "16477053",
+            "sha256": "bdd0ac6cee0857048d0ce4152a30e4fadfb4cb5ceaaad82c587f5ee711afc9c8",
+            "response": {
+              "balances": [],
+              "pagination": {
+                "next_key": null,
+                "total": "0"
+              }
+            }
+          }
+        ],
+        "fixedOpen": {
+          "url": "http://118.175.0.247:11317/metaearth/wstaking/fixed_deposit_by_acct/me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5/NOT_EXPIRED",
+          "http": 200,
+          "requestedHeight": 16477053,
+          "servedHeight": "16477053",
+          "sha256": "daae4ef369757cc7dccf858593c9047c739013f89eef7eab6d60278596055317",
+          "response": {
+            "FixedDeposit": []
+          }
+        },
+        "flexible": {
+          "url": "http://118.175.0.247:11317/metaearth/wstaking/delegation/me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5",
+          "http": 404,
+          "requestedHeight": 16477053,
+          "servedHeight": "16477053",
+          "sha256": "2a85251b0563cb73109c2962631c8f714f416c2a7980b5f2b5b67342785104ef",
+          "response": {
+            "code": 5,
+            "message": "delegation with delegator me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5 not found for validator",
+            "details": []
+          }
+        }
+      }
+    }
+  },
+  "retrievedAtUTC": "2026-12-10T13:30:24.506435+00:00"
+}

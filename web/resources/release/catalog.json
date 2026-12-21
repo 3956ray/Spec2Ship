@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "defaultReport": "mainnet-refund",
+  "reports": [
+    {
+      "id": "mainnet-refund",
+      "title": "合约退款核验",
+      "kind": "mainnet",
+      "subject": {
+        "kind": "address",
+        "value": "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4"
+      },
+      "identifiers": [
+        "me1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3shypfn4",
+        "8A54421F3E7F4806B273FD390DE624645EEBEA9FEC4AD02038E7B921FA1060E9"
+      ],
+      "chainId": "me-chain",
+      "throughHeight": 16476861,
+      "file": "reports/mainnet-refund.json"
+    },
+    {
+      "id": "mainnet-meid",
+      "title": "ME ID 登记地址及余额",
+      "kind": "mainnet",
+      "subject": {
+        "kind": "me-id",
+        "value": "2609049394781"
+      },
+      "identifiers": [
+        "2609049394781"
+      ],
+      "chainId": "me-chain",
+      "throughHeight": 16477053,
+      "file": "reports/mainnet-meid.json"
+    },
+    {
+      "id": "mainnet-bound-main",
+      "title": "登记主地址资产核验",
+      "kind": "mainnet",
+      "subject": {
+        "kind": "address",
+        "value": "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex"
+      },
+      "identifiers": [
+        "me1shyyxv3rj8cjrjxre5dee5d00ac6cfdn8h0uex"
+      ],
+      "chainId": "me-chain",
+      "throughHeight": 16477053,
+      "file": "reports/mainnet-bound-main.json"
+    },
+    {
+      "id": "mainnet-bound-sub",
+      "title": "登记子地址资产核验",
+      "kind": "mainnet",
+      "subject": {
+        "kind": "address",
+        "value": "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5"
+      },
+      "identifiers": [
+        "me1lgvc04s6fe8w5eys67vtrffl93em0guhp82ym5"
+      ],
+      "chainId": "me-chain",
+      "throughHeight": 16477053,
+      "file": "reports/mainnet-bound-sub.json"
+    },
+    {
+      "id": "mainnet-pay",
+      "title": "付款观察地址",
+      "kind": "mainnet",
+      "subject": {
+        "kind": "address",
+        "value": "me1vzr3mwrkk5mmqc8m2vnchgsuy4ve4ykuyhtefz"
+      },
+      "identifiers": [
+        "me1vzr3mwrkk5mmqc8m2vnchgsuy4ve4ykuyhtefz"
+      ],
+      "chainId": "me-chain",
+      "throughHeight": 16477053,
+      "file": "reports/mainnet-pay.json"
+    },
+    {
+      "id": "mainnet-receive",
+      "title": "收款观察地址",
+      "kind": "mainnet",
+      "subject": {
+        "kind": "address",
+        "value": "me18rz807y0uguk0se0h6ls9frf4yqs0wpf4hwjw7"
+      },
+      "identifiers": [
+        "me18rz807y0uguk0se0h6ls9frf4yqs0wpf4hwjw7"
+      ],
+      "chainId": "me-chain",
+      "throughHeight": 16477053,
+      "file": "reports/mainnet-receive.json"
+    },
+    {
+      "id": "mainnet-issue",
+      "title": "凭证签发地址",
+      "kind": "mainnet",
+      "subject": {
+        "kind": "address",
+        "value": "me1kuect52lcxygqnd0klqvl89m3645mh9tgrutf7"
+      },
+      "identifiers": [
+        "me1kuect52lcxygqnd0klqvl89m3645mh9tgrutf7"
+      ],
+      "chainId": "me-chain",
+      "throughHeight": 16477053,
+      "file": "reports/mainnet-issue.json"
+    },
+    {
+      "id": "mainnet-stake",
+      "title": "质押观察地址",
+      "kind": "mainnet",
+      "subject": {
+        "kind": "address",
+        "value": "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y"
+      },
+      "identifiers": [
+        "me1l970tl65mkkydn5l0pxvl3tfgwy2kmjdk90w2y"
+      ],
+      "chainId": "me-chain",
+      "throughHeight": 16477053,
+      "file": "reports/mainnet-stake.json"
+    },
+    {
+      "id": "mainnet-rollup",
+      "title": "Rollapp 提交地址",
+      "kind": "mainnet",
+      "subject": {
+        "kind": "address",
+        "value": "me1kc6sj42wcyad0z09hygvxpvc2pyr8vjaq805gq"
+      },
+      "identifiers": [
+        "me1kc6sj42wcyad0z09hygvxpvc2pyr8vjaq805gq"
+      ],
+      "chainId": "me-chain",
+      "throughHeight": 16477053,
+      "file": "reports/mainnet-rollup.json"
+    },
+    {
+      "id": "demo-missing",
+      "title": "模拟付款 · 缺少委托指令",
+      "kind": "synthetic",
+      "subject": {
+        "kind": "address",
+        "value": "fixture-B"
+      },
+      "identifiers": [
+        "demo-missing",
+        "fixture-B"
+      ],
+      "chainId": "synthetic",
+      "throughHeight": 20,
+      "file": "reports/demo-missing.json"
+    },
+    {
+      "id": "demo-match",
+      "title": "模拟付款 · 按指令完成",
+      "kind": "synthetic",
+      "subject": {
+        "kind": "address",
+        "value": "fixture-B"
+      },
+      "identifiers": [
+        "demo-match",
+        "fixture-B"
+      ],
+      "chainId": "synthetic",
+      "throughHeight": 20,
+      "file": "reports/demo-match.json"
+    },
+    {
+      "id": "demo-deviation",
+      "title": "模拟付款 · 授权内多付",
+      "kind": "synthetic",
+      "subject": {
+        "kind": "address",
+        "value": "fixture-B"
+      },
+      "identifiers": [
+        "demo-deviation",
+        "fixture-B"
+      ],
+      "chainId": "synthetic",
+      "throughHeight": 20,
+      "file": "reports/demo-deviation.json"
+    },
+    {
+      "id": "demo-over-limit",
+      "title": "模拟付款 · 超出授权额度",
+      "kind": "synthetic",
+      "subject": {
+        "kind": "address",
+        "value": "fixture-B"
+      },
+      "identifiers": [
+        "demo-over-limit",
+        "fixture-B"
+      ],
+      "chainId": "synthetic",
+      "throughHeight": 20,
+      "file": "reports/demo-over-limit.json"
+    },
+    {
+      "id": "demo-conflict",
+      "title": "模拟付款 · 结案证据冲突",
+      "kind": "synthetic",
+      "subject": {
+        "kind": "address",
+        "value": "fixture-B"
+      },
+      "identifiers": [
+        "demo-conflict",
+        "fixture-B"
+      ],
+      "chainId": "synthetic",
+      "throughHeight": 20,
+      "file": "reports/demo-conflict.json"
+    }
+  ]
+}

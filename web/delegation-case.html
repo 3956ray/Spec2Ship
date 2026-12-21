@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一笔委托付款的核验 · Spec2Ship</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/delegation-case.css">
+</head>
+<body class="case-page">
+  <header class="case-bar">
+    <a href="./lookup.html" aria-label="Spec2Ship 工作台"><span class="brand-dot" aria-hidden="true">S</span> Spec2Ship</a>
+    <span>Risk Passport</span>
+    <a href="./lookup.html">返回工作台 <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="case-sheet">
+    <div class="case-scope">委托付款审查 <span>ME Beta Hub · 测试网存档</span></div>
+    <h1>这笔代付，能算 B 的一次履约吗？</h1>
+    <p class="case-lead">C 收到了从 A 账户划来的 <strong>5,000,000 umec</strong>。B 是执行人。能否把它记作 B 按约完成的任务，取决于 A 当初要求 B 付多少、何时付。</p>
+    <p class="case-download"><a class="case-link" href="./resources/beta-hub-payment-review.md" download="beta-hub-payment-review.md">下载本笔复核底稿 <span lang="en">(.md)</span> ↓</a></p>
+
+    <section class="case-summary" aria-label="本笔审查结论">
+      <div><span>资金到账</span><strong>已确认</strong><small>从 A 向 C 转账</small></div>
+      <div><span>B 的付款权限</span><strong>在授权范围内</strong><small>收款方、币种与额度相符</small></div>
+      <div><span>按指令履约</span><strong>待补指令</strong><small>本笔计入履约评级的任务为 0</small></div>
+    </section>
+    <section class="case-evidence" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">两笔链上记录，分别回答什么？</h2>
+      <div class="case-evidence-row">
+        <div class="case-block"><span>授权</span><small>区块 5,488,827</small></div>
+        <div><h3>A 允许 B 向 C 付款</h3><p>转账授权列明 B 为受托人，白名单只含 C，支出上限为 <b>10,000,000 umec</b>。同笔交易另含手续费代付许可。</p></div>
+        <a class="case-link" href="https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/76CC15567CA145D6E6CC3968A1AA1605BD49E05146ABC39FFD2C470465539F71" target="_blank" rel="noopener noreferrer">授权原文 ↗</a>
+      </div>
+      <div class="case-evidence-row">
+        <div class="case-block"><span>执行</span><small>区块 5,488,828</small></div>
+        <div><h3>B 代 A 执行，资金从 A 到 C</h3><p>外层 <code>MsgExec</code> 记载 B 为执行人。内层 <code>MsgSend</code> 记载 A 向 C 支付 <b>5,000,000 umec</b>。回执码为 0，对应的到账事件与这笔付款相符。</p></div>
+        <a class="case-link" href="https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/72DF3726FE94F0618AA8756CB08035DDEEDC9A89D0E7F49AA9132166068308F5" target="_blank" rel="noopener noreferrer">执行原文 ↗</a>
+      </div>
+      <details class="case-addresses">
+        <summary>核对 A、B、C 的完整地址</summary>
+        <dl>
+          <div><dt>A · 资金所有方</dt><dd>me1hxf7vagxkklc59wgs4h7nudc5ts0nrnrglaw7c</dd></div>
+          <div><dt>B · 受托执行地址</dt><dd><a href="./lookup.html?kind=address&amp;q=me1hjgw84q08gy9h09kuwl6nds5h92ggvj70w5rq7" title="查询 B 的地址报告">me1hjgw84q08gy9h09kuwl6nds5h92ggvj70w5rq7 ↗</a></dd></div>
+          <div><dt>C · 收款地址</dt><dd>me1kv3fdfgat9ezqzlt2h0ahcnqtqwnnslyap443a</dd></div>
+        </dl>
+        <p>授权创建于 2026-11-24 08:05:11 UTC，到期时间为 09:05:11 UTC。执行时间为 08:05:16 UTC。执行回执中 <code>authz_msg_index=0</code> 的 transfer 事件列出发送方 A、收款方 C 及金额。</p>
+        <p>本例没有 B 对应具名 Agent、ME ID 或机构的绑定证明，结论只归到该执行地址。</p>
+      </details>
+    </section>
+    <section class="case-decision" aria-labelledby="decision-title">
+      <h2 id="decision-title">审批人可以怎么用？</h2>
+      <p>把这笔记录归档为 B 的一次授权内付款。若审批依据要求 B 有过同类任务的履约记录，请向 A 调取 B 已接受的原始指令，核对任务编号、收款地址、币种、应付净额、截止时间，以及指令与本笔交易的关联。</p>
+      <aside><b>为什么区分额度和指令？</b> 假设 A 要求支付 8,000,000 umec，实际的 5,000,000 umec 仍然在许可范围内。审批人还须检查期限及其他分笔付款，才能判断是否足额履约。这个金额只用于说明规则。</aside>
+    </section>
+    <footer class="case-footer"><span>证据范围 · 两笔测试网交易</span><span>核验规则 <code>delegated-transfer/1</code></span><code>mechain_400-1</code></footer>
+  </main>
+</body>
+</html>
