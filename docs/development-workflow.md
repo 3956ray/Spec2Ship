@@ -74,6 +74,10 @@ npm run workflow -- status review-01
 
 歷史討論可作背景，結論應連回當時的原始資料。私有逐字稿、內部報告和客戶材料保存在本機。對外或跨團隊交付時，依[交接單模板](handoff-template.md) 摘出可共享的證據和待核事項。
 
+### P38–P40 评分闭环
+
+本地执行 `npm run verify:product -- --chain --commerce`，独立测试库与 Anvil 验收签发、故障恢复与签收。公网另按 [P40](../.agents/skills/verify-spec2ship/features/feed-check.md) 核对签收。按版本保存公开凭据。机构会话和未确认任务仅留在受限运行目录。
+
 ### P34–P37 验收分层
 
 [P37 评分登记](../.agents/skills/verify-spec2ship/features/score-registry.md) 在 pstack 本地 `--chain` 回归加入 P37-local。公开链验收另行运行 `npm run registry:verify`，检查两笔部署、三笔状态变更与三笔借贷判断，另附手机和桌面截图。

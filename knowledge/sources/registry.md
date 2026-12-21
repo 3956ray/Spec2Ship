@@ -87,3 +87,4 @@
 | S-0081 | ME 测试网 — Publish 后的借贷检查 | https://www.explorer-testnet.me/en-US/transactions/CAAEE86FEACC3742251ADFD65A1F91B794B8E2BEBE447B02D205BDD935E795EF?netType=hub | 一手 | A | 2026-12-21 | 2026-12-21 | lessons/LESSONS.md | 合成评分，参见公开回执中对应的登记交易 |
 | S-0082 | ME 测试网 — Update 后的借贷检查 | https://www.explorer-testnet.me/en-US/transactions/3C2C2AC46DCB907CD197C54FAF48E42EEE2EF2A371D7211E7AB8A5D74898286C?netType=hub | 一手 | A | 2026-12-21 | 2026-12-21 | lessons/LESSONS.md | 合成评分，参见公开回执中对应的登记交易 |
 | S-0083 | ME 测试网 — Revoke 后的借贷检查 | https://www.explorer-testnet.me/en-US/transactions/1C8F254727296E1310EA48F8D8E08E760AE25514747AADAD5C3F6BB1D62B80DD?netType=hub | 一手 | A | 2026-12-21 | 2026-12-21 | lessons/LESSONS.md | 合成评分，参见公开回执中对应的登记交易 |
+| S-0084 | ME Hub 测试网 — Rillo 还款 | https://www.explorer-testnet.me/en-US/transactions/7E61BB4D41EA2DDD37207137E80A3B0995CD06AE8544EFF514B9421D66053911?netType=hub | 一手 | A | 2026-12-11 | 2026-12-21 | lessons/LESSONS.md | 公开历史示范，固定区块 5792425 |

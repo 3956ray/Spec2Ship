@@ -502,3 +502,16 @@
   - 2026-12-21 事实 [S-0081] [S-0082] [S-0083]。[公开回执](../../web/registry-evidence.json) 显示区块 5959735 达到门槛，5959737 撤销，5959739 已不可用。
 - check: [P37](../../.agents/skills/verify-spec2ship/features/score-registry.md) 涵盖本地链、公开交易和读取失败。
 - promoted_to: null
+
+### LE-036 发布确认和当前可用性分别判断
+- key: feed-reconcile-revocation
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-21]
+- rule: 对实际成功的发布记录版本。若同区块已有撤权，返回不可用并推进队列。历史补读与个人授权分开验收。
+- cause: 要求发布成功且区块末尾仍有效，会让同区块撤权的交易无法结束确认。
+- evidence:
+  - 2026-12-21 事实 [S-0084]。区块 5792425 的真实还款用作独立报告补读。[本地测试](../../tests/feed-chain.test.mjs) 另行验证同区块撤权。
+- check: [P39](../../.agents/skills/verify-spec2ship/features/feed-monitor.md) 与 [P40](../../.agents/skills/verify-spec2ship/features/feed-check.md)。
+- promoted_to: null

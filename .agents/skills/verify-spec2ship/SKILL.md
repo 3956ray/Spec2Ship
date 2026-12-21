@@ -1,6 +1,6 @@
 ---
 name: verify-spec2ship
-description: Verify Spec2Ship Risk Passport P1–P37, including the ME testnet score registry, sample lending decisions, hosted ME checkout, scheduled cloud observation, isolated Meta Earth testnet x402 and the English portal, scoped checkout, signed issuance, evidence, portable reports, Agent authority, behavior scores, orders, reconciliation, delivery, x402 testnet purchases, signed report status, corrections, revocation, notifications optional renewal, testnet monitoring, recomputation and recovery. Use before handoff and for independent acceptance.
+description: Verify Spec2Ship Risk Passport P1–P40, including the ME testnet score registry, sample lending decisions, hosted ME checkout, scheduled cloud observation, isolated Meta Earth testnet x402 and the English portal, scoped checkout, signed issuance, evidence, portable reports, Agent authority, behavior scores, orders, reconciliation, delivery, x402 testnet purchases, signed report status, corrections, revocation, notifications optional renewal, testnet monitoring, recomputation and recovery. Use before handoff and for independent acceptance.
 ---
 
 # 驗證 Spec2Ship
@@ -26,6 +26,8 @@ node src/cli.ts --dataset testnet --address me1hjgw84q08gy9h09kuwl6nds5h92ggvj70
 預期退出碼 0、network 為 mechain_400-1、throughHeight 為 5488828；觀察到一筆 settled，缺少已接受的任務指令。這條指令驗證本機可讀的存檔資料。若結果意外，重跑此檢查，檢查 Node 版本及所處分支。
 
 ## Drive
+
+[P38](features/score-feed.md) [P39](features/feed-monitor.md) [P40](features/feed-check.md) 联合验收。执行 `npm run verify:feed` 或全量 `npm run verify:product -- --chain --commerce`，检查 P38-P40-local.log。公网另跑 `npm run feed:verify` 与 `node scripts/feed/browser.mjs`，区分历史回放、当前状态和真实新交易。不得用第三方地址代签。
 
 按 [P37](features/score-registry.md) 分开验收本地合约、公开回执与页面。使用 `npm run verify:registry` 及 `npm run registry:verify`。合成评分与原单分别留证。验收不部署、不重发交易。
 
