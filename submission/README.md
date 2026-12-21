@@ -1,15 +1,17 @@
 # Risk Passport for Meta Earth
 
-**Spec2Ship · @thinkRay · HARBOR 2026 · On-chain finance and trading**
+**Spec2Ship · HARBOR 2026 · On-chain finance and trading**
 
-[Live demo](https://spec2ship-passport-m85o.onrender.com/) · [English overview](Spec2Ship_Overview.pdf) · [Download the 3:18 walkthrough](https://raw.githubusercontent.com/3956ray/Spec2Ship/1d4e87de814cf557a768626838bd240c387e1a5d/submission/Spec2Ship_Demo.mp4) · [English captions](Spec2Ship_Demo.en.srt)
+Ray, JingGuo and Zhiyuan
+
+[Live demo](https://spec2ship-passport-m85o.onrender.com/assessments.html) · [English overview](Spec2Ship_Overview.pdf) · [3:08 walkthrough](Spec2Ship_Demo.mp4) · [English captions](Spec2Ship_Demo.en.srt)
 
 An approved lender's agent ordered an independent assessment of a public Rillo test account. **Request #1** returned a verified result in **29 seconds** by block time. The score of **88.2** fell below the lender’s minimum of **90**. The test lender issued no loan.
 
 ## Try it without a wallet
 
 1. Open [Lending API](https://spec2ship-passport-m85o.onrender.com/assessments.html) and select **Refresh**. Compare the institution, report status and threshold decision. Only authorized readers can open the signed details.
-2. Compare the first callback and the monitoring update in the [transaction timeline](../docs/risk-passport/assessments.md). The live page can show a later version or an expired report. The [recorded receipts](../docs/risk-passport/assessment-run.json) preserve the two versions shown in the video.
+2. Compare the first callback and the monitoring update in the [transaction timeline](../docs/risk-passport/assessments.md). The live page can show a later version or an expired report. The [recorded receipts](../docs/risk-passport/assessment-run.json) preserve the first two versions. The third callback has a separate receipt below.
 3. Open the separate [public Rillo example](https://spec2ship-passport-m85o.onrender.com/examples/rillo.html). Under **All transactions**, search for **T11** and **T13**. The first repayment was late. The credit freeze blocked the second request. Both help explain the score.
 4. [Run the read-only verifier](#run-the-project) to check the contract records and fees. Only the authorized client can verify the private report against the requested address.
 
@@ -19,17 +21,19 @@ The [walkthrough](Spec2Ship_Demo.mp4) combines the testnet transactions from 21 
 
 | Time | What to check |
 | --- | --- |
-| 00:08 | The public page displays request #1 after the subscription started. |
-| 00:16 | The institution registry checks a provisioned contract and treasury. The treasury approves 0.02 RPTEST and delegates two actions. The demo verifies account control only. |
-| 00:33 | The agent submits an encrypted address and a ticket through the lender. The oracle holds 0.01 RPTEST. The pending request has no decision. |
-| 00:58 | The service reads ME Hub through block 5,961,625. The public Rillo sample illustrates the same loans. |
-| 01:34 | Four of six loans were repaid on time. Execution, authorization and repayment earned 75 of 85 available points, or 88.2% after truncation. |
-| 01:54 | The authorized client checks the signature and recomputes the result. |
-| 02:03 | The first callback releases the fee. `evaluate(1)` confirms the result is valid and below 90. |
-| 02:19 | Public readers see the decision and report fingerprint. An institutional session is required to open the signed details. |
-| 02:28 | The agent buys 24 hours of monitoring for another 0.01 RPTEST. The second callback uses block 5,961,637. The score remains 88.2. |
-| 02:45 | At 06:17:47 UTC the service had recorded 26 checks through block 5,961,794. That observation covers the start of the subscription. It expires at 06:04:32 UTC on 22 December without automatic renewal. |
-| 03:01 | Run `npm run assessment:verify` to replay the public checks. |
+| 00:07 | Open the public assessment for request #1. The recording shows version 2 at 06:18 UTC. |
+| 00:11 | Search for T11 and T13 in the public Rillo example. The first payment arrived late. The freeze blocked a separate request. |
+| 00:29 | The registry checks the lender’s authorization. The treasury delegates two actions and approves 0.02 RPTEST. |
+| 00:45 | The agent submits a unique ticket and an encrypted address. The oracle holds 0.01 RPTEST. |
+| 01:06 | The service scores 15 of 17 records. The borrower repaid four of six loans on time. |
+| 01:34 | The service compares the score with 90 off chain and signs the detailed report. |
+| 01:43 | The oracle delivers the threshold result and releases the fee. The lender verifies that the result is valid. |
+| 01:58 | An authorized reader can obtain the signed assessment. The contract response omits the exact score and borrower address. |
+| 02:14 | The agent buys 24 hours of monitoring for another 0.01 RPTEST. The client verifies 88.2 again at block 5,961,637. |
+| 02:28 | By 06:17:47 UTC the monitor had recorded 26 checks. |
+| 02:35 | [The third callback at 06:29:17 UTC](https://www.explorer-testnet.me/en-US/transactions/098809E5B45CCA25510E112983120B1E987434E2DDD609A9406513F74FA63E27?netType=hub) confirms a result below 90. We did not independently recompute this version’s exact score. |
+| 02:42 | By 06:37:17 UTC the service had recorded 64 checks through ME Hub block 5,962,032. Total service fees stayed at 0.02 RPTEST. The subscription runs until 06:04:32 UTC on 22 December with no automatic renewal. |
+| 02:50 | Run `npm run assessment:verify` to check the first two callbacks. Use the separate link above for the third. |
 
 ## Other examples
 
