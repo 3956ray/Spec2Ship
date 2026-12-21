@@ -2,39 +2,40 @@
 
 **Spec2Ship · @thinkRay · HARBOR 2026 · On-chain finance and trading**
 
-[Live demo](https://spec2ship-passport-m85o.onrender.com/) · [English overview](Spec2Ship_Overview.pdf) · [Download the 4:32 walkthrough](https://raw.githubusercontent.com/3956ray/Spec2Ship/9030b81aadcf4def54be7572961f850be30983fc/submission/Spec2Ship_Demo.mp4) · [English captions](Spec2Ship_Demo.en.srt)
+[Live demo](https://spec2ship-passport-m85o.onrender.com/) · [English overview](Spec2Ship_Overview.pdf) · [Download the 3:18 walkthrough](https://raw.githubusercontent.com/3956ray/Spec2Ship/1d4e87de814cf557a768626838bd240c387e1a5d/submission/Spec2Ship_Demo.mp4) · [English captions](Spec2Ship_Demo.en.srt)
 
-One on-time Rillo repayment raised a borrower’s score from **85.8 to 88.2**. The sample lender verified the updated report, but the score stayed below 90. Watch from **02:36** to trace the change to the registry, the lender and the institution’s test agent. Pages 4 and 5 of the [summary](Spec2Ship_Overview.pdf) link to the testnet evidence.
+An approved lender's agent ordered an independent assessment of a public Rillo test account. **Request #1** returned a verified result in **29 seconds** by block time. The score of **88.2** fell below the lender’s minimum of **90**. The test lender issued no loan.
 
 ## Try it without a wallet
 
-1. Open [Rillo](https://spec2ship-passport-m85o.onrender.com/examples/rillo.html). Search for **T11** in **All transactions**. The repayment settled after the deadline. **T13** shows a request blocked by a credit freeze.
-2. Save the interactive HTML and its companion PDF. Open **Verification** in the saved HTML and select the PDF. An edited copy should fail the check. Ask the issuer separately about current status.
-3. Open [ME Guardian](https://spec2ship-passport-m85o.onrender.com/examples/guardian.html). On **T02**, compare the approved recipient with the requested one. The vault blocked the transfer. This separate example compares three payment decisions with their expected outcomes. It gives no agent grade.
-4. Open the [live score feed](https://spec2ship-passport-m85o.onrender.com/feed.html) and compare the independent report before and after a real testnet repayment. The score moved from 85.8 to 88.2. The lender checks for 90.
-5. Open the [archived Risk Passport Registry](https://spec2ship-passport-m85o.onrender.com/registry.html). Click **Check on chain**. The separate test wallet has revoked status. Compare that result with the three historical decisions.
+1. Open [Lending API](https://spec2ship-passport-m85o.onrender.com/assessments.html) and select **Refresh**. Compare the institution, report status and threshold decision. Only authorized readers can open the signed details.
+2. Compare the first callback and the monitoring update in the [transaction timeline](../docs/risk-passport/assessments.md). The live page can show a later version or an expired report. The [recorded receipts](../docs/risk-passport/assessment-run.json) preserve the two versions shown in the video.
+3. Open the separate [public Rillo example](https://spec2ship-passport-m85o.onrender.com/examples/rillo.html). Under **All transactions**, search for **T11** and **T13**. The first repayment was late. The credit freeze blocked the second request. Both help explain the score.
+4. [Run the read-only verifier](#run-the-project) to check the contract records and fees. Only the authorized client can verify the private report against the requested address.
 
 ## Video guide
 
-The [video](Spec2Ship_Demo.mp4) follows **HARBOR-ME-01** on 20 December 2026. It combines the original lookup and confirmation screens, a narrated summary of the signed quote and payment records, and a return visit to download and verify the same order. The purchased report already included loan 18. The second part traces that repayment in a separate public report on 21 December. The time shown for agent delivery starts at publication confirmation.
+The [walkthrough](Spec2Ship_Demo.mp4) combines the testnet transactions from 21 December 2026, excerpts from the authorized test client, public interface recordings and diagrams of the contract calls. All times below are video positions. Pages 2–5 of the [PDF](Spec2Ship_Overview.pdf) link to the evidence.
 
 | Time | What to check |
 | --- | --- |
-| 00:14 | The buyer searches for Rillo borrower `me15703aqlkxhv93uacfez403hwzpn5y2883aaplt` in the [institutional workbench](https://spec2ship-passport-m85o.onrender.com/institution.html). The snapshot contains 17 ME Hub records through block 5,950,588. |
-| 00:41 | The signed quote binds that snapshot to order `25e30495-65a9-41dd-abbc-f078ef523336`. Confirming the order leaves delivery locked until payment. |
-| 00:53 | The buyer signs one x402 v2 authorization locally. A relay pays gas in test MEC. [The transfer of 0.01 RPTEST](https://www.explorer-testnet.me/en-US/transactions/A2808587411B7B2597EE27BFD5AA307164CC6EC05DD120353800314E1B5E260C?netType=hub) appears in ME EVM testnet block 5,950,605 at log 7. |
-| 01:15 | The buyer's balance falls from 0.99 to 0.98 RPTEST. The merchant's rises from 0.01 to 0.02. The issuer signs the delivery certificate off-chain at 15:00:15 UTC. |
-| 01:26 | The institution has acknowledged receipt. A second pickup returns the same HTML, PDF, report data and signed manifest without another charge. |
-| 01:39 | Fifteen transactions count toward a B grade of 88.2%. Four of six loans were repaid on time. [Inspect the first late repayment](https://www.explorer-testnet.me/en-US/transactions/1A2F79C73D3709699357AD60F77AD48E7F0C5655285A077DE5AB4C1BEAC330EE?netType=hub). |
-| 02:14 | The saved HTML verifies its companion PDF. The agent also checked that the report was active at pickup. |
-| 02:21 | A separate ME Guardian example shows one payment and two blocks. |
-| 02:36 | The replay returns to 11 December. Search for **T17** to see the on-time repayment of loan 18. The count moves from three of five to four of six. |
-| 02:59 | The score rises by 2.4 points. The grade stays B. |
-| 03:08 | The scheduled monitor catches up from the historical baseline and publishes version 2 on ME EVM. The recorded feed shows the state at 04:58 UTC on 21 December. |
-| 03:35 | The sample lender calls `evaluateReport(digest)`. The previous fingerprint fails. The new one verifies, but 88.2 falls short of 90. |
-| 03:50 | The Harbor-Lab agent receives the signed notice and checks the registry and lender. The service records an [authenticated acknowledgment](feed/2.json). |
-| 04:06 | Receipt took 5.910 seconds and acknowledgment took 8.440 seconds from confirmation in this run. |
-| 04:15 | Run `npm run feed:verify` to reproduce both scores and verify the receipts. |
+| 00:08 | The public page displays request #1 after the subscription started. |
+| 00:16 | The institution registry checks a provisioned contract and treasury. The treasury approves 0.02 RPTEST and delegates two actions. The demo verifies account control only. |
+| 00:33 | The agent submits an encrypted address and a ticket through the lender. The oracle holds 0.01 RPTEST. The pending request has no decision. |
+| 00:58 | The service reads ME Hub through block 5,961,625. The public Rillo sample illustrates the same loans. |
+| 01:34 | Four of six loans were repaid on time. Execution, authorization and repayment earned 75 of 85 available points, or 88.2% after truncation. |
+| 01:54 | The authorized client checks the signature and recomputes the result. |
+| 02:03 | The first callback releases the fee. `evaluate(1)` confirms the result is valid and below 90. |
+| 02:19 | Public readers see the decision and report fingerprint. An institutional session is required to open the signed details. |
+| 02:28 | The agent buys 24 hours of monitoring for another 0.01 RPTEST. The second callback uses block 5,961,637. The score remains 88.2. |
+| 02:45 | At 06:17:47 UTC the service had recorded 26 checks through block 5,961,794. That observation covers the start of the subscription. It expires at 06:04:32 UTC on 22 December without automatic renewal. |
+| 03:01 | Run `npm run assessment:verify` to replay the public checks. |
+
+## Other examples
+
+- [ME Guardian](https://spec2ship-passport-m85o.onrender.com/examples/guardian.html) shows one payment and two blocks. Compare the approved and requested recipients in T02. These checks describe the vault’s behavior.
+- [Live score feed](https://spec2ship-passport-m85o.onrender.com/feed.html) shows a separate historical replay. The 85.8 to 88.2 change belongs to that replay.
+- [Institutional workbench](https://spec2ship-passport-m85o.onrender.com/institution.html) uses x402 for a downloadable report. The earlier order HARBOR-ME-01 is separate from the direct contract escrow for request #1.
 
 [Order, transaction and file hashes](hosted-me.json) · [Operator instructions](../deploy/harbor/README.md#settle-and-recover)
 
@@ -51,7 +52,7 @@ On 21 December 2026 the scheduled worker caught up from ME Hub block 5,792,424 t
 
 The lender read the updated digest and rejected the previous one. No funds were lent. For version 2 the issuer recorded confirmation at 04:57:45.479 UTC. The Harbor-Lab demonstration agent logged receipt at 04:57:51.389 and the service signed the acknowledgement at 04:57:53.919. The local receipt time is an observation. Both the event and the acknowledgement carry issuer signatures. These times describe one polling run.
 
-Run `npm run feed:verify` to recheck both deployments, source data, publications, lender calls and receipts. [Integration guide](../docs/risk-passport/feed.md) · [Public pins](../src/feed/deployment.json). The current feed can change as the monitor renews the report. The video and PDF show the original two publications.
+Run `npm run feed:verify` to recheck both deployments, source data, publications, lender calls and receipts. [Integration guide](../docs/risk-passport/feed.md) · [Public pins](../src/feed/deployment.json). The current feed can change as the monitor renews the report.
 
 ## Earlier opt-in test with synthetic data (archive)
 
@@ -67,15 +68,16 @@ After installing dependencies, run `npm run registry:verify` to verify all eight
 
 ## Run the project
 
-[Final source and evidence](https://github.com/3956ray/Spec2Ship/tree/01f33155c9bb2cfe4bc47e988ba2dc73b75dc17a) · [Feed deployment source](https://github.com/3956ray/Spec2Ship/tree/7cd59c7fb6ce54470672787ed585179522e0542c) · [Original registry source and evidence](https://github.com/3956ray/Spec2Ship/tree/a3319d0eb8f20de3ce3d0d8745b5f0db8e493f8e) · [Original checkout build](https://github.com/3956ray/Spec2Ship/tree/6a25bce57707fd1752e3b96fd6463f111a02dfd0) · [Local procurement lab](../docs/risk-passport/institutional-checkout.md#try-a-purchase) · [Hosted setup](../deploy/harbor/README.md)
+[Final source and evidence](https://github.com/3956ray/Spec2Ship/tree/259fb9088cc08e94133b4031871fe53a78364dcf) · [Feed deployment source](https://github.com/3956ray/Spec2Ship/tree/7cd59c7fb6ce54470672787ed585179522e0542c) · [Original registry source and evidence](https://github.com/3956ray/Spec2Ship/tree/a3319d0eb8f20de3ce3d0d8745b5f0db8e493f8e) · [Original checkout build](https://github.com/3956ray/Spec2Ship/tree/6a25bce57707fd1752e3b96fd6463f111a02dfd0) · [Local procurement lab](../docs/risk-passport/institutional-checkout.md#try-a-purchase) · [Hosted setup](../deploy/harbor/README.md)
 
-Use Node.js 24 and Chrome or Chromium. The source revision includes the payment receipt and both signed feed records. Subsequent submission commits update the review materials.
+Use Node.js 24 and Chrome or Chromium. The source revision includes the assessment receipts, checkout record and both signed feed records. Subsequent submission commits update the review materials.
 
 ```sh
 git clone https://github.com/3956ray/Spec2Ship.git
 cd Spec2Ship
-git checkout 01f33155c9bb2cfe4bc47e988ba2dc73b75dc17a
+git checkout 259fb9088cc08e94133b4031871fe53a78364dcf
 npm ci
+npm run assessment:verify
 npm start
 ```
 
