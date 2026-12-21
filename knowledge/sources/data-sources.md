@@ -13,3 +13,4 @@
 | D-007 | GoldRush / Dune | 批量歷史資料 | API | 付費（可選） | 未採用 | |
 | D-008 | ME Hub REST | 事件索引、区块、交易和回执 | Cosmos REST | 配额待核 | 单节点已回放 | 归档保留和独立性待核 |
 | D-009 | ME Explorer | 交易定位与基础标签 | 浏览器 | 待核 | 链接 | 缺口与标签需回原始证据核验 |
+| D-010 | RiskPassportRegistry 与 LendingProtocolDemo | 登记状态、版本、摘要及示例借贷判断 | ME 测试网 EVM RPC 与 Hub 回执 | 配额待核 | 已实测 | [合约与回执](../../web/registry-evidence.json)，合成评分专用 |

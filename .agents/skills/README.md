@@ -1,6 +1,8 @@
 # 技能（Skills）
 
-产品迭代沿用 pstack 的证据、复核和维护流程。当前 [功能验收](verify-spec2ship/features/README.md) 覆盖 P1 至 P36。上游版本见 [PSTACK-VERSION](PSTACK-VERSION)。
+产品迭代沿用 pstack 的证据、复核和维护流程。当前 [功能验收](verify-spec2ship/features/README.md) 覆盖 P1 至 P37。上游版本见 [PSTACK-VERSION](PSTACK-VERSION)。
+
+[P37](verify-spec2ship/features/score-registry.md) 通过 pstack 的本地 `--chain` 路径检查评分登记和借贷判断。独立验收另用 `npm run registry:verify` 只读检查 ME 测试网八笔交易。
 
 [P36](verify-spec2ship/features/hosted-me.md) 将数据库切换、签名前中断和历史取件纳入采购回归。公网支付另查签名和链上凭证。
 

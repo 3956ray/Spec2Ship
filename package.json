@@ -49,6 +49,8 @@
     "verify:commerce:ui": "node scripts/commerce/browser.mjs",
     "verify:checkout": "RP_COMMERCE_TEST=1 node --test --test-name-pattern=P33 tests/portal.test.mjs tests/commerce-db.test.mjs",
     "verify:portal": "node scripts/commerce/portal-browser.mjs",
+    "verify:registry": "RP_REGISTRY_LOCAL=1 node --test tests/registry-demo.test.mjs tests/registry-api.test.mjs",
+    "registry:verify": "node scripts/registry/verify.mjs",
     "verify:me-payment": "RP_ME_ANVIL=1 node --test tests/commerce-me.test.mjs",
     "verify:product": "node .agents/skills/verify-spec2ship/scripts/product.mjs"
   },

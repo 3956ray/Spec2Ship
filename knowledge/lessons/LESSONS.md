@@ -489,3 +489,16 @@
   - 2026-12-20 事实。对照[本次订单](../../submission/hosted-me.json)与[历史订单](../../submission/testnet.json)，两者的查询主体相同，付款网络、查询高度和订单号不同。
 - check: [演示材料验收](../../.agents/skills/verify-spec2ship/features/address-checkout.md)包括订单、版本、取件和公开范围检查。
 - promoted_to: null
+
+### LE-035 历史判断和当前有效性分开验证
+- key: registry-current-versus-history
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-21]
+- rule: 固定合约、主体、版本和摘要，在同一个区块读取并验证当前状态。撤销时分数为空。查询失败保留历史并单列读取错误。
+- cause: 历史事件可永久查到。单看达到门槛的旧事件会遗漏后来发生的撤销。
+- evidence:
+  - 2026-12-21 事实 [S-0081] [S-0082] [S-0083]。[公开回执](../../web/registry-evidence.json) 显示区块 5959735 达到门槛，5959737 撤销，5959739 已不可用。
+- check: [P37](../../.agents/skills/verify-spec2ship/features/score-registry.md) 涵盖本地链、公开交易和读取失败。
+- promoted_to: null

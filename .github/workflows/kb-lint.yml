@@ -52,6 +52,7 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
+      - run: npm run verify:registry
       - run: npm run evm:build
       - run: npm run evm:demo
       - run: npm run release:verify

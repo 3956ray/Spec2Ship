@@ -66,3 +66,6 @@ LE-001 → research-claim-check 技能 + registry 存取日欄；LE-002 → glos
 
 ## [2026-12-20] lint | 参赛材料与原单
 [错题本 LE-034](lessons/LESSONS.md) 记录切换结算网络后对照原单、演示和公开凭据的做法。
+
+## [2026-12-21] lint | 测试网评分登记与撤销
+[错题本 LE-035](lessons/LESSONS.md) 记录历史借贷判断、当前状态和节点读失败的区别。

@@ -74,7 +74,9 @@ npm run workflow -- status review-01
 
 歷史討論可作背景，結論應連回當時的原始資料。私有逐字稿、內部報告和客戶材料保存在本機。對外或跨團隊交付時，依[交接單模板](handoff-template.md) 摘出可共享的證據和待核事項。
 
-### P34–P36 验收分层
+### P34–P37 验收分层
+
+[P37 评分登记](../.agents/skills/verify-spec2ship/features/score-registry.md) 在 pstack 本地 `--chain` 回归加入 P37-local。公开链验收另行运行 `npm run registry:verify`，检查两笔部署、三笔状态变更与三笔借贷判断，另附手机和桌面截图。
 
 [P36 云端采购与 ME 结算](../.agents/skills/verify-spec2ship/features/hosted-me.md) 从公网英文工作台开始，凭签名报价、交易、签发证明和再次下载结果验收。旧网络的历史订单单独复验，金额按原币种核算。
 

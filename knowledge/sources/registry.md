@@ -84,3 +84,6 @@
 | S-0078 | MPP — EVM charge | https://mpp.dev/payment-methods/evm | 一手 | A | — | 2026-12-18 | research/agent-pay.md | 代币授权、结算与业务请求绑定 |
 | S-0079 | ERC-5484 — Consensual Soulbound Tokens | https://eips.ethereum.org/EIPS/eip-5484 | 一手 | A | — | 2026-12-18 | research/agent-pay.md | 发行同意、销毁权及元数据限制 |
 | S-0080 | AWS — Transactional outbox pattern | https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html | 一手 | A | — | 2026-12-18 | research/agent-pay.md | 账务落库与待处理事件一致，消费端处理重复 |
+| S-0081 | ME 测试网 — Publish 后的借贷检查 | https://www.explorer-testnet.me/en-US/transactions/CAAEE86FEACC3742251ADFD65A1F91B794B8E2BEBE447B02D205BDD935E795EF?netType=hub | 一手 | A | 2026-12-21 | 2026-12-21 | lessons/LESSONS.md | 合成评分，参见公开回执中对应的登记交易 |
+| S-0082 | ME 测试网 — Update 后的借贷检查 | https://www.explorer-testnet.me/en-US/transactions/3C2C2AC46DCB907CD197C54FAF48E42EEE2EF2A371D7211E7AB8A5D74898286C?netType=hub | 一手 | A | 2026-12-21 | 2026-12-21 | lessons/LESSONS.md | 合成评分，参见公开回执中对应的登记交易 |
+| S-0083 | ME 测试网 — Revoke 后的借贷检查 | https://www.explorer-testnet.me/en-US/transactions/1C8F254727296E1310EA48F8D8E08E760AE25514747AADAD5C3F6BB1D62B80DD?netType=hub | 一手 | A | 2026-12-21 | 2026-12-21 | lessons/LESSONS.md | 合成评分，参见公开回执中对应的登记交易 |
