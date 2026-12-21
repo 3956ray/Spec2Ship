@@ -1,3 +1,4 @@
+import {feedRoute} from '../../web/feed-api.mjs'
 import {registryRoute} from '../../web/registry-api.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
@@ -18,8 +19,10 @@ const merchant=await bootstrap(store,process.env)
 await initObserver(store)
 const ctx={origin,store,merchant,rail:hostedRail(store,origin,merchant,process.env.RP_ISSUER_SEED)}
 const api=commerceApi(ctx)
+const readFeed=feedRoute(store.pool)
 const files=new Map()
 for(const path of ['home.html','institution.html','assets/portal.css','assets/institution.js',
+  'feed.html','assets/feed.css','assets/feed.js',
   'registry.html','assets/registry.css','assets/registry.js','registry-evidence.json',
   'examples/guardian.html','examples/guardian.pdf','examples/rillo.html','examples/rillo.pdf']){
   const type={json:'application/json',html:'text/html; charset=utf-8',pdf:'application/pdf',js:'text/javascript',css:'text/css'}[path.split('.').pop()]
@@ -52,6 +55,7 @@ const server=createServer(async(req,res)=>{
       await dispatch(store,merchant,Number(slot))
       return end(204)
     }
+    if(req.url==='/api/feed')return await readFeed(req,res)
     if(req.url==='/api/registry')return await registryRoute(req,res)
     if(req.method==='GET'&&req.url==='/api/settlement'){
       res.setHeader('Content-Type','application/json')
