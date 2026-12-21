@@ -3,6 +3,7 @@
  * Loopback customer workbench with opt-in, read-only institutional services.
  * Usage: node web/serve.mjs [port]
  */
+import {registryRoute} from './registry-api.mjs';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, sep, resolve } from 'node:path';
@@ -55,6 +56,7 @@ const server = createServer(async (req, res) => {
       return;
     }
     urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    if(urlPath==='/api/registry') return await registryRoute(req,res)
     if(urlPath.startsWith('/api/commerce')||urlPath.startsWith('/v2/status/')){
       if(commerce) return await commerce(req,res)
       res.writeHead(503,{'Content-Type':'application/json; charset=utf-8'})

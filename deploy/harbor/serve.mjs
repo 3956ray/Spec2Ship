@@ -1,3 +1,4 @@
+import {registryRoute} from '../../web/registry-api.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {connect} from '../../src/commerce/db.mjs'
@@ -19,8 +20,9 @@ const ctx={origin,store,merchant,rail:hostedRail(store,origin,merchant,process.e
 const api=commerceApi(ctx)
 const files=new Map()
 for(const path of ['home.html','institution.html','assets/portal.css','assets/institution.js',
+  'registry.html','assets/registry.css','assets/registry.js','registry-evidence.json',
   'examples/guardian.html','examples/guardian.pdf','examples/rillo.html','examples/rillo.pdf']){
-  const type={html:'text/html; charset=utf-8',pdf:'application/pdf',js:'text/javascript',css:'text/css'}[path.split('.').pop()]
+  const type={json:'application/json',html:'text/html; charset=utf-8',pdf:'application/pdf',js:'text/javascript',css:'text/css'}[path.split('.').pop()]
   let body=await readFile((path.startsWith('examples/')?'tmp/':'web/')+path)
   if(path==='home.html')body=Buffer.from(body.toString().replace('<!--CHECKOUT_PRICE-->',
     '<p>0.01 RPTEST per report · x402 on Meta Earth testnet</p>'))
@@ -50,6 +52,7 @@ const server=createServer(async(req,res)=>{
       await dispatch(store,merchant,Number(slot))
       return end(204)
     }
+    if(req.url==='/api/registry')return await registryRoute(req,res)
     if(req.method==='GET'&&req.url==='/api/settlement'){
       res.setHeader('Content-Type','application/json')
       return end(200,JSON.stringify(await ctx.rail.describe()))
