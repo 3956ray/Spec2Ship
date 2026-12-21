@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Moved the delegation examples and local payment decoder out of `src`. Retired three earlier Rillo captures. The [report samples](fixtures/protocol/p17) and [repayment replay](fixtures/protocol/feed) still use their original records.
 - Split the quick start into English and Simplified Chinese. Moved the release history here.
 
 ## 2026-12-21 · Lending assessments on Meta Earth

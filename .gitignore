@@ -10,6 +10,11 @@ private/
 # local scratch
 inbox/
 tmp/
+# generated test output
+/test-results/
+/playwright-report/
+/coverage/
+/*.log
 .DS_Store
 node_modules/
 __pycache__/

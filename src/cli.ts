@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { demo, testnet } from './data/snapshots.ts';
+import { demo, testnet } from '../fixtures/protocol/delegation.ts';
 import { buildPassport } from './passport/report.ts';
 
 const usage = 'Usage: node src/cli.ts --dataset testnet|demo (--address ADDRESS | --me-id ID)';

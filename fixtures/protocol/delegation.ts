@@ -1,4 +1,4 @@
-import type { Execution, Snapshot, TransferTerms } from '../passport/model.ts';
+import type { Execution, Snapshot, TransferTerms } from '../../src/passport/model.ts';
 
 const txUrl = 'https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/';
 const grantHash = '76CC15567CA145D6E6CC3968A1AA1605BD49E05146ABC39FFD2C470465539F71';
