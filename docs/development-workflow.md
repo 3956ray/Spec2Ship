@@ -85,3 +85,7 @@ npm run workflow -- status review-01
 [P36 云端采购与 ME 结算](../.agents/skills/verify-spec2ship/features/hosted-me.md) 从公网英文工作台开始，凭签名报价、交易、签发证明和再次下载结果验收。旧网络的历史订单单独复验，金额按原币种核算。
 
 pstack 的交付证据分为 [P34 云端运行](../.agents/skills/verify-spec2ship/features/harbor-monitor.md)和 [P35 测试支付](../.agents/skills/verify-spec2ship/features/me-x402.md)。`npm run verify:product -- --chain --commerce` 只对本地支付与监测回归负责。云端另看定时执行、两次检查高度及原订单签名状态。链上实付须有公开交易回执和原单验签。保留签发时的原文件与独立检查结果，禁止将测试账户目录加入证据包。
+
+### P41–P44 机构评估的 pstack 路径
+
+先固定机构、消费合约、付款方和委托限额。用 `npm run verify:product -- --chain --commerce` 跑本地回归，检查 P41-P44-local.log。独立验收分别记录授权和付款事件、回调版本、下一次成功扫描。部署使用分组提交的演示分支。上线后按[借贷集成说明](risk-passport/assessments.md)独立回放，另行提交脱敏回执。私有报告不进 PR。

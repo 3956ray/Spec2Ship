@@ -6,6 +6,8 @@ Review a borrower's repayments or check how a vault handled a payment request. E
 
 **[Live English demo](https://spec2ship-passport-m85o.onrender.com/)** · [Project overview, video and testnet purchase](submission/README.md) · [Local checkout guide](docs/risk-passport/institutional-checkout.md)
 
+**[Lending assessments](https://spec2ship-passport-m85o.onrender.com/assessments.html)** · An approved lender can request a first assessment by contract. Check the public threshold decision, retrieve a signed private result or opt into 24 hours of monitoring. [Integration and verification](docs/risk-passport/assessments.md).
+
 **[Live score feed](https://spec2ship-passport-m85o.onrender.com/feed.html)** · Follow a real Rillo testnet repayment from 85.8 to 88.2. [Check the contracts and signed notices](docs/risk-passport/feed.md). This public historical replay has its own report ID. Personal publication requires wallet consent.
 
 **[Archived registry demo](https://spec2ship-passport-m85o.onrender.com/registry.html)** · A sample lender checked two opt-in synthetic scores and stopped accepting the second after revocation. [Verify the eight ME testnet transactions](docs/risk-passport/registry.md) with `npm run registry:verify`. No loan was issued.

@@ -4,6 +4,10 @@
 
 | 使用者意圖 | 可執行功能與預期結果 |
 |---|---|
+| P41 机构身份 | [机构、借贷合约、付款方与 Agent 授权](institution-mandate.md) |
+| P42 首次评估 | [加密目标、费用托管与异步回调](assessment-oracle.md) |
+| P43 私有报告 | [链上门槛、机构取件与独立验签](private-assessment.md) |
+| P44 监测订阅 | [按次扣费、持续检查与恢复](assessment-subscription.md) |
 | P38 真实记录评分登记 | [还款、摘要、本人授权和独立报告](score-feed.md) |
 | P39 链上自动更新 | [监测、重算、确认与恢复](feed-monitor.md) |
 | P40 借贷验证与机构签收 | [当前可用性、历史版本与签名回执](feed-check.md) |

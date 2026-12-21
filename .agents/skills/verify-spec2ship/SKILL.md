@@ -1,6 +1,6 @@
 ---
 name: verify-spec2ship
-description: Verify Spec2Ship Risk Passport P1–P40, including the ME testnet score registry, sample lending decisions, hosted ME checkout, scheduled cloud observation, isolated Meta Earth testnet x402 and the English portal, scoped checkout, signed issuance, evidence, portable reports, Agent authority, behavior scores, orders, reconciliation, delivery, x402 testnet purchases, signed report status, corrections, revocation, notifications optional renewal, testnet monitoring, recomputation and recovery. Use before handoff and for independent acceptance.
+description: Verify Spec2Ship Risk Passport P1–P44, including institutional mandates, private assessment callbacks, subscription recovery, the ME testnet score registry, sample lending decisions, hosted ME checkout, scheduled cloud observation, isolated Meta Earth testnet x402 and the English portal, scoped checkout, signed issuance, evidence, portable reports, Agent authority, behavior scores, orders, reconciliation, delivery, x402 testnet purchases, signed report status, corrections, revocation, notifications optional renewal, testnet monitoring, recomputation and recovery. Use before handoff and for independent acceptance.
 ---
 
 # 驗證 Spec2Ship
@@ -26,6 +26,8 @@ node src/cli.ts --dataset testnet --address me1hjgw84q08gy9h09kuwl6nds5h92ggvj70
 預期退出碼 0、network 為 mechain_400-1、throughHeight 為 5488828；觀察到一筆 settled，缺少已接受的任務指令。這條指令驗證本機可讀的存檔資料。若結果意外，重跑此檢查，檢查 Node 版本及所處分支。
 
 ## Drive
+
+[P41](features/institution-mandate.md) [P42](features/assessment-oracle.md) [P43](features/private-assessment.md) [P44](features/assessment-subscription.md) 用 `npm run verify:assessment` 或联合路径的 P41-P44-local.log。读链另跑 `npm run assessment:verify` 和 `node scripts/assessment/browser.mjs`。独立审查只读，不运行部署和交易脚本。区分付款、回调、订阅、再次扫描和真实行为变化。不得提交机构明文报告、密钥、盐或会话。
 
 [P38](features/score-feed.md) [P39](features/feed-monitor.md) [P40](features/feed-check.md) 联合验收。执行 `npm run verify:feed` 或全量 `npm run verify:product -- --chain --commerce`，检查 P38-P40-local.log。公网另跑 `npm run feed:verify` 与 `node scripts/feed/browser.mjs`，区分历史回放、当前状态和真实新交易。不得用第三方地址代签。
 

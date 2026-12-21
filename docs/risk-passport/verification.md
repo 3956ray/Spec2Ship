@@ -122,3 +122,7 @@ product 每次建立新的 .agents/skills/verify-spec2ship/evidence/product-* �
 - [P38](../../.agents/skills/verify-spec2ship/features/score-feed.md) 与 [P39](../../.agents/skills/verify-spec2ship/features/feed-monitor.md) 用 `npm run verify:feed` 验收两个高度及发布恢复。[P40](../../.agents/skills/verify-spec2ship/features/feed-check.md) 用 `npm run feed:verify` 比对链上数据和签收回执。
 - [P37](../../.agents/skills/verify-spec2ship/features/score-registry.md) 用 `npm run verify:registry` 跑本地链，再用 `npm run registry:verify` 只读验证公开回执和撤销状态。
 - P35 的本地结算与公开节点只读调用分开记录。真实付款需独立提供交易回执。此前 HARBOR 的 Base Sepolia 付款不计作 ME 付款。
+
+## P41–P44 · 机构授权与借贷回调
+
+[功能地图](../../.agents/skills/verify-spec2ship/features/README.md)列出四项验收。联合本地回归使用 Anvil、PostgreSQL，命令为 `npm run verify:assessment`。读链用 `npm run assessment:verify`，网页用 `node scripts/assessment/browser.mjs`。记录订阅实际截至时间、最新成功扫描、是否发生真实变化及回调版本。[合约、费用与操作边界](assessments.md)。

@@ -515,3 +515,16 @@
   - 2026-12-21 事实 [S-0084]。区块 5792425 的真实还款用作独立报告补读。[本地测试](../../tests/feed-chain.test.mjs) 另行验证同区块撤权。
 - check: [P39](../../.agents/skills/verify-spec2ship/features/feed-monitor.md) 与 [P40](../../.agents/skills/verify-spec2ship/features/feed-check.md)。
 - promoted_to: null
+
+### LE-037 机构委托、演示范围与最新授权分别判断
+- key: assessment-confirmed-and-live
+- area: dev
+- status: candidate
+- seen: 1
+- seen_on: [2026-12-21]
+- rule: 机构委托只授予有限的购买权。首次演示只接受已选的公开样本。显示决定及私有取件前检查最新链上授权，保留已完成退款状态。
+- cause: 只查确认区块会在刚撤销时继续显示有效结果。只查机构授权会遗漏被评地址范围。
+- evidence:
+  - 2026-12-21 事实。用 [S-0084] 所在的公开样本做[本地回归](../../tests/assessment-oracle.test.mjs)，覆盖错误目标、确认后撤权、取消订阅和退款。
+- check: [P41](../../.agents/skills/verify-spec2ship/features/institution-mandate.md) 与 [P43](../../.agents/skills/verify-spec2ship/features/private-assessment.md)。
+- promoted_to: null

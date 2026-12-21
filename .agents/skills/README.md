@@ -1,6 +1,8 @@
 # 技能（Skills）
 
-产品迭代沿用 pstack 的证据、复核和维护流程。当前 [功能验收](verify-spec2ship/features/README.md) 覆盖 P1 至 P40。上游版本见 [PSTACK-VERSION](PSTACK-VERSION)。
+产品迭代沿用 pstack 的证据、复核和维护流程。当前 [功能验收](verify-spec2ship/features/README.md) 覆盖 P1 至 P44。上游版本见 [PSTACK-VERSION](PSTACK-VERSION)。
+
+[P41](verify-spec2ship/features/institution-mandate.md) 至 [P44](verify-spec2ship/features/assessment-subscription.md) 把机构身份、托管、回调和订阅加入 pstack 联合验收。CI 使用隔离数据库和本地 EVM。测试网只读验收见[借贷集成](../../docs/risk-passport/assessments.md)。
 
 [P38](verify-spec2ship/features/score-feed.md) 至 [P40](verify-spec2ship/features/feed-check.md) 将 [自动重算](verify-spec2ship/features/feed-monitor.md)、本地链、恢复与签收接入 pstack 的 `--chain --commerce` 联合路径。公网凭证独立验证。
 
