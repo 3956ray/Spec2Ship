@@ -12,7 +12,9 @@ A borrower repaid six loans. Two payments arrived late. Risk Passport connects e
 2. Save the interactive HTML and its companion PDF. Open **Verification** in the saved HTML and select the PDF. An edited copy should fail the check. Ask the issuer separately about current status.
 3. Open [ME Guardian](https://spec2ship-passport-m85o.onrender.com/examples/guardian.html). On **T02**, compare the approved recipient with the requested one. The vault blocked the transfer. This separate example compares three payment decisions with their expected outcomes. It gives no agent grade.
 
-4. Open the [Risk Passport Registry](https://spec2ship-passport-m85o.onrender.com/registry.html). Click **Check on chain**. The separate test wallet has revoked status. Compare that result with the three historical decisions.
+4. Open the [live score feed](https://spec2ship-passport-m85o.onrender.com/feed.html) and compare the independent report before and after a real testnet repayment. The score moved from 85.8 to 88.2. The lender checks for 90.
+
+5. Open the [archived Risk Passport Registry](https://spec2ship-passport-m85o.onrender.com/registry.html). Click **Check on chain**. The separate test wallet has revoked status. Compare that result with the three historical decisions.
 
 ## Follow the purchase
 
@@ -35,7 +37,20 @@ The [video](Spec2Ship_Demo.mp4) follows **HARBOR-ME-01** on 20 December 2026. It
 
 RPTEST is a test token with no redemption value. The payment record covers the report fee. The lending activity comes from ME Hub. The [archived Base Sepolia order](testnet.json) belongs to an earlier demonstration.
 
-## Verify the registry and lender
+## Live feed and signed receipts
+
+On 21 December 2026 the scheduled worker caught up from ME Hub block 5,792,424 to 5,960,814. It found one [Rillo repayment](https://www.explorer-testnet.me/en-US/transactions/7E61BB4D41EA2DDD37207137E80A3B0995CD06AE8544EFF514B9421D66053911?netType=hub) from 11 December. The test shows how the service processes historical activity. The borrower did not participate in the demonstration. The [registry](https://www.explorer-testnet.me/en-US/transactions/9B611445CC1D75B997D93987C89359EFF26F178003505489375B1A275B3F2D44?netType=hub) stores this public report separately from personal scores.
+
+| Version | ME EVM block | P17 score | [Sample lender](https://www.explorer-testnet.me/en-US/transactions/62E0B3D090376BEFC7B0D106F5FADE2D02492863BE04AD9B598C17A072BA5B13?netType=hub) | Signed evidence |
+|---|---|---|---|---|
+| [1 · Historical baseline](https://www.explorer-testnet.me/en-US/transactions/CD7B3ECD5827B476CF596C13DF9236B87A76A04FC4EDFD41BE7C95CE3A49EF6B?netType=hub) | 5,960,810 | B · 85.8 | Unavailable for a current decision | [Notice and receipt](feed/1.json) |
+| [2 · Automatic update](https://www.explorer-testnet.me/en-US/transactions/F6C932D03795AB55289910BEC97332B5D3B19532B139EDDF070A5AF528565E12?netType=hub) | 5,960,822 | B · 88.2 | Verified, below 90 | [Notice and receipt](feed/2.json) |
+
+The lender read the updated digest and rejected the previous one. No funds were lent. For version 2 the issuer recorded confirmation at 04:57:45.479 UTC. The Harbor-Lab demonstration agent logged receipt at 04:57:51.389 and the service signed the acknowledgement at 04:57:53.919. The local receipt time is an observation. Both the event and the acknowledgement carry issuer signatures. These times describe one polling run.
+
+Run `npm run feed:verify` to recheck both deployments, source data, publications, lender calls and receipts. [Integration guide](../docs/risk-passport/feed.md) · [Public pins](../src/feed/deployment.json). The video and PDF show the earlier registry walkthrough below.
+
+## Archived registry and lender walkthrough
 
 On 21 December 2026 the team deployed [RiskPassportRegistry](https://www.explorer-testnet.me/en-US/transactions/79A99DDE19729E76FF8F9E2C1112B55A311C141EE2BB6DE2E40DBDBB5CDB5D71?netType=hub) and [LendingProtocolDemo](https://www.explorer-testnet.me/en-US/transactions/4418F4200F3278104CE5C5EA0DAB259F8511259003A3770076B9DBCD7A34AE61?netType=hub) on Meta Earth EVM testnet 400. The contracts ran with a dedicated consenting wallet and synthetic scores. No customer report was published. No loans were issued.
 
@@ -49,7 +64,7 @@ After installing dependencies, run `npm run registry:verify` to verify all eight
 
 ## Run the project
 
-[Final source and evidence](https://github.com/3956ray/Spec2Ship/tree/a3319d0eb8f20de3ce3d0d8745b5f0db8e493f8e) · [Original checkout build](https://github.com/3956ray/Spec2Ship/tree/6a25bce57707fd1752e3b96fd6463f111a02dfd0) · [Local procurement lab](../docs/risk-passport/institutional-checkout.md#try-a-purchase) · [Hosted setup](../deploy/harbor/README.md)
+[Feed deployment source](https://github.com/3956ray/Spec2Ship/tree/7cd59c7fb6ce54470672787ed585179522e0542c) · [Original registry source and evidence](https://github.com/3956ray/Spec2Ship/tree/a3319d0eb8f20de3ce3d0d8745b5f0db8e493f8e) · [Original checkout build](https://github.com/3956ray/Spec2Ship/tree/6a25bce57707fd1752e3b96fd6463f111a02dfd0) · [Local procurement lab](../docs/risk-passport/institutional-checkout.md#try-a-purchase) · [Hosted setup](../deploy/harbor/README.md)
 
 Use Node.js 24 and Chrome or Chromium. The source revision includes the public receipt. Subsequent submission commits update the review materials.
 

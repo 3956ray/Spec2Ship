@@ -1,4 +1,6 @@
-# Risk Passport Registry on Meta Earth
+# Archived Risk Passport Registry on Meta Earth
+
+For the current Rillo feed and signed monitoring receipts, see [P38–P40](feed.md). The contracts below belong to the earlier consent demonstration.
 
 A lender can check whether a particular score is still usable at the moment it makes a decision. The example accepts an active score of at least 90.0. It never transfers funds, sets credit limits or originates loans.
 
