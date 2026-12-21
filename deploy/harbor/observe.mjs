@@ -1,3 +1,8 @@
+import {initFeed} from '../../src/feed/store.mjs'
+import {hostedTick} from '../../src/feed/publish.mjs'
+import pins from '../../src/feed/deployment.json' with {type:'json'}
+import {testnetRpc} from '../../scripts/me-payment/rpc.mjs'
+import {hostedME} from '../../src/commerce/settlement.mjs'
 import {createPublicKey,verify} from 'node:crypto'
 import {one} from '../../src/commerce/db.mjs'
 import {configure,tick,evaluateScan} from '../../src/commerce/monitoring.mjs'
@@ -20,6 +25,7 @@ export function validDispatch(origin,slot,signature,key=verifier,now=Date.now())
 export async function initObserver(store){
   await store.transaction(async db=>{
     await db.query("SELECT pg_advisory_xact_lock(hashtext('harbor-observe-setup'))")
+    await initFeed(db)
     await db.query(`CREATE TABLE IF NOT EXISTS harbor_scheduler (
       singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),slot integer NOT NULL,
       started timestamptz NOT NULL DEFAULT clock_timestamp(),finished timestamptz,failures integer NOT NULL DEFAULT 0);
@@ -88,6 +94,13 @@ export async function enroll(store){
   })
 }
 
+async function feed(store,merchant){
+  if(!hostedME)return
+  const rpc=testnetRpc()
+  try{await hostedTick(store,rpc,pins,merchant)}
+  finally{rpc.destroy()}
+}
+
 export async function dispatch(store,merchant,slot,scan=resilientFollow){
   const {pool}=store
   const accepted=await one(pool,`INSERT INTO harbor_scheduler(slot) VALUES($1)
@@ -97,10 +110,10 @@ export async function dispatch(store,merchant,slot,scan=resilientFollow){
   const enrolled=await Promise.allSettled([enroll(store)])
   const results=await Promise.allSettled([
     probe(store,slot,'agent',scan),followGuardian(store,slot,scan),
-    tick(store,merchant,scan,{lang:'en'})
+    tick(store,merchant,scan,{lang:'en'}),feed(store,merchant)
   ])
   results.splice(2,0,...enrolled)
-  const errors=results.flatMap((r,i)=>r.status==='rejected'?[['hub','evm','enroll','order'][i]]:[])
+  const errors=results.flatMap((r,i)=>r.status==='rejected'?[['hub','evm','enroll','order','registry'][i]]:[])
   await pool.query(`UPDATE harbor_scheduler SET finished=now(),failures=$2 WHERE slot=$1`,[slot,errors.length])
   console.log(JSON.stringify({event:'scheduled-observation',slot,errors}))
   if(errors.length)throw Error('Observation incomplete')

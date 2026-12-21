@@ -1,4 +1,6 @@
 
+import {inbox} from '../src/feed/store.mjs'
+import {hostedME} from '../src/commerce/settlement.mjs'
 import {ensure,CommerceError} from '../src/commerce/proof.mjs'
 import {principal,redeem} from '../src/commerce/access.mjs'
 import {board,quote,decide,pickup,acknowledge,lookup,view} from '../src/commerce/orders.mjs'
@@ -67,6 +69,7 @@ export function commerceApi(ctx){
         return action(db,g)
       })
       if(req.method==='GET'){
+        if(hostedME&&path==='/api/commerce/registry-alerts')return send(await run(viewers,(db,g)=>inbox(db,g,merchant,null,url.searchParams.get('scope')==='public-report')))
         if(path==='/api/commerce/alerts')return send(await run(viewers,(db,g)=>alerts(db,g,merchant)))
         if(path==='/api/commerce/watch'){
           await run(viewers,()=>true)
@@ -87,6 +90,7 @@ export function commerceApi(ctx){
       ensure(req.method==='POST','请求方法错误',405)
       ensure(bearer||req.headers.origin===origin,'请从当前工作台发起操作',403)
       const body=await json(req)
+      if(hostedME&&path==='/api/commerce/registry-alerts')return send(await run(viewers,(db,g)=>inbox(db,g,merchant,body)))
       if(path==='/api/commerce/search')return send(await search(run,body))
       if(path==='/api/commerce/quotes'){
         send(await run(['buyer'],(db,g)=>quote(db,g,body,merchant)))
