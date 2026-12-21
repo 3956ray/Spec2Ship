@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { demo, testnet } from '../src/data/snapshots.ts';
+import { demo, testnet } from '../fixtures/protocol/delegation.ts';
 import { buildPassport } from '../src/passport/report.ts';
 import type { AcceptedTask, Execution } from '../src/passport/model.ts';
 import { assessFulfillment, checkAuthorization } from '../src/passport/review.ts';

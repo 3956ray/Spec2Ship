@@ -1,6 +1,6 @@
 // Decoder for the local, pinned DemoPayment ABI. Other payment protocols need their own adapter.
 import { Interface, type TransactionReceipt } from 'ethers';
-import type { Execution } from '../passport/model.ts';
+import type { Execution } from '../../src/passport/model.ts';
 
 const events = new Interface([
   'event Ordered(address indexed owner,address indexed executor,address recipient,uint256 amount,uint256 deadline)',

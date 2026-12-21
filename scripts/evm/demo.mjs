@@ -4,7 +4,7 @@ import { resolve, join } from 'node:path';
 import { ContractFactory, parseEther } from 'ethers';
 import { compileContracts } from './compile.mjs';
 import { withLocalNode } from './local-node.mjs';
-import { decodeDemoPayment } from '../../src/evm/demo-payment.ts';
+import { decodeDemoPayment } from './demo-payment.ts';
 import { buildPassport } from '../../src/passport/report.ts';
 import { passportSubjectKey, reportDigest } from '../../src/evm/commitment.ts';
 import { probeTestnet } from './probe.mjs';

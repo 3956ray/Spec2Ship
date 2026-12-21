@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
-import { testnet } from '../src/data/snapshots.ts';
+import { testnet } from '../fixtures/protocol/delegation.ts';
 import { buildPassport } from '../src/passport/report.ts';
 import { classifyAddressReport, indexActivityEvidence } from '../src/passport/activity-classification.ts';
 
